@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { readFileSync } from "node:fs";
 // @ts-expect-error — JS ESM module without types
-import { KNOWN_OUTAGES_FILE, evaluateProductionHealth, isHealthTurn, parseKnownOutages } from "../scripts/production-health.mjs";
+import { KNOWN_OUTAGES_FILE, dispatchHealthCheck, evaluateProductionHealth, isHealthTurn, parseKnownOutages } from "../scripts/production-health.mjs";
 import YAML from "yaml";
 // @ts-expect-error — JS ESM module without types
 import { OFFICIAL_SOURCE_META } from "../scripts/lib/fetch-official.mjs";
@@ -152,36 +152,76 @@ describe("production health", () => {
 });
 
 describe("production health 觸發", () => {
-  it("排程與手動觸發一律巡檢；接力觸發每 2 小時輪到一次", () => {
-    expect(isHealthTurn({ eventName: "schedule" })).toBe(true);
-    expect(isHealthTurn({ eventName: "workflow_dispatch", updateStartedAt: "2026-11-29T13:27:46Z" })).toBe(true);
-    // 接力每 30 分鐘開始一輪，逐輪慢 1 秒；連續 8 輪（4 小時）只輪到 2 次
-    const starts = ["12:27:44", "12:57:45", "13:27:46", "13:57:47", "14:27:48", "14:57:49", "15:27:50", "15:57:51"];
-    const turns = starts.filter((t) => isHealthTurn({ eventName: "workflow_run", updateStartedAt: `2026-11-29T${t}Z` }));
-    expect(turns).toEqual(["12:27:44", "14:27:48"]);
-    // 開始時間跨過半點邊界仍是每 2 小時一次
+  const RUN_ID = 4697;
+  const env = { token: "t", repository: "Reese-max/taiwan-intel-dashboard", runId: RUN_ID, sleepImpl: async () => {} };
+  const api = (createdAt: string | undefined, dispatchStatus = 204) => {
+    const calls: Array<{ url: string; method: string; body?: string }> = [];
+    const fetchImpl = async (url: string, init: { method?: string; body?: string } = {}) => {
+      calls.push({ url, method: init.method ?? "GET", body: init.body });
+      return init.method === "POST"
+        ? new Response(null, { status: dispatchStatus })
+        : new Response(JSON.stringify({ id: RUN_ID, created_at: createdAt }), { status: 200 });
+    };
+    return { calls, fetchImpl };
+  };
+
+  it("每 2 小時輪到一次", () => {
+    // 接力每 30 分鐘建立一輪，逐輪慢 1 秒；連續 8 輪（4 小時）只輪到 2 次
+    const created = ["14:38:47", "15:08:47", "15:38:48", "16:08:49", "16:38:50", "17:08:51", "17:38:52", "18:08:53"];
+    expect(created.filter((t) => isHealthTurn(`2026-11-29T${t}Z`))).toEqual(["16:08:49", "18:08:53"]);
+    // 建立時間跨過半點邊界仍是每 2 小時一次
     expect(["13:59:59", "14:29:59", "14:59:59", "15:29:59", "15:59:59", "16:29:59"]
-      .filter((t) => isHealthTurn({ eventName: "workflow_run", updateStartedAt: `2026-11-29T${t}Z` }))).toEqual(["14:29:59", "16:29:59"]);
+      .filter((t) => isHealthTurn(`2026-11-29T${t}Z`))).toEqual(["14:29:59", "16:29:59"]);
+    // 讀不到時間照常巡檢，不靜默略過
+    expect(isHealthTurn("")).toBe(true);
+    expect(isHealthTurn(undefined)).toBe(true);
   });
 
-  it("接力觸發缺少開始時間時照常巡檢，不靜默略過", () => {
-    expect(isHealthTurn({ eventName: "workflow_run", updateStartedAt: "" })).toBe(true);
-    expect(isHealthTurn({ eventName: "workflow_run" })).toBe(true);
+  it("輪到時對巡檢 workflow 送出 main 的 workflow_dispatch", async () => {
+    const { calls, fetchImpl } = api("2026-11-29T16:08:49Z");
+    await expect(dispatchHealthCheck({ ...env, fetchImpl })).resolves.toEqual({ action: "dispatch" });
+    expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual([
+      `GET https://api.github.com/repos/Reese-max/taiwan-intel-dashboard/actions/runs/${RUN_ID}`,
+      "POST https://api.github.com/repos/Reese-max/taiwan-intel-dashboard/actions/workflows/production-health.yml/dispatches",
+    ]);
+    expect(JSON.parse(calls[1].body!)).toEqual({ ref: "main" });
   });
 
-  it("workflow 由資料更新接力觸發，只在 main 執行，secrets 只給通知 job", () => {
+  it("沒輪到時不送出任何 dispatch", async () => {
+    const { calls, fetchImpl } = api("2026-11-29T16:38:50Z");
+    await expect(dispatchHealthCheck({ ...env, fetchImpl })).resolves.toEqual({ action: "skip", reason: "not-this-turn" });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("非預期 repo、缺 token 或 dispatch 被拒都直接報錯", async () => {
+    const { fetchImpl } = api("2026-11-29T16:08:49Z");
+    await expect(dispatchHealthCheck({ ...env, fetchImpl, repository: "someone/fork" })).rejects.toThrow(/expected repository/);
+    await expect(dispatchHealthCheck({ ...env, fetchImpl, token: "" })).rejects.toThrow(/GITHUB_TOKEN/);
+    await expect(dispatchHealthCheck({ ...env, fetchImpl: api("2026-11-29T16:08:49Z", 403).fetchImpl })).rejects.toThrow(/403/);
+  });
+
+  it("巡檢 workflow 只在 main 執行，secrets 只給通知 job", () => {
     const workflow = YAML.parse(readFileSync(".github/workflows/production-health.yml", "utf8"));
-    expect(workflow.on.workflow_run).toEqual({ workflows: ["更新資料並部署"], types: ["completed"] });
-    expect(YAML.parse(readFileSync(".github/workflows/update-and-deploy.yml", "utf8")).name).toBe("更新資料並部署");
-    expect(workflow.on.schedule).toHaveLength(1);
+    expect(Object.keys(workflow.on).sort()).toEqual(["schedule", "workflow_dispatch"]);
     expect(workflow.permissions).toEqual({ contents: "read" });
     for (const job of Object.values(workflow.jobs) as Array<{ if: string }>) expect(job.if).toContain("github.ref == 'refs/heads/main'");
     const { check, notify } = workflow.jobs;
     expect(JSON.stringify(check)).not.toContain("secrets.");
-    expect(check.steps.at(-1)).toEqual({ name: "巡檢正式站", if: "${{ steps.turn.outputs.run == 'true' }}", run: "node scripts/production-health.mjs" });
-    expect(check.steps.at(-2).run).toBe("node scripts/production-health.mjs --turn");
+    expect(check.steps.at(-1)).toEqual({ name: "巡檢正式站", run: "node scripts/production-health.mjs" });
     expect(notify.permissions).toEqual({});
     expect(notify.needs).toBe("check");
     expect(notify.if).toContain("needs.check.result == 'failure'");
+  });
+
+  it("資料更新每輪結束時呼叫 --dispatch，條件與接力相同，且不擋接力與通知", () => {
+    const { jobs } = YAML.parse(readFileSync(".github/workflows/update-and-deploy.yml", "utf8"));
+    const job = jobs["health-dispatch"];
+    expect(job.if).toBe(jobs["next-refresh"].if);
+    expect(job.needs).toEqual(expect.arrayContaining(["operating-state", "deploy"]));
+    expect(job.permissions).toEqual({ actions: "write", contents: "read" });
+    expect(JSON.stringify(job)).not.toContain("secrets.");
+    expect(job.steps.at(-1)).toMatchObject({ env: { GITHUB_TOKEN: "${{ github.token }}" }, run: "node scripts/production-health.mjs --dispatch" });
+    for (const name of ["next-refresh", "notify"]) expect(jobs[name].needs).not.toContain("health-dispatch");
+    expect(YAML.parse(readFileSync(".github/workflows/production-health.yml", "utf8")).on).toHaveProperty("workflow_dispatch");
   });
 });

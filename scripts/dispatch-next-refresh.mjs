@@ -52,7 +52,7 @@ export function hasOtherActiveRun(runs, currentRunId) {
   return runs.some((run) => Number(run?.id) !== currentRunId && ACTIVE_STATUSES.has(run?.status));
 }
 
-async function githubRequest(url, { token, fetchImpl, sleepImpl, method = "GET", body } = {}) {
+export async function githubRequest(url, { token, fetchImpl, sleepImpl, method = "GET", body } = {}) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const response = await fetchImpl(url, {
