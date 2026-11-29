@@ -1,9 +1,10 @@
-// 正式站巡檢：資料新鮮度、每日重建不變量、站外搜尋、轉發密鑰、LLM 複核。
+// 正式站巡檢：資料新鮮度、每日重建不變量、官方來源停更、站外搜尋、轉發密鑰、LLM 複核。
 // 有失敗就以非零結束碼結束，讓 GitHub 對排程失敗發出通知；警告只寫進 job summary。
 import { setTimeout as sleep } from "node:timers/promises";
-import { appendFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
+import { DEFAULT_THRESHOLDS } from "./audit-source-freshness.mjs";
 
 export const SITE = "https://taiwan-intel-dashboard.pages.dev";
 export const RELAY = "https://video-mcp-a1.tail930e77.ts.net/gnews";
@@ -11,8 +12,56 @@ const MAX_AGE_MINUTES = 120; // 75 分鐘內由 refresh-watchdog 補觸發；這
 const DAILY_MAX_HOURS = 34; // 補跑最晚 20:30Z 才派出、再約 30 分鐘跑完，真實間隔可達約 32 小時；超過 34 代表 cron 與補跑都沒發生
 const DAILY_MARKER_DATASET = "tfda-noncompliant-food";
 const FUTURE_TOLERANCE_MS = 5 * 60_000;
+// 管線對單一來源抓取失敗只警告、沿用舊快照（不擋部署），所以停更要在這裡報警。
+// 門檻取來源自己的 maxAgeHours，但至少 6 小時，短暫的上游故障不報。
+const SOURCE_OUTAGE_MIN_HOURS = 6;
+export const KNOWN_OUTAGES_FILE = resolve(dirname(fileURLToPath(import.meta.url)), "../ops/known-source-outages.json");
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-export function evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, now = Date.now() }) {
+// ops/known-source-outages.json：已確認、暫時無法修復的來源停更。登記後在 reviewBy（台北時間當日結束）前
+// 只列警告，過期重新報警；格式錯誤直接丟例外，避免寫壞的登記檔把報警靜音。
+export function parseKnownOutages(json) {
+  const outages = json?.outages;
+  if (json?.schemaVersion !== 1 || !Array.isArray(outages)) throw new Error("known-source-outages 格式錯誤：需要 schemaVersion 1 與 outages 陣列");
+  const seen = new Set();
+  return outages.map((entry, index) => {
+    const { datasetId, since, reviewBy, reason } = entry || {};
+    const expiresAt = DAY.test(reviewBy ?? "") ? Date.parse(`${reviewBy}T23:59:59+08:00`) : NaN;
+    if (typeof datasetId !== "string" || !datasetId || seen.has(datasetId)) throw new Error(`known-source-outages 第 ${index + 1} 筆 datasetId 缺漏或重複`);
+    if (!DAY.test(since ?? "") || !Number.isFinite(Date.parse(since)) || !Number.isFinite(expiresAt)) throw new Error(`known-source-outages ${datasetId} 的 since／reviewBy 須為 YYYY-MM-DD`);
+    if (typeof reason !== "string" || !reason.trim()) throw new Error(`known-source-outages ${datasetId} 缺少 reason`);
+    seen.add(datasetId);
+    return { datasetId, since, reviewBy, reason: reason.trim(), expiresAt };
+  });
+}
+
+function evaluateSourceOutages({ provenance, knownOutages, now, failures, warnings }) {
+  // 以該輪產生時間為基準：整條管線停擺已由資料新鮮度報警，不在這裡把每個來源再報一次。
+  const generated = Date.parse(provenance?.generatedAt);
+  if (!Number.isFinite(generated)) return;
+  const known = new Map((knownOutages || []).map((entry) => [entry.datasetId, entry]));
+  const down = new Set();
+  for (const source of Array.isArray(provenance?.sources) ? provenance.sources : []) {
+    const fallback = DEFAULT_THRESHOLDS[source?.type];
+    if (fallback === undefined || source.configured === false) continue;
+    const limit = Math.max(Number(source.maxAgeHours) > 0 ? Number(source.maxAgeHours) : fallback, SOURCE_OUTAGE_MIN_HOURS);
+    const hours = (generated - Date.parse(source.lastSuccessAt ?? "")) / 3600e3;
+    if (hours <= limit) continue;
+    const name = source.name || source.datasetId || "(未命名來源)";
+    const age = Number.isFinite(hours) ? `已 ${hours.toFixed(1)} 小時未成功更新（上限 ${limit} 小時）` : "沒有成功更新紀錄";
+    const detail = source.error ? `：${String(source.error).slice(0, 160)}` : "";
+    const entry = known.get(source.datasetId);
+    if (entry) down.add(entry.datasetId);
+    if (entry && now <= entry.expiresAt) warnings.push(`已登記停更（${entry.reviewBy} 前複查）：${name} ${age}；${entry.reason}`);
+    else if (entry) failures.push(`來源停更，登記已於 ${entry.reviewBy} 到期：${name} ${age}${detail}`);
+    else failures.push(`來源停更：${name} ${age}${detail}`);
+  }
+  for (const entry of known.values()) {
+    if (!down.has(entry.datasetId)) warnings.push(`${entry.datasetId} 已恢復或不在本期來源，請從 ops/known-source-outages.json 移除登記`);
+  }
+}
+
+export function evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages = [], now = Date.now() }) {
   const failures = [];
   const warnings = [];
   // 比較用原始值（四捨五入只用於顯示），未來超過容忍度的時間戳視為異常（與 refresh-watchdog 相同 5 分鐘）。
@@ -24,6 +73,7 @@ export function evaluateProductionHealth({ provenance, searchUpstreams, relaySta
   const sources = Array.isArray(provenance?.sources) ? provenance.sources : [];
   const attempted = Date.parse(sources.find((s) => s?.datasetId === DAILY_MARKER_DATASET)?.lastAttemptAt ?? "");
   const dailyMs = now - attempted;
+  evaluateSourceOutages({ provenance, knownOutages, now, failures, warnings });
   if (!Number.isFinite(dailyMs)) failures.push("每日重建時間不明（找不到 TFDA lastAttemptAt）");
   else if (dailyMs < -FUTURE_TOLERANCE_MS) failures.push(`每日重建時間在未來 ${(-dailyMs / 3600e3).toFixed(1)} 小時，時間戳異常`);
   else if (dailyMs > DAILY_MAX_HOURS * 3600e3) {
@@ -56,7 +106,8 @@ async function main() {
   }
   const relayStatus = await fetch(`${RELAY}?${new URLSearchParams({ q: "詐騙", days: "7" })}`, { signal: AbortSignal.timeout(30_000) })
     .then((r) => r.status).catch(() => 0);
-  const result = evaluateProductionHealth({ provenance, searchUpstreams, relayStatus });
+  const knownOutages = parseKnownOutages(JSON.parse(readFileSync(KNOWN_OUTAGES_FILE, "utf8")));
+  const result = evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages });
   const lines = [
     `## 正式站巡檢：${result.ok ? "正常" : "異常"}`,
     ...result.failures.map((f) => `- ❌ ${f}`),

@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA_FILE = join(ROOT, "public", "data", "provenance.json");
-const DEFAULT_THRESHOLDS = { "gov-open-data": 48, cwa: 6 };
+export const DEFAULT_THRESHOLDS = { "gov-open-data": 48, cwa: 6 };
 const STRUCTURED_TYPES = new Set(Object.keys(DEFAULT_THRESHOLDS));
 
 function argValue(name, argv = process.argv.slice(2)) {

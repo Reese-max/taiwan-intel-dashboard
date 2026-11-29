@@ -1515,6 +1515,10 @@ const SITE_FALLBACK_LABELS = new Set([
   "Space.com", "Anthropocene Magazine", "Cancer Network",
   "Robohub",
   "Berkeley Lab News Center", "CERN", "eLife", "Bay Nature",
+  // 2026-11-29：正式排程連續 64–111 小時被拒（403）或限流（429），站台查詢仍有近期文章。
+  // Guardian World／Health 同樣被拒，但 site:theguardian.com 會混入全站各版，不加備援。
+  "Investment & Pensions Europe", "Climate Home News",
+  "Dredging Today", "Offshore Energy", "Offshore Wind",
 ]);
 
 function siteFallbackUrl(feed) {

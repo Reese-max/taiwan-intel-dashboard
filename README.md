@@ -30,7 +30,7 @@
 | `wraRiver` | 水利署即時河川水位 | 測站警戒值彙整至縣市 |
 | `parkingHsinchu` `parkingTaoyuan` `economy` `agriPrices` `healthFacilities` `fireStats` `socialPopulation` `education` `financeDerivatives` `laborStats` | 停車、經濟指標、農產價格、健保院所、消防、人口、教育、期交所、失業率 | 官方開放資料直連；每日重建時刷新，屬參考層、不進事件統計 |
 
-失敗容錯：單源失敗沿用上一版快照（carry-over），不以空資料覆蓋；台電、海巡、外交部遇連線重設／逾時會等 2 秒重試一次。
+失敗容錯：單源失敗沿用上一版快照（carry-over），不以空資料覆蓋；台電、海巡、外交部遇連線重設／逾時會等 2 秒重試一次。官方來源超過自身更新上限（至少 6 小時）仍未成功時，由正式站巡檢報警；已確認暫時無法修復的停更登記在 [`ops/known-source-outages.json`](ops/known-source-outages.json)，複查日前只列警告、過期重新報警。2026-11-27 起台電與水利署（水庫水情、河川水位）對 GitHub runner 與其他境外主機拒絕連線，站上沿用當日快照並在資料來源面板標示「抓取失敗」。
 
 新聞正規化：預設 `NEWS_NORMALIZE_MODE=rules`（規則映射，不呼叫 LLM；provenance 標 `normalizeMode: "rules"`）。設 `llm` 才啟用舊的批次 LLM 精修。AI 摘要不受影響。
 
@@ -57,6 +57,7 @@
 - 每 30 分（:17/:47）：cwa+police+missing+twnews+rss+gdelt+mofa+ncdr+mnd+cga+twcert+taipower+wra+wraRiver 增量；另有獨立備援檢查在正式資料逾 75 分鐘且無近期執行時補觸發
 - 每日 18:30 UTC（台北 02:30）：上述來源加上 cdc、tfda 的 exclusive 重建
 - 手動 `workflow_dispatch`：`mode` 選來源組合；`renorm_intl=true` 忽略國際快取全量重評（緊急用；平時靠 `INTL_RECALIBRATE_DAYS` 3 天生命週期自然換血）
+- 每 2 小時（`.github/workflows/production-health.yml`）：唯讀巡檢正式站的資料新鮮度、每日重建、官方來源停更、站外搜尋與轉發密鑰；失敗時由 GitHub 依通知設定通知。
 - Cloudflare 發佈後會再讀取 canonical `provenance.json`／`domain-coverage.json`，並確認已移除的查詢頁與 API 路由回傳 404。
 - 資料更新使用 [`ops/approved-code.json`](ops/approved-code.json) 固定的網站程式碼版本；程式碼發布須走 [發布程序](docs/operations/release-gate.md) 並取得負責人核准。
 - AI 端點失效時會保留標記的統計備援；需由管理者更新失效的 GitHub Actions 憑證／模型設定，再以實際排程驗證 AI 摘要恢復。
