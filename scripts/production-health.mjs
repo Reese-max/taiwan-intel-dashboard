@@ -1,10 +1,11 @@
 // 正式站巡檢：資料新鮮度、每日重建不變量、官方來源停更、站外搜尋、轉發密鑰、LLM 複核。
-// 有失敗就以非零結束碼結束，讓 GitHub 對排程失敗發出通知；警告只寫進 job summary。
+// 有失敗就以非零結束碼結束，由 workflow 的 notify job 發通知；警告只寫進 job summary。
 import { setTimeout as sleep } from "node:timers/promises";
 import { appendFileSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { DEFAULT_THRESHOLDS } from "./audit-source-freshness.mjs";
+import { EXPECTED_REPO, githubRequest } from "./dispatch-next-refresh.mjs";
 
 export const SITE = "https://taiwan-intel-dashboard.pages.dev";
 export const RELAY = "https://video-mcp-a1.tail930e77.ts.net/gnews";
@@ -12,6 +13,7 @@ const MAX_AGE_MINUTES = 120; // 75 分鐘內由 refresh-watchdog 補觸發；這
 const DAILY_MAX_HOURS = 34; // 補跑最晚 20:30Z 才派出、再約 30 分鐘跑完，真實間隔可達約 32 小時；超過 34 代表 cron 與補跑都沒發生
 const DAILY_MARKER_DATASET = "tfda-noncompliant-food";
 const FUTURE_TOLERANCE_MS = 5 * 60_000;
+export const HEALTH_WORKFLOW = "production-health.yml";
 // 管線對單一來源抓取失敗只警告、沿用舊快照（不擋部署），所以停更要在這裡報警。
 // 門檻取來源自己的 maxAgeHours，但至少 6 小時，短暫的上游故障不報。
 const SOURCE_OUTAGE_MIN_HOURS = 6;
@@ -62,12 +64,37 @@ function evaluateSourceOutages({ provenance, knownOutages, now, failures, warnin
 }
 
 // GitHub 的排程事件在這個 repo 大多被延遲或丟棄（2026-11-29：每 15 分鐘的備援檢查 13 小時只觸發 3 次），
-// 所以巡檢另由每 30 分鐘一輪的資料更新完成時接力觸發。接力觸發只在每 2 小時的第一輪巡檢，
-// 以觸發它的那輪資料更新的開始時間分桶（接力間隔固定 30 分鐘，比完成時間穩定）；排程與手動觸發一律巡檢。
-export function isHealthTurn({ eventName, updateStartedAt }) {
-  if (eventName !== "workflow_run") return true;
-  const started = Date.parse(updateStartedAt ?? "");
-  return !Number.isFinite(started) || Math.floor(started / (30 * 60_000)) % 4 === 0;
+// 而 GITHUB_TOKEN 接力啟動的資料更新完成時不會引發 workflow_run（同日實測：只有 push 啟動的那輪有觸發）。
+// 所以由「更新資料並部署」每輪結束時呼叫 --dispatch，輪到時以 workflow_dispatch 觸發巡檢。
+// 每 2 小時輪到一次，以該輪資料更新的建立時間分桶（接力間隔固定 30 分鐘，比完成時間穩定）；讀不到時間就照常巡檢。
+export function isHealthTurn(updateCreatedAt) {
+  const created = Date.parse(updateCreatedAt ?? "");
+  return !Number.isFinite(created) || Math.floor(created / (30 * 60_000)) % 4 === 0;
+}
+
+export async function dispatchHealthCheck({
+  token = process.env.GITHUB_TOKEN,
+  repository = process.env.GITHUB_REPOSITORY,
+  runId = Number(process.env.GITHUB_RUN_ID),
+  fetchImpl = fetch,
+  sleepImpl = sleep,
+} = {}) {
+  if (repository !== EXPECTED_REPO || !token || !Number.isInteger(runId) || runId <= 0) {
+    throw new Error("health dispatch requires the expected repository, run ID and GITHUB_TOKEN");
+  }
+  const apiBase = `https://api.github.com/repos/${repository}`;
+  const current = await (await githubRequest(`${apiBase}/actions/runs/${runId}`, { token, fetchImpl, sleepImpl })).json();
+  if (Number(current.id) !== runId) throw new Error("current workflow run ID mismatch");
+  if (!isHealthTurn(current.created_at)) return { action: "skip", reason: "not-this-turn" };
+  const response = await githubRequest(`${apiBase}/actions/workflows/${HEALTH_WORKFLOW}/dispatches`, {
+    token,
+    fetchImpl,
+    sleepImpl,
+    method: "POST",
+    body: { ref: "main" },
+  });
+  if (response.status !== 204) throw new Error(`unexpected dispatch response HTTP ${response.status}`);
+  return { action: "dispatch" };
 }
 
 export function evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages = [], now = Date.now() }) {
@@ -127,16 +154,9 @@ async function main() {
   if (!result.ok) process.exitCode = 1;
 }
 
-function reportTurn() {
-  const run = isHealthTurn({ eventName: process.env.GITHUB_EVENT_NAME, updateStartedAt: process.env.UPDATE_STARTED_AT });
-  const line = run ? "本輪執行巡檢" : "本輪不巡檢（接力觸發每 2 小時輪到一次）";
-  console.log(line);
-  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `run=${run}\n`);
-  if (!run && process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${line}\n`);
-}
-
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  (process.argv.includes("--turn") ? Promise.resolve().then(reportTurn) : main()).catch((error) => {
+  const dispatch = process.argv.includes("--dispatch");
+  (dispatch ? dispatchHealthCheck().then((result) => console.log(`HEALTH_DISPATCH ${JSON.stringify(result)}`)) : main()).catch((error) => {
     console.error(`PRODUCTION_HEALTH_ERROR ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   });

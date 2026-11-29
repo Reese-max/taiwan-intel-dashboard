@@ -185,6 +185,26 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/dispatch-next-refresh.mjs
 
+  health-dispatch:
+    # 排程事件常被丟棄，且 GITHUB_TOKEN 啟動的執行不會引發 workflow_run；
+    # 每輪結束時由這裡以 workflow_dispatch 觸發正式站巡檢（每 2 小時輪到一次）。
+    needs: [operating-state, fetch, audit, build-approved, save-state, deploy]
+    if: ${{ always() && !cancelled() && needs['operating-state'].result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: 輪到時觸發正式站巡檢
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/production-health.mjs --dispatch
+
   notify:
     needs: [operating-state, fetch, save-state, audit, build-approved, deploy]
     if: ${{ always() && github.ref == 'refs/heads/main' && (failure() || cancelled()) }}
