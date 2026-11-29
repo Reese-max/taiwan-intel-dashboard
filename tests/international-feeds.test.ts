@@ -35,7 +35,10 @@ describe("international feed registry", () => {
     expect(labels(INTERNATIONAL_FEEDS)).toContain("Railway Gazette International");
   });
 
-  it.each(["Berkeley Lab News Center", "CERN", "eLife", "Bay Nature"])(
+  it.each([
+    "Berkeley Lab News Center", "CERN", "eLife", "Bay Nature",
+    "Investment & Pensions Europe", "Climate Home News", "Dredging Today", "Offshore Energy", "Offshore Wind",
+  ])(
     "keeps a site-scoped backup for %s when the direct feed is blocked",
     (label) => {
       const feed = INTERNATIONAL_FEEDS.find((feed) => feed.label === label)!;
@@ -63,6 +66,9 @@ describe("international feed registry", () => {
     expect(spanish.searchParams.get("hl")).toBe("es-ES");
     expect(spanish.searchParams.get("ceid")).toBe("ES:es");
     expect(INTERNATIONAL_FEEDS.find((feed) => feed.label === "US DOJ Press Releases")?.fallbackUrl).toBeUndefined();
+    // 全站查詢會混入其他版面的來源不加備援
+    expect(INTERNATIONAL_FEEDS.find((feed) => feed.label === "Guardian World")?.fallbackUrl).toBeUndefined();
+    expect(INTERNATIONAL_FEEDS.find((feed) => feed.label === "Guardian Health")?.fallbackUrl).toBeUndefined();
   });
 
   it("exposes stable topic choices for manual international runs", () => {
