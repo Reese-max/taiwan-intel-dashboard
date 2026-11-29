@@ -61,6 +61,15 @@ function evaluateSourceOutages({ provenance, knownOutages, now, failures, warnin
   }
 }
 
+// GitHub 的排程事件在這個 repo 大多被延遲或丟棄（2026-11-29：每 15 分鐘的備援檢查 13 小時只觸發 3 次），
+// 所以巡檢另由每 30 分鐘一輪的資料更新完成時接力觸發。接力觸發只在每 2 小時的第一輪巡檢，
+// 以觸發它的那輪資料更新的開始時間分桶（接力間隔固定 30 分鐘，比完成時間穩定）；排程與手動觸發一律巡檢。
+export function isHealthTurn({ eventName, updateStartedAt }) {
+  if (eventName !== "workflow_run") return true;
+  const started = Date.parse(updateStartedAt ?? "");
+  return !Number.isFinite(started) || Math.floor(started / (30 * 60_000)) % 4 === 0;
+}
+
 export function evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages = [], now = Date.now() }) {
   const failures = [];
   const warnings = [];
@@ -118,8 +127,16 @@ async function main() {
   if (!result.ok) process.exitCode = 1;
 }
 
+function reportTurn() {
+  const run = isHealthTurn({ eventName: process.env.GITHUB_EVENT_NAME, updateStartedAt: process.env.UPDATE_STARTED_AT });
+  const line = run ? "本輪執行巡檢" : "本輪不巡檢（接力觸發每 2 小時輪到一次）";
+  console.log(line);
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `run=${run}\n`);
+  if (!run && process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${line}\n`);
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  main().catch((error) => {
+  (process.argv.includes("--turn") ? Promise.resolve().then(reportTurn) : main()).catch((error) => {
     console.error(`PRODUCTION_HEALTH_ERROR ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   });
