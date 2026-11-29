@@ -57,7 +57,7 @@
 - 每 30 分（:17/:47）：cwa+police+missing+twnews+rss+gdelt+mofa+ncdr+mnd+cga+twcert+taipower+wra+wraRiver 增量；另有獨立備援檢查在正式資料逾 75 分鐘且無近期執行時補觸發
 - 每日 18:30 UTC（台北 02:30）：上述來源加上 cdc、tfda 的 exclusive 重建
 - 手動 `workflow_dispatch`：`mode` 選來源組合；`renorm_intl=true` 忽略國際快取全量重評（緊急用；平時靠 `INTL_RECALIBRATE_DAYS` 3 天生命週期自然換血）
-- 每 2 小時（`.github/workflows/production-health.yml`）：唯讀巡檢正式站的資料新鮮度、每日重建、官方來源停更、站外搜尋與轉發密鑰；失敗時由 GitHub 依通知設定通知。
+- 每 2 小時（`.github/workflows/production-health.yml`）：唯讀巡檢正式站的資料新鮮度、每日重建、官方來源停更、站外搜尋與轉發密鑰；失敗時發 Telegram 通知（與資料更新共用 `TELEGRAM_BOT_TOKEN`／`TELEGRAM_CHAT_ID`，未設定則只在 Actions 頁顯示失敗）。GitHub 的排程事件常被延遲或丟棄，所以巡檢由每輪資料更新完成時接力觸發、每 2 小時輪到一次，cron 只是備援。
 - Cloudflare 發佈後會再讀取 canonical `provenance.json`／`domain-coverage.json`，並確認已移除的查詢頁與 API 路由回傳 404。
 - 資料更新使用 [`ops/approved-code.json`](ops/approved-code.json) 固定的網站程式碼版本；程式碼發布須走 [發布程序](docs/operations/release-gate.md) 並取得負責人核准。
 - AI 端點失效時會保留標記的統計備援；需由管理者更新失效的 GitHub Actions 憑證／模型設定，再以實際排程驗證 AI 摘要恢復。

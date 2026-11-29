@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { readFileSync } from "node:fs";
 // @ts-expect-error — JS ESM module without types
-import { KNOWN_OUTAGES_FILE, evaluateProductionHealth, parseKnownOutages } from "../scripts/production-health.mjs";
+import { KNOWN_OUTAGES_FILE, evaluateProductionHealth, isHealthTurn, parseKnownOutages } from "../scripts/production-health.mjs";
+import YAML from "yaml";
 // @ts-expect-error — JS ESM module without types
 import { OFFICIAL_SOURCE_META } from "../scripts/lib/fetch-official.mjs";
 
@@ -147,5 +148,40 @@ describe("production health", () => {
       const datasetIds = new Set(Object.values(OFFICIAL_SOURCE_META).map((meta) => (meta as { datasetId: string }).datasetId));
       for (const entry of entries) expect(datasetIds).toContain(entry.datasetId);
     });
+  });
+});
+
+describe("production health 觸發", () => {
+  it("排程與手動觸發一律巡檢；接力觸發每 2 小時輪到一次", () => {
+    expect(isHealthTurn({ eventName: "schedule" })).toBe(true);
+    expect(isHealthTurn({ eventName: "workflow_dispatch", updateStartedAt: "2026-11-29T13:27:46Z" })).toBe(true);
+    // 接力每 30 分鐘開始一輪，逐輪慢 1 秒；連續 8 輪（4 小時）只輪到 2 次
+    const starts = ["12:27:44", "12:57:45", "13:27:46", "13:57:47", "14:27:48", "14:57:49", "15:27:50", "15:57:51"];
+    const turns = starts.filter((t) => isHealthTurn({ eventName: "workflow_run", updateStartedAt: `2026-11-29T${t}Z` }));
+    expect(turns).toEqual(["12:27:44", "14:27:48"]);
+    // 開始時間跨過半點邊界仍是每 2 小時一次
+    expect(["13:59:59", "14:29:59", "14:59:59", "15:29:59", "15:59:59", "16:29:59"]
+      .filter((t) => isHealthTurn({ eventName: "workflow_run", updateStartedAt: `2026-11-29T${t}Z` }))).toEqual(["14:29:59", "16:29:59"]);
+  });
+
+  it("接力觸發缺少開始時間時照常巡檢，不靜默略過", () => {
+    expect(isHealthTurn({ eventName: "workflow_run", updateStartedAt: "" })).toBe(true);
+    expect(isHealthTurn({ eventName: "workflow_run" })).toBe(true);
+  });
+
+  it("workflow 由資料更新接力觸發，只在 main 執行，secrets 只給通知 job", () => {
+    const workflow = YAML.parse(readFileSync(".github/workflows/production-health.yml", "utf8"));
+    expect(workflow.on.workflow_run).toEqual({ workflows: ["更新資料並部署"], types: ["completed"] });
+    expect(YAML.parse(readFileSync(".github/workflows/update-and-deploy.yml", "utf8")).name).toBe("更新資料並部署");
+    expect(workflow.on.schedule).toHaveLength(1);
+    expect(workflow.permissions).toEqual({ contents: "read" });
+    for (const job of Object.values(workflow.jobs) as Array<{ if: string }>) expect(job.if).toContain("github.ref == 'refs/heads/main'");
+    const { check, notify } = workflow.jobs;
+    expect(JSON.stringify(check)).not.toContain("secrets.");
+    expect(check.steps.at(-1)).toEqual({ name: "巡檢正式站", if: "${{ steps.turn.outputs.run == 'true' }}", run: "node scripts/production-health.mjs" });
+    expect(check.steps.at(-2).run).toBe("node scripts/production-health.mjs --turn");
+    expect(notify.permissions).toEqual({});
+    expect(notify.needs).toBe("check");
+    expect(notify.if).toContain("needs.check.result == 'failure'");
   });
 });
