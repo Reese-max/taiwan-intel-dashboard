@@ -20,6 +20,7 @@ import {
   computeLocationMetrics,
   computeRelationMetrics,
   diffBenchmarkReports,
+  hasKnownRegion,
   loadLabeledJsonl,
   pairKeyOf,
   splitLeakageErrors,
@@ -164,7 +165,13 @@ export function runBenchmark(argv = process.argv.slice(2)) {
       const current = keys(report);
       const field = { roleErrors: "locationRole", precisionErrors: "locationPrecision", regionErrors: "region" }[kind];
       report.errorChanges[kind] = {
-        resolved: previous.filter((key) => !current.includes(key) && (!field || predictionsById.get(key)?.[field] === locationsById.get(key)?.[field])),
+        resolved: previous.filter((key) => {
+          if (current.includes(key)) return false;
+          if (!field) return true;
+          const prediction = predictionsById.get(key);
+          return prediction?.[field] === locationsById.get(key)?.[field] &&
+            (field !== "region" || hasKnownRegion(prediction));
+        }),
         introduced: current.filter((key) => !previous.includes(key)),
       };
     }

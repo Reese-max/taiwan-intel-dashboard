@@ -1,6 +1,6 @@
 # 關聯／地點 benchmark（#43）
 
-首版 [v1 AI baseline](baseline-v1.json) 已入庫。`counts.labelSources` 為 `{"ai":198}`，含 158 組新聞 pair 與 40 筆地點標註，依負責人 2026-11-17 核准的 AI 標註方式計分。空白候選與 `agent-draft` 草稿保留在抽樣檔中。首版只建立參照值，暫不設品質門檻。
+首版 [v1 AI baseline](baseline-v1.json) 已入庫。`counts.labelSources` 為 `{"ai":199}`，含 159 組新聞 pair 與 40 筆地點標註，依負責人 2026-11-17 核准的 AI 標註方式計分。空白候選與 `agent-draft` 草稿保留在抽樣檔中。首版只建立參照值，暫不設品質門檻。
 
 ## 資料與版本
 
@@ -9,7 +9,7 @@
 | `events-v1.json` | `ground-truth-events/1`，276 筆歷史 metadata 與 3 筆來源補樣 |
 | `pairs-v1-candidates.jsonl` | PR #79 的 150 組原始候選，75 組既有邊／群集與 75 組未連線候選 |
 | `locations-v1-candidates.jsonl` | 40 筆 `agent-draft`，帶來源 evidence；未覆核前不計分 |
-| `pairs-v1.jsonl` | `relation-pairs/1`，158 組 AI 標註，含 8 組補樣 |
+| `pairs-v1.jsonl` | `relation-pairs/1`，159 組 AI 標註，含 9 組補樣 |
 | `locations-v1.jsonl` | `location-labels/1`，40 筆 AI 地點標註 |
 | `*-v1.schema.json` | 標註的 JSON Schema；runner 另驗證重複鍵、事件引用與切分洩漏 |
 | `baseline-v1.json` | 定稿資料的重播結果、SHA-256、policy 指紋、分 split 指標與錯誤來源 |
@@ -17,6 +17,8 @@
 原始 276 筆沿用 PR #79 的歷史快照，新聞日期為 2026-09-10 至 2026-09-16。定稿時追加 3 筆已核對的刊登紀錄，來源為 [中央社 11 月續報](https://www.cna.com.tw/news/asoc/202611130163.aspx)、[CTWANT 中和車禍](https://www.ctwant.com/article/502131/) 與 [中華日報西港車禍](https://today.line.me/tw/v3/article/QwWjzrl)。補樣只存來源、標題、時間與判定所需的短摘要，地點預測留空。v1 重播限於這份 metadata，原始 276 筆也未收錄 `aiTopic` 或 `locationRole`。
 
 標註時逐筆核對封存的來源標題、摘要、日期與刊登身分，並依需要補查原刊或同案報導。兩篇指向相同事件階段時用 `same_event`，同稿需有可辨識的轉載依據。案件後續出現獨立的新階段時用 `follow_up`。同案不同 URL 依案情鍵合併，候選 pair 兩端、同一事件、同一 URL 與重複標題也留在同一切分。跨故事的負例會把兩端故事收進同一個保守的切分群組。
+
+Gemini 4 Hydrogen (High) 盲覆核 22 組 pair 與 16 筆地點。仲裁前 pair 標籤一致 17/22，地點三欄原字串一致 3/16。將審查的縣市級 `county` 對應 `city`、只有道路與行政區的 `road` 對應 `district`，地點一致 8/16。分歧的定稿列在 `notes` 記錄裁決及依據。西維吉尼亞州校園案的兩篇報導在複核時併入同一個故事群組。
 
 新 sampler 保存抽樣輸入的有限 metadata，包含未被抽中 pair 引用的中介事件，避免重播時遺失傳遞群集或改變實體頻率判斷。v1 是歷史的部分語料。
 
@@ -86,7 +88,7 @@ ledger 指定的 split 套用到整個候選 family；同族群的核准紀錄�
 | `splits` | relation 與 location 都分 tuning／holdout 計算 |
 | `diff/errorChanges` | 各指標改善／退化與錯誤樣本 introduced／resolved |
 
-unknown／缺值不計成功或錯誤，只排除該維度並報覆蓋量；region 為未知也不進 region 準確率分母。沒有可計分資料時 rate/accuracy 為 `null`，不能解讀成 0% 或 100%。unknown／uncertain 覆蓋量變化不會被標成品質退化。
+unknown／缺值不計成功或錯誤，只排除該維度並報覆蓋量。新聞管線使用 `全國` 搭配未知精度代表區域棄答，僅在明確標為 `country` 精度時把 `全國` 納入區域計分。沒有可計分資料時 rate/accuracy 為 `null`。unknown／uncertain 的覆蓋量變化列為 `changed`。
 
 地點 prediction 變成 unknown 而移出計分時，原錯誤維持未解決。只有符合原定稿標註才列入 `errorChanges.resolved`。未同群的 `follow_up` 也是 same-event 分類的 true negative，是否漏掉續報關係則另由 `missedRelation` 計數。
 
@@ -94,20 +96,20 @@ unknown／缺值不計成功或錯誤，只排除該維度並報覆蓋量；regi
 
 | 指標 | 全部 | tuning | holdout |
 |---|---:|---:|---:|
-| 定稿 pair（含 uncertain） | 158 | 27 | 131 |
-| Same-event precision | 31 / 59 | 5 / 5 | 26 / 54 |
-| Same-event recall | 31 / 43 | 5 / 9 | 26 / 34 |
-| False merge rate | 28 / 114 | 0 / 18 | 28 / 96 |
-| Missed relation rate | 16 / 76 | 4 / 9 | 12 / 67 |
-| Uncertain rate | 1 / 158 | 0 / 27 | 1 / 131 |
+| 定稿 pair（含 uncertain） | 159 | 26 | 133 |
+| Same-event precision | 30 / 59 | 5 / 5 | 25 / 54 |
+| Same-event recall | 30 / 43 | 5 / 9 | 25 / 34 |
+| False merge rate | 29 / 116 | 0 / 17 | 29 / 99 |
+| Missed relation rate | 17 / 77 | 4 / 9 | 13 / 68 |
+| Uncertain rate | 0 / 159 | 0 / 26 | 0 / 133 |
 | Location-role accuracy | n/a（0 筆可比） | n/a | n/a |
 | Location-precision accuracy | 1 / 9 | 0 / 3 | 1 / 6 |
-| Region accuracy | 8 / 33 | 3 / 14 | 5 / 19 |
+| Region accuracy | 8 / 9 | 3 / 3 | 5 / 6 |
 | Location unknown rate | 40 / 40 | 15 / 15 | 25 / 25 |
 
-這批樣本依候選類型抽樣，同一群組也可能佔多列。數值是固定樣本上的量測，未估算全站分布。最大切分群組占 75 筆標註，tuning 和 holdout 的分母差異大。歷史地點 prediction 缺 `locationRole`，所以角色可比較筆數為零，精度只在雙方有值的 9 筆上計算。
+這批樣本依候選類型抽樣，同一群組也可能佔多列。數值是固定樣本上的量測，未估算全站分布。最大切分群組占 77 筆標註，tuning 和 holdout 的分母差異大。歷史地點 prediction 缺 `locationRole`，所以角色可比較筆數為零，精度只在雙方有值的 9 筆上計算。仍保留 `uncertain` 作為證據不足時的標籤，runner 的棄答分母由合成測試驗證。
 
-- **誤連。** 初報女子在臺北水源路中彈的 `twnews-1toi76n`，與續報嫌犯被羈押的 `twnews-opkz0i` 被併成同一事件。v1 的 28 筆誤連都是被併群的 `follow_up`。
+- **誤連。** 初報女子在臺北水源路中彈的 `twnews-1toi76n`，與續報嫌犯被羈押的 `twnews-opkz0i` 被併成同一事件。v1 的 29 筆誤連都是被併群的 `follow_up`。
 - **漏連。** `twnews-1r3qjmj` 到 `bench-cna-202611130163` 是同一桃機案件從 9 月羈押到 11 月起訴的續報。當前重播無連線。未連線樣本另有廣州大學城同案的 `twnews-2mc2pu` 與 `twnews-yq8995`。
 - **容易誤判的樣本。** 高雄大寮兩件車禍（`twnews-1sn26f5`／`twnews-sye3wv`）同地而案情不同。兩篇中山路車禍的案發地分別為新北中和和臺南西港。`twnews-14lk6ur`／`twnews-1hppqy9` 是中央社原刊與 Newtalk 轉載。
 - **傳遞關聯。** A=`twnews-1l4ua52`、B=`twnews-1gkmwx9`、C=`twnews-opkz0i`。重播 A–B、B–C 都有 `same-incident` 邊。A 是彰化公務油卡案，B、C 是臺北槍擊案，A–C 的定稿標註為 `different_event`。

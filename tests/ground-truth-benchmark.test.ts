@@ -9,7 +9,7 @@ import { assignSplit, computeLocationMetrics, computeRelationMetrics, groupCandi
 import { fingerprintEvent } from "../scripts/lib/curation-ledger.mjs";
 import { RULES_VERSION } from "../scripts/lib/manifest.mjs";
 
-// Synthetic labels exercise the runner; they are not the shipped human dataset.
+// Synthetic labels exercise the runner independently of the published dataset.
 const events = ["a", "b", "c", "d"].map((id) => ({
   id, title: `Synthetic report ${id}`, summary: "Synthetic fixture", region: "高雄市",
   timestamp: "2026-09-17T00:00:00Z", scope: "domestic", category: "治安",
@@ -181,6 +181,12 @@ describe("versioned relation/location benchmark", () => {
     expect(report.counts.labelSources).toEqual({ ai: report.counts.pairs + report.location.labeled });
     expect(report.relation.splits.tuning.evaluated).toBeGreaterThan(0);
     expect(report.relation.splits.holdout.evaluated).toBeGreaterThan(0);
+    const rows = readFileSync(`${root}/pairs-v1.jsonl`, "utf8").trim().split("\n").map(JSON.parse);
+    const schoolStory = ["twnews-1myw9dy", "twnews-1g9r1z9"].map((id) =>
+      rows.find((row) => row.a === id || row.b === id)?.family,
+    );
+    expect(schoolStory[0]).toBeTruthy();
+    expect(schoolStory[1]).toBe(schoolStory[0]);
     expect(runBenchmark(args)).toEqual(report);
 
     const baseline = JSON.parse(readFileSync(`${root}/baseline-v1.json`, "utf8"));
@@ -301,6 +307,25 @@ describe("versioned relation/location benchmark", () => {
     const after = runBenchmark([...f.args, `--predictions=${predictions}`, `--baseline=${baseline}`]);
     expect(after.location.examples[kind]).toEqual([]);
     expect(after.errorChanges[kind].resolved).toEqual([]);
+  });
+
+  it("counts nationwide regions only when the prediction identifies a country-level location", () => {
+    const f = fixture([], [location({ region: "全國", locationPrecision: "country" })]);
+    const baseline = join(f.dir, "before.json");
+    const predictions = join(f.dir, "predictions.json");
+    const before = runBenchmark([...f.args, `--out=${baseline}`]);
+    expect(before.location.examples.regionErrors).toHaveLength(1);
+
+    const args = [...f.args, `--predictions=${predictions}`, `--baseline=${baseline}`];
+    writeFileSync(predictions, JSON.stringify(events.map((event) => ({ ...event, region: "全國", locationPrecision: "unknown" }))));
+    const abstained = runBenchmark(args);
+    expect(abstained.location.region).toEqual({ correct: 0, total: 0, accuracy: null });
+    expect(abstained.errorChanges.regionErrors.resolved).toEqual([]);
+
+    writeFileSync(predictions, JSON.stringify(events.map((event) => ({ ...event, region: "全國", locationPrecision: "country" }))));
+    const located = runBenchmark(args);
+    expect(located.location.region).toEqual({ correct: 1, total: 1, accuracy: 1 });
+    expect(located.errorChanges.regionErrors.resolved).toEqual(["a"]);
   });
 
   it.each([false, true])("keeps admitted ledger splits consistent across a family (conflict=%s)", async (conflict) => {

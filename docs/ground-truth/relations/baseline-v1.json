@@ -7,9 +7,9 @@
     "predictions": null
   },
   "inputHashes": {
-    "pairs": "feae4200a72837ba3f6f556348d099c44f07ea27b6be9fee76217f2342d517ae",
-    "locations": "935bdf4a355cda73476928b89b691aca5d8b3e330ba76959e4106785365207e5",
-    "events": "7409af92a7f91b0934a38587205fb2362ef52dd505cad2eec60682f34c89560e"
+    "pairs": "f691330f464fe1f0466499fa18f2f9fda2c7ce9f6f95639570aa815b10bca549",
+    "locations": "9c786894acdfca730c792976f28c6fe1e98e8a27879ccdb7bf6f86b7a9db4bce",
+    "events": "d77fc05633ff81e04870cdf4e290a1b252f49f2ebeb9e3c1b7f874e4e75b41f2"
   },
   "predictionsHash": null,
   "policy": {
@@ -21,38 +21,38 @@
       "CLUSTER_INCOHERENT_TOPIC_RATIO": null,
       "CLUSTER_GEO_DISTANCE_KM": null
     },
-    "sha256": "4e991dabd6bf21637376e0842671d3dd8f9d4e3c1f94743b11fc4949edc6d523"
+    "sha256": "dbed4c613cbf03ce4309088ed37bba0c78b23d15be59809b4bdfe057f419dbef"
   },
   "counts": {
     "events": 279,
-    "pairs": 158,
+    "pairs": 159,
     "unlabeledPairs": 0,
     "locations": 40,
     "labelSources": {
-      "ai": 198
+      "ai": 199
     }
   },
   "relation": {
-    "evaluated": 157,
-    "uncertain": 1,
-    "uncertainRate": 0.006329113924050633,
+    "evaluated": 159,
+    "uncertain": 0,
+    "uncertainRate": 0,
     "sameEvent": {
-      "tp": 31,
-      "fp": 28,
-      "fn": 12,
-      "tn": 86,
-      "precision": 0.5254237288135594,
-      "recall": 0.7209302325581395
+      "tp": 30,
+      "fp": 29,
+      "fn": 13,
+      "tn": 87,
+      "precision": 0.5084745762711864,
+      "recall": 0.6976744186046512
     },
     "falseMerge": {
-      "count": 28,
-      "total": 114,
-      "rate": 0.24561403508771928
+      "count": 29,
+      "total": 116,
+      "rate": 0.25
     },
     "missedRelation": {
-      "count": 16,
-      "total": 76,
-      "rate": 0.21052631578947367
+      "count": 17,
+      "total": 77,
+      "rate": 0.22077922077922077
     },
     "examples": {
       "falseMerges": [
@@ -83,7 +83,8 @@
         "twnews-15suwzf|twnews-18mzhf7",
         "twnews-1p66810|twnews-392wdd",
         "twnews-10p2szg|twnews-ekc5kf",
-        "twnews-1666q8h|twnews-1i2y9ev"
+        "twnews-1666q8h|twnews-1i2y9ev",
+        "twnews-1gkmwx9|twnews-opkz0i"
       ],
       "sameEventFalseNegatives": [
         "twnews-e6lrrl|twnews-hmvsvl",
@@ -97,7 +98,8 @@
         "twnews-1rppu1m|twnews-fu0r3",
         "twnews-2mc2pu|twnews-yq8995",
         "twnews-18n2lxy|twnews-1sn26f5",
-        "twnews-1owtan1|twnews-cpydbe"
+        "twnews-1owtan1|twnews-cpydbe",
+        "twnews-1g9r1z9|twnews-1myw9dy"
       ],
       "missedRelations": [
         "twnews-e6lrrl|twnews-hmvsvl",
@@ -115,7 +117,8 @@
         "twnews-15vxsxc|twnews-1j3ljg1",
         "bench-cna-202611130163|twnews-1r3qjmj",
         "twnews-2mc2pu|twnews-yq8995",
-        "twnews-1owtan1|twnews-cpydbe"
+        "twnews-1owtan1|twnews-cpydbe",
+        "twnews-1g9r1z9|twnews-1myw9dy"
       ],
       "falseMergeSources": [
         {
@@ -257,6 +260,11 @@
           "pair": "twnews-1666q8h|twnews-1i2y9ev",
           "evidence": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9tZEI4MjltVDFwMWRaTjB4eTV5b0h6RThqRG5rUnlLMGJZbTNIVUVmZnRKOUFIcEtaVGlhdWJYejRLWXl0Q25RNkVWSdIBS0FVX3lxTE9tZEI4MjltVDFwMWRaTjB4eTV5b0h6RThqRG5rUnlLMGJZbTNIVUVmZnRKOUFIcEtaVGlhdWJYejRLWXl0Q25RNkVWSQ?oc=5；https://news.google.com/rss/articles/CBMi1gNBVV95cUxQc0ZOZFdwdThuUGZOMC1Lam5uaHE2b3RxQ0JXSUJnSDA3MF9NOVpRTDBSUXoyMXgyOVdQa0RYcXVCZlBkQ2VJbHpEd1E1YVdTdzVqc0ZBMUVpeUxKcDZXaldUbFQzOEFNVWdXRGFjUVR0ZG5fX3E4eFpVbmtaYWJ3MEFNM3REQVJBUU8xbHhlN3dPT19YOGlVSGQwM0JHVHdnMzhGQmpHeGw3Vlo2ZFJoeWZnUUppbjlmZTU3OV9hQzAyS0IwcnEtcWc0bEk1eGdoSUJJcVlBa3UwaFhXeFpMdDVHU0c1azBXUGstV0RGOHRZNU9OTWtfNm1leDBsZ2Z1Q1ljV1NkWU1RYzM3SHNXdm9aX2hqYnA3VlREcjlENFUwelR6ZWtDU1I4UG5hVmRqbHlQQ18xOEFyWnFPREw3SUpwXzZ3M2JVOWExTHN5T0dWQjBBb1dJYTdINGFYZFpzVlBFOEttanFaTkxfbHNvTUgzMUg0dmxqczZWanN0b0VPVkdTUFZ4dVdJUWl4bDBYS29iS2ZwV1cyYkdjUVhRc1FLMXRpSUIzalRkbzJ2R2FfeHc4b1VvVGVjemUxTFFwTVlKYldlOXN4dHllSE5kM0g3V1BCQQ?oc=5。 同一槍案，三重及泰安查獲兩名涉案人後，出現丈夫羈押、女嫌移送的更新。",
           "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-1gkmwx9|twnews-opkz0i",
+          "evidence": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNWWhabWRMc3ZIdDhYX2tlMnRJWFVDUjhLVXQ4Q1VHMTdwT2hWTEV1X251bmJUWEJvYjI4dVc5eG1JWWpWNExQTkNxakxoYjJRRXVoaXg1YkdZaFpQdDVLYkEtRjJwZ20xQlBEaUJkQWtWdk5KU3BQSFVQMXdKNWlxb083WDlRUUxCWldV?oc=5；https://news.google.com/rss/articles/CBMiU0FVX3lxTE5iNERCMHBOQkNoNzFCS2JuV1M2MzRvM1g0WFpZSVZUS0JMZ0o3N1oxMTd3YnAxNHpzRDN3U29vX1hNS0FPY0lBRkdnV200NE1LTHJJ?oc=5；https://ctinews.com/news/items/gGaMkwPznK；https://news.ttv.com.tw/news/11509130013900N。 早刊只寫丈夫已獲法院裁定羈押，晚刊更新兩人同遭羈押，屬同件水源路槍擊的不同程序階段。",
+          "candidateSource": "source-supplement-two-hop"
         }
       ],
       "sameEventFalseNegativeSources": [
@@ -319,6 +327,11 @@
           "pair": "twnews-1owtan1|twnews-cpydbe",
           "evidence": "https://tw.news.yahoo.com/%E8%B2%B7%E9%BB%9E%E6%95%B8-%E6%8A%95%E8%B3%87%E5%8F%A4%E8%91%A3%E9%82%84%E6%8A%B5%E6%8A%BC%E8%B2%B8%E6%AC%BE-65%E6%AD%B2%E5%87%BA%E5%AE%B6%E4%BA%BA%E5%B1%A2%E9%81%AD%E8%A9%90%E4%BB%8D%E6%83%B3%E5%8C%AF36%E8%90%AC-091000506.html；https://news.google.com/rss/articles/CBMirAFBVV95cUxNQXVmd3cwanplR3RkUlN3ejZOdHlJZTYwNjk5bER3ajJkbEFCMmJMV0dOYnd1S0xBM0pDNkhGN2dRNEhfSU9ST1JDRktReTZVYThVUVV3aVQ4YktjdUc1YU92VXF1T0Y4cWZiOWZrQ0djWWtjNDNHNUJ0eldyemMtQmZkU0ZJeXFmV3UybjZtM2JkMzFwNkNVeVVwWUdGcHg0QmlPQjRqYlVfRk5V?oc=5；https://www.setn.com/news/1907544；https://www.pbs.npa.gov.tw/ch/app/data/view?module=wg183&id=18740&serno=5ac3161b-0d02-4f57-8d17-c717c3c1c0f1。 新聞與警廣均報臺南阻止當事人為核貸再匯 36 萬元顧問費這一節點，警方為第四分局華平派出所。",
           "candidateSource": "source-supplement-unlinked"
+        },
+        {
+          "pair": "twnews-1g9r1z9|twnews-1myw9dy",
+          "evidence": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5ZeTdxZGV6N2JpN2RtVDRCNVUtMVhZUkhUV2d5aHlRTnhjN3VjajZDSGtFaUdPWEgybzExNGdxZkJBbnRrbHd1UnNLS0swSmNoNlE?oc=5；https://tw.news.yahoo.com/%E9%AB%98%E4%B8%AD%E6%A0%A1%E9%95%B7%E8%A3%9D%E9%87%9D%E5%AD%94-%E7%9B%B4%E6%92%AD%E7%9C%8B%E5%A5%B3%E5%AD%B8%E7%94%9F%E8%84%AB%E8%A1%A3-%E6%83%A1%E7%8B%BC%E8%BA%AB%E5%88%86%E6%9B%9D-043007475.html；https://www.mirrormedia.mg/external/mirrordaily_85299。 兩篇同報美國西維吉尼亞州高中校長涉嫌在女更衣室等處裝四台攝影機，被學生提告。",
+          "candidateSource": "source-supplement-story-alias"
         }
       ],
       "missedRelationSources": [
@@ -401,26 +414,31 @@
           "pair": "twnews-1owtan1|twnews-cpydbe",
           "evidence": "https://tw.news.yahoo.com/%E8%B2%B7%E9%BB%9E%E6%95%B8-%E6%8A%95%E8%B3%87%E5%8F%A4%E8%91%A3%E9%82%84%E6%8A%B5%E6%8A%BC%E8%B2%B8%E6%AC%BE-65%E6%AD%B2%E5%87%BA%E5%AE%B6%E4%BA%BA%E5%B1%A2%E9%81%AD%E8%A9%90%E4%BB%8D%E6%83%B3%E5%8C%AF36%E8%90%AC-091000506.html；https://news.google.com/rss/articles/CBMirAFBVV95cUxNQXVmd3cwanplR3RkUlN3ejZOdHlJZTYwNjk5bER3ajJkbEFCMmJMV0dOYnd1S0xBM0pDNkhGN2dRNEhfSU9ST1JDRktReTZVYThVUVV3aVQ4YktjdUc1YU92VXF1T0Y4cWZiOWZrQ0djWWtjNDNHNUJ0eldyemMtQmZkU0ZJeXFmV3UybjZtM2JkMzFwNkNVeVVwWUdGcHg0QmlPQjRqYlVfRk5V?oc=5；https://www.setn.com/news/1907544；https://www.pbs.npa.gov.tw/ch/app/data/view?module=wg183&id=18740&serno=5ac3161b-0d02-4f57-8d17-c717c3c1c0f1。 新聞與警廣均報臺南阻止當事人為核貸再匯 36 萬元顧問費這一節點，警方為第四分局華平派出所。",
           "candidateSource": "source-supplement-unlinked"
+        },
+        {
+          "pair": "twnews-1g9r1z9|twnews-1myw9dy",
+          "evidence": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5ZeTdxZGV6N2JpN2RtVDRCNVUtMVhZUkhUV2d5aHlRTnhjN3VjajZDSGtFaUdPWEgybzExNGdxZkJBbnRrbHd1UnNLS0swSmNoNlE?oc=5；https://tw.news.yahoo.com/%E9%AB%98%E4%B8%AD%E6%A0%A1%E9%95%B7%E8%A3%9D%E9%87%9D%E5%AD%94-%E7%9B%B4%E6%92%AD%E7%9C%8B%E5%A5%B3%E5%AD%B8%E7%94%9F%E8%84%AB%E8%A1%A3-%E6%83%A1%E7%8B%BC%E8%BA%AB%E5%88%86%E6%9B%9D-043007475.html；https://www.mirrormedia.mg/external/mirrordaily_85299。 兩篇同報美國西維吉尼亞州高中校長涉嫌在女更衣室等處裝四台攝影機，被學生提告。",
+          "candidateSource": "source-supplement-story-alias"
         }
       ]
     },
     "excludedNonHuman": 0,
     "splits": {
       "tuning": {
-        "evaluated": 27,
+        "evaluated": 26,
         "uncertain": 0,
         "uncertainRate": 0,
         "sameEvent": {
           "tp": 5,
           "fp": 0,
           "fn": 4,
-          "tn": 18,
+          "tn": 17,
           "precision": 1,
           "recall": 0.5555555555555556
         },
         "falseMerge": {
           "count": 0,
-          "total": 18,
+          "total": 17,
           "rate": 0
         },
         "missedRelation": {
@@ -490,26 +508,26 @@
         }
       },
       "holdout": {
-        "evaluated": 130,
-        "uncertain": 1,
-        "uncertainRate": 0.007633587786259542,
+        "evaluated": 133,
+        "uncertain": 0,
+        "uncertainRate": 0,
         "sameEvent": {
-          "tp": 26,
-          "fp": 28,
-          "fn": 8,
-          "tn": 68,
-          "precision": 0.48148148148148145,
-          "recall": 0.7647058823529411
+          "tp": 25,
+          "fp": 29,
+          "fn": 9,
+          "tn": 70,
+          "precision": 0.46296296296296297,
+          "recall": 0.7352941176470589
         },
         "falseMerge": {
-          "count": 28,
-          "total": 96,
-          "rate": 0.2916666666666667
+          "count": 29,
+          "total": 99,
+          "rate": 0.29292929292929293
         },
         "missedRelation": {
-          "count": 12,
-          "total": 67,
-          "rate": 0.1791044776119403
+          "count": 13,
+          "total": 68,
+          "rate": 0.19117647058823528
         },
         "examples": {
           "falseMerges": [
@@ -540,7 +558,8 @@
             "twnews-15suwzf|twnews-18mzhf7",
             "twnews-1p66810|twnews-392wdd",
             "twnews-10p2szg|twnews-ekc5kf",
-            "twnews-1666q8h|twnews-1i2y9ev"
+            "twnews-1666q8h|twnews-1i2y9ev",
+            "twnews-1gkmwx9|twnews-opkz0i"
           ],
           "sameEventFalseNegatives": [
             "twnews-e6lrrl|twnews-hmvsvl",
@@ -550,7 +569,8 @@
             "twnews-1xksitw|twnews-csqavi",
             "twnews-2mc2pu|twnews-yq8995",
             "twnews-18n2lxy|twnews-1sn26f5",
-            "twnews-1owtan1|twnews-cpydbe"
+            "twnews-1owtan1|twnews-cpydbe",
+            "twnews-1g9r1z9|twnews-1myw9dy"
           ],
           "missedRelations": [
             "twnews-e6lrrl|twnews-hmvsvl",
@@ -564,7 +584,8 @@
             "twnews-15vxsxc|twnews-1j3ljg1",
             "bench-cna-202611130163|twnews-1r3qjmj",
             "twnews-2mc2pu|twnews-yq8995",
-            "twnews-1owtan1|twnews-cpydbe"
+            "twnews-1owtan1|twnews-cpydbe",
+            "twnews-1g9r1z9|twnews-1myw9dy"
           ],
           "falseMergeSources": [
             {
@@ -706,6 +727,11 @@
               "pair": "twnews-1666q8h|twnews-1i2y9ev",
               "evidence": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9tZEI4MjltVDFwMWRaTjB4eTV5b0h6RThqRG5rUnlLMGJZbTNIVUVmZnRKOUFIcEtaVGlhdWJYejRLWXl0Q25RNkVWSdIBS0FVX3lxTE9tZEI4MjltVDFwMWRaTjB4eTV5b0h6RThqRG5rUnlLMGJZbTNIVUVmZnRKOUFIcEtaVGlhdWJYejRLWXl0Q25RNkVWSQ?oc=5；https://news.google.com/rss/articles/CBMi1gNBVV95cUxQc0ZOZFdwdThuUGZOMC1Lam5uaHE2b3RxQ0JXSUJnSDA3MF9NOVpRTDBSUXoyMXgyOVdQa0RYcXVCZlBkQ2VJbHpEd1E1YVdTdzVqc0ZBMUVpeUxKcDZXaldUbFQzOEFNVWdXRGFjUVR0ZG5fX3E4eFpVbmtaYWJ3MEFNM3REQVJBUU8xbHhlN3dPT19YOGlVSGQwM0JHVHdnMzhGQmpHeGw3Vlo2ZFJoeWZnUUppbjlmZTU3OV9hQzAyS0IwcnEtcWc0bEk1eGdoSUJJcVlBa3UwaFhXeFpMdDVHU0c1azBXUGstV0RGOHRZNU9OTWtfNm1leDBsZ2Z1Q1ljV1NkWU1RYzM3SHNXdm9aX2hqYnA3VlREcjlENFUwelR6ZWtDU1I4UG5hVmRqbHlQQ18xOEFyWnFPREw3SUpwXzZ3M2JVOWExTHN5T0dWQjBBb1dJYTdINGFYZFpzVlBFOEttanFaTkxfbHNvTUgzMUg0dmxqczZWanN0b0VPVkdTUFZ4dVdJUWl4bDBYS29iS2ZwV1cyYkdjUVhRc1FLMXRpSUIzalRkbzJ2R2FfeHc4b1VvVGVjemUxTFFwTVlKYldlOXN4dHllSE5kM0g3V1BCQQ?oc=5。 同一槍案，三重及泰安查獲兩名涉案人後，出現丈夫羈押、女嫌移送的更新。",
               "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-1gkmwx9|twnews-opkz0i",
+              "evidence": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNWWhabWRMc3ZIdDhYX2tlMnRJWFVDUjhLVXQ4Q1VHMTdwT2hWTEV1X251bmJUWEJvYjI4dVc5eG1JWWpWNExQTkNxakxoYjJRRXVoaXg1YkdZaFpQdDVLYkEtRjJwZ20xQlBEaUJkQWtWdk5KU3BQSFVQMXdKNWlxb083WDlRUUxCWldV?oc=5；https://news.google.com/rss/articles/CBMiU0FVX3lxTE5iNERCMHBOQkNoNzFCS2JuV1M2MzRvM1g0WFpZSVZUS0JMZ0o3N1oxMTd3YnAxNHpzRDN3U29vX1hNS0FPY0lBRkdnV200NE1LTHJJ?oc=5；https://ctinews.com/news/items/gGaMkwPznK；https://news.ttv.com.tw/news/11509130013900N。 早刊只寫丈夫已獲法院裁定羈押，晚刊更新兩人同遭羈押，屬同件水源路槍擊的不同程序階段。",
+              "candidateSource": "source-supplement-two-hop"
             }
           ],
           "sameEventFalseNegativeSources": [
@@ -748,6 +774,11 @@
               "pair": "twnews-1owtan1|twnews-cpydbe",
               "evidence": "https://tw.news.yahoo.com/%E8%B2%B7%E9%BB%9E%E6%95%B8-%E6%8A%95%E8%B3%87%E5%8F%A4%E8%91%A3%E9%82%84%E6%8A%B5%E6%8A%BC%E8%B2%B8%E6%AC%BE-65%E6%AD%B2%E5%87%BA%E5%AE%B6%E4%BA%BA%E5%B1%A2%E9%81%AD%E8%A9%90%E4%BB%8D%E6%83%B3%E5%8C%AF36%E8%90%AC-091000506.html；https://news.google.com/rss/articles/CBMirAFBVV95cUxNQXVmd3cwanplR3RkUlN3ejZOdHlJZTYwNjk5bER3ajJkbEFCMmJMV0dOYnd1S0xBM0pDNkhGN2dRNEhfSU9ST1JDRktReTZVYThVUVV3aVQ4YktjdUc1YU92VXF1T0Y4cWZiOWZrQ0djWWtjNDNHNUJ0eldyemMtQmZkU0ZJeXFmV3UybjZtM2JkMzFwNkNVeVVwWUdGcHg0QmlPQjRqYlVfRk5V?oc=5；https://www.setn.com/news/1907544；https://www.pbs.npa.gov.tw/ch/app/data/view?module=wg183&id=18740&serno=5ac3161b-0d02-4f57-8d17-c717c3c1c0f1。 新聞與警廣均報臺南阻止當事人為核貸再匯 36 萬元顧問費這一節點，警方為第四分局華平派出所。",
               "candidateSource": "source-supplement-unlinked"
+            },
+            {
+              "pair": "twnews-1g9r1z9|twnews-1myw9dy",
+              "evidence": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5ZeTdxZGV6N2JpN2RtVDRCNVUtMVhZUkhUV2d5aHlRTnhjN3VjajZDSGtFaUdPWEgybzExNGdxZkJBbnRrbHd1UnNLS0swSmNoNlE?oc=5；https://tw.news.yahoo.com/%E9%AB%98%E4%B8%AD%E6%A0%A1%E9%95%B7%E8%A3%9D%E9%87%9D%E5%AD%94-%E7%9B%B4%E6%92%AD%E7%9C%8B%E5%A5%B3%E5%AD%B8%E7%94%9F%E8%84%AB%E8%A1%A3-%E6%83%A1%E7%8B%BC%E8%BA%AB%E5%88%86%E6%9B%9D-043007475.html；https://www.mirrormedia.mg/external/mirrordaily_85299。 兩篇同報美國西維吉尼亞州高中校長涉嫌在女更衣室等處裝四台攝影機，被學生提告。",
+              "candidateSource": "source-supplement-story-alias"
             }
           ],
           "missedRelationSources": [
@@ -810,6 +841,11 @@
               "pair": "twnews-1owtan1|twnews-cpydbe",
               "evidence": "https://tw.news.yahoo.com/%E8%B2%B7%E9%BB%9E%E6%95%B8-%E6%8A%95%E8%B3%87%E5%8F%A4%E8%91%A3%E9%82%84%E6%8A%B5%E6%8A%BC%E8%B2%B8%E6%AC%BE-65%E6%AD%B2%E5%87%BA%E5%AE%B6%E4%BA%BA%E5%B1%A2%E9%81%AD%E8%A9%90%E4%BB%8D%E6%83%B3%E5%8C%AF36%E8%90%AC-091000506.html；https://news.google.com/rss/articles/CBMirAFBVV95cUxNQXVmd3cwanplR3RkUlN3ejZOdHlJZTYwNjk5bER3ajJkbEFCMmJMV0dOYnd1S0xBM0pDNkhGN2dRNEhfSU9ST1JDRktReTZVYThVUVV3aVQ4YktjdUc1YU92VXF1T0Y4cWZiOWZrQ0djWWtjNDNHNUJ0eldyemMtQmZkU0ZJeXFmV3UybjZtM2JkMzFwNkNVeVVwWUdGcHg0QmlPQjRqYlVfRk5V?oc=5；https://www.setn.com/news/1907544；https://www.pbs.npa.gov.tw/ch/app/data/view?module=wg183&id=18740&serno=5ac3161b-0d02-4f57-8d17-c717c3c1c0f1。 新聞與警廣均報臺南阻止當事人為核貸再匯 36 萬元顧問費這一節點，警方為第四分局華平派出所。",
               "candidateSource": "source-supplement-unlinked"
+            },
+            {
+              "pair": "twnews-1g9r1z9|twnews-1myw9dy",
+              "evidence": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5ZeTdxZGV6N2JpN2RtVDRCNVUtMVhZUkhUV2d5aHlRTnhjN3VjajZDSGtFaUdPWEgybzExNGdxZkJBbnRrbHd1UnNLS0swSmNoNlE?oc=5；https://tw.news.yahoo.com/%E9%AB%98%E4%B8%AD%E6%A0%A1%E9%95%B7%E8%A3%9D%E9%87%9D%E5%AD%94-%E7%9B%B4%E6%92%AD%E7%9C%8B%E5%A5%B3%E5%AD%B8%E7%94%9F%E8%84%AB%E8%A1%A3-%E6%83%A1%E7%8B%BC%E8%BA%AB%E5%88%86%E6%9B%9D-043007475.html；https://www.mirrormedia.mg/external/mirrordaily_85299。 兩篇同報美國西維吉尼亞州高中校長涉嫌在女更衣室等處裝四台攝影機，被學生提告。",
+              "candidateSource": "source-supplement-story-alias"
             }
           ]
         }
@@ -836,8 +872,8 @@
     },
     "region": {
       "correct": 8,
-      "total": 33,
-      "accuracy": 0.24242424242424243
+      "total": 9,
+      "accuracy": 0.8888888888888888
     },
     "unknownRate": 1,
     "examples": {
@@ -894,154 +930,10 @@
       ],
       "regionErrors": [
         {
-          "event": "twnews-18n3b7h",
-          "expected": "宜蘭縣",
-          "actual": "全國",
-          "evidence": "https://news.ltn.com.tw/news/society/breakingnews/5576149。 來源將農地與補助申請案放在宜蘭大南澳，蘇澳鎮公所是涉案承辦機關。"
-        },
-        {
-          "event": "twnews-11stjlg",
-          "expected": "巴西",
-          "actual": "全國",
-          "evidence": "https://www.ithome.com.tw/news/178989。 報導明示受金融木馬鎖定的是巴西銀行及其用戶，未指出單一案發地址。"
-        },
-        {
-          "event": "twnews-16vqux6",
-          "expected": "泰國",
-          "actual": "全國",
-          "evidence": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1DWDg4MGdNUUNoSW5zTlJyN3VOa1QyZEdtZ3dUMEpGMW5tRl9xU2JzV1pMa08xNTc2YmpORkdYNy1UUHRfZFBYRWxidDBmUTdYTEFLYmFmZXpxMVJZdnc3Q1F0dzNxdWvSAWdBVV95cUxNQ1g4ODBnTVFDaEluc05Scjd1TmtUMmRHbWd3VDBKRjFubUZfcVNic1daTGtPMTU3NmJqTkZHWDctVFB0X2RQWEVsYnQwZlE3WExBS2JhZmV6cTFSWXZ3N0NRdHczcXVr?oc=5。 標題聚焦逃到泰國後落網；可辨識逮捕國家，未辨識地址。"
-        },
-        {
-          "event": "twnews-1rppu1m",
-          "expected": "臺北市",
-          "actual": "全國",
-          "evidence": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBVZXpha21QOW1xTV9mYzdpazlnUEtLMlBEeTgtUDF6azZfczI2RkJIbTJKYXhHY3RLdzBXN3RPN2M0QV9ZMHV0djd4bUxsUEU?oc=5；https://www.npa.gov.tw/。 文章所報為任職警政署的專員被起訴，臺北是機關所在地，案情涉及的臨檢與資料查詢未有單一實體案發點。"
-        },
-        {
-          "event": "twnews-fu0r3",
-          "expected": "臺北市",
-          "actual": "全國",
-          "evidence": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9Rb2lqVWdveGdpVUoySnFEV3Fzb3lsaVh0NHVJSG1ld0xwelQ2T0xVTUN3bzVOVGhTS21hYXFRMm5qa082QkZ2cW9SLWE5NFdiSnJ0cndBMUE5VHlTX0RvcE5jdlpZRnBXNkk2cTlB0gFuQVVfeXFMT1FvaWpVZ294Z2lVSjJKcURXcXNveWxpWHQ0dUlIbWV3THB6VDZPTFVNQ3dvNU5UaFNLbWFhcVEybmprTzZCRnZxb1ItYTk0V2JKcnRyd0ExQTlUeVNfRG9wTmN2WllGcFc2STZxOUE?oc=5；https://www.npa.gov.tw/。 來源指定警政署公關室是涉案公務員的機關；可用機關所在地，摘要未載查詢設備的實際位置。"
-        },
-        {
-          "event": "twnews-1xs877f",
-          "expected": "泰國",
-          "actual": "全國",
-          "evidence": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE9odzZkT21mN2h1cW5HczN6ME1pSVY1OGRpNTlaOUZpYklHN0NNeFNLX0U5VGhLdzRad1cyQ2dMa05XaWY2blpxUFpuLXLSAVJBVV95cUxOVDB3WkVXZVBTVGFIa2VxUE5DaUVtakEtN1MxN0Y3bkN6MFBzeHJqTUZuUVlOeXkxSk01VzdpUnFMd2ZVdktpWXJZdF9MR2U4ZDRn?oc=5。 假肥料舊案、潛逃與宗教人物關係並列，只有泰國背景，摘要不足以判定案發、逮捕或其它主要地點。"
-        },
-        {
-          "event": "twnews-cpydbe",
-          "expected": "臺南市",
-          "actual": "全國",
-          "evidence": "https://tw.news.yahoo.com/%E8%B2%B7%E9%BB%9E%E6%95%B8-%E6%8A%95%E8%B3%87%E5%8F%A4%E8%91%A3%E9%82%84%E6%8A%B5%E6%8A%BC%E8%B2%B8%E6%AC%BE-65%E6%AD%B2%E5%87%BA%E5%AE%B6%E4%BA%BA%E5%B1%A2%E9%81%AD%E8%A9%90%E4%BB%8D%E6%83%B3%E5%8C%AF36%E8%90%AC-091000506.html；https://www.setn.com/news/1907544。 臺南安平區是受害人所在地；反覆接觸源於網路而未指明同一實體案發點。"
-        },
-        {
-          "event": "twnews-1f2s1gi",
-          "expected": "雲林縣",
-          "actual": "全國",
-          "evidence": "https://news.google.com/rss/articles/CBMiqwNBVV95cUxOUEtERUQzalZ6MEZmTU9EVnF3aTlranh3ZjJmbTZWVTZUazFFQUVPZVM3cEQzaUpiZGgxQzZUTXpLc0ItSkFLOEh5LUlDbXJ5ZU9Ic3VodExFSjV2VUljWmJZNjJYLUpObDctS24xc3ZUcEo0NXZBMWZQOFdwT2thSlZpVTNjVks2ZjF5Q0xUbnFXYUhDSDdEY2twaDdUb0lUYzNYdlFvUU84ekNMVTlpU0o0Wl9ZZEZiX19BYXFDTjVmSVJFQVBUa3Racm8wSU1hX053NjNWZVVCT2xnYUtkVjczNDVLRUFhVjY5TVNZb1JTRGw0MzR1QlA2d0hMekZFTlVYZnVaeWxSaHRxU2FJWjNsMk9BQWp3MVVyZzFDcnBONkdtbXdyUkxqV0h0dnZxN28xdWg0bkxsel9JWnIxdnQyZE9sTHpxWTJSSFFESTNGU0oyZnJESHVpLUNFa2tIMnEtWXJYQ1BFNUtkSllaTEY0RUI3NENoT3ktaGVySExYdFpZaHZPU1o2c1ZNM3A3MlItY25Bc1FWR0xOVHZWbnVzYWpVZHFORjJ3?oc=5；https://www.setn.com/news/1907690。 原刊明示國道一號北向 248.5 公里、雲林大埤，里程可定位現地。"
-        },
-        {
-          "event": "twnews-1l4u9dk",
-          "expected": "臺灣",
-          "actual": "全國",
-          "evidence": "https://news.ltn.com.tw/news/society/paper/1770799。 165 全國性受理與財損統計為報導重點，台北電頭不是接獲詐騙訊息的位置。"
-        },
-        {
           "event": "twnews-1l4ua52",
           "expected": "彰化縣",
           "actual": "臺北市",
           "evidence": "https://news.ltn.com.tw/news/society/paper/1770869。 公務車與油卡屬彰化縣竹塘鄉公所；臺北和高雄在文中是旅遊目的地。"
-        },
-        {
-          "event": "twnews-1l4ua50",
-          "expected": "臺南市",
-          "actual": "全國",
-          "evidence": "https://news.ltn.com.tw/news/society/paper/1770867。 摘要指出協助製作詐騙廣告的行銷公司位在臺南仁德，並未公布門牌。"
-        },
-        {
-          "event": "twnews-1uhy06r",
-          "expected": "中國",
-          "actual": "全國",
-          "evidence": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5CLTh0SXVqTWtRSTVVWlgxSWlIVHpoM21PNjlPZ2lMbWN1WEpaTU4yTHlYdnY4eW9KWDFiR1A2QTY0Tkdpb1NFUGEyY1JHdw?oc=5。 摘要指黃河邊失蹤、下游發現遺體，河段未載，不能定位到縣市或區。"
-        },
-        {
-          "event": "twnews-1nr25d5",
-          "expected": "臺北市",
-          "actual": "全國",
-          "evidence": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5xczd3aDNKelhKa3pDQXNFd3gzWWtFSERMVE1nb2ZuT1FHcHc2VXp0V0VRMlkzWTBMWW5ndlZyX2N3RzJWWXdFWFJJS29MUWIyNENJY0QyYnnSAV5BVV95cUxNWE96eUR4emxPdDBqbG9TQ2ExMWpMUTJuNFgxWWhHdVFEN2FSWWV2VDNyTmRZR3pJZEpUVnRWWFVQdFJTenJWM3hiTHlIN3FaaDgtZ3ZKUkpCZ2p1TFRB?oc=5；https://www.cna.com.tw/news/asoc/202609120205.aspx。 標題指陽明山棄屍；同案中央社指明發現點屬士林區平菁街沿線，未載門牌或明確路口。"
-        },
-        {
-          "event": "twnews-1gnsq5b",
-          "expected": "臺中市",
-          "actual": "全國",
-          "evidence": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxPMThxUDVEWnR3cmYySEZmM2pLYWZKeXBCbVRqNUdEekNraTJXZkV2WVRyWUVYQy1RdVFkVGZ5Qi11SVRjWDBpa0kyYTJGYXpGUXhQeGRjU3VwaGxJY2RfOXU2U0IwTVVaeWx6WjRsSldjb0IwZU9mVjJybUR4ZWNieUUycWZCM25RSHlFbmxrcHkwYURXRkJURXZ6ckFMZGctVGV2WVpHQ1ZDS0xURFhWYWFfaWNtZE1XcUxjYkYtQjhrWWpGZFI2RGRscnhoZGt2V09QQU5LOXhqckkyejdSRWxyOWdhWGpIYUZ0NDhrRzNUQQ?oc=5。 原始身分是臺中市警察局官網志工專頁，所指是機關；摘要沒有事件地點或地址。"
-        },
-        {
-          "event": "twnews-61e06x",
-          "expected": "香港",
-          "actual": "全國",
-          "evidence": "https://news.google.com/rss/articles/CBMimwNBVV95cUxOYWRvMkh4QkxraWNtZkszVFE2Y3hIalpIVllheFZUMER0dWo4ZVJXZDZwdFlpNG5zOF9XZmFfNnRFd1E1VElnaW5GTkJ3LTNTbC15TWIzQ2NsY1lUZk81Zm9UaktDZTc5WUxLTkZqRE50S0V0LVFweGJhRDRsck93YkhTNHdsdzAzQnVZSHBmZmNnbHp3MXFMSldRTDRfWHFyc3pFR2VWWkYzNXk2YmRkUnJ4a0Jwcjh2X3ZOVTFVdHdiZkJBTVZIVGtucXdEalBIYTBRWTI4STR6SjN6T2dEVWhWeXJnZmxUdlhIZU9Kem5KUDJPMm1jT0wtS1VvdnJWZXc3OF96OFZfcTJaN1NPZHY2Q21WYldxVjBjNGQ4djZYU2dSMklhVWJ3YlZ4Snh2RkwtVmN3djJwa19HZjlWQU1PMUJ1NjBtbzZNb3BpckM5SklXWGwySDZNVlpub2d0cDJFQ203QzlVMW01YVFUMHZ1THFWNUVadldTNEdjdjNFbFdEdUo5ZEZ4b3dXS0c4elo3WGZSbnF5OWM?oc=5。 同期報導指出案件涉香港多間診所，不能縮成單一診所或將審理法院當案發地。"
-        },
-        {
-          "event": "twnews-1b7vo04",
-          "expected": "廣州市",
-          "actual": "全國",
-          "evidence": "https://news.google.com/rss/articles/CBMi8gJBVV95cUxOc1FaTU9NY2Nfd2NvUmlvMEJzNW5TeElrRW1rS29rY0ZOM3dZQ19aRDJLMDQ0cVg0bDl3aFJwUE9iX0FVc0lNY0FDWjN0cWF5TWJvVTdsNE9hMXctQmlfUGZEb0xZZ3BMdllBODBTSGduQTA3SU1uakZYNG1LelN4bDczNE5yclZDa1EwNnZLbVNNTjV4QkZrWnQ2eXlVNGhoRnJneHJYSHlfVnRteUtCUXY0ZlFVVDZnWll0STBRbmJrLUpFSXBvYlVaNFNJbFljQW5BVzFFc0N4UVdwcy1IOXhXZU16WHhRdGlxdVl0N1JDM2k4SWY3alplU2ZrRGdYSnZwajFoZTdDTjBSN1kydmdRTlZVYXQxdVlfNHVnLVNWRTdycTNmdlZLUWJiaFcxdzF0Ul9Zay11cFN0MThLNGRHRUd6WXRiMDdWV052ZlRjbDZtVUJMVGlPZW1wWHVreXBWR3hYd3R2TDEwLVlOLTB3?oc=5。 標題指廣州大學城，該地在番禺區；存檔文本未指明確切商場門牌。"
-        },
-        {
-          "event": "twnews-1cm2pqr",
-          "expected": "香港",
-          "actual": "全國",
-          "evidence": "https://news.google.com/rss/articles/CBMipwJBVV95cUxOLVVKYm9DeDNCMHExbDBkNVM5T29aYTNzUnR6U3dnUkJVRk9VRDh4RkpmVEN0RmRmRUlXX0FONlNNdkU4ZG1HQS1NN3phSXh1WnNqaUcwcnU0aDEtSjJqaGlXcjBpSXhndGZYR2lBMUxid0hEN25tclU4NnBtSGp3Qmd5cUd3Y1NIeXV1ZXUwa0tfT3lFNXZqcGotRXUtNHBBVEVERlRtemZWaEZtUklmeF8zVHdKQzBrd3hoNXdFZ2t3dE5MbnlJQ0pTZzBmc3Axck10SDBHdkxzTXJ4UTVmdHh4UmtpdnZLLVdnMFhmakxuQkxwTEpWRmtWN19EZ0FQa3BxOUg2VWRnLVM5bVhYQzktVUotdEdub09KMzlGdHVQNmQxWG1V?oc=5。 葵涌廣場是爭客案報導具名的現場，可辨識場館。"
-        },
-        {
-          "event": "twnews-o3ufcp",
-          "expected": "臺北市",
-          "actual": "全國",
-          "evidence": "https://www.cna.com.tw/news/asoc/202609150236.aspx。 主文是刑事局發布查緝專案及獎金，臺北機關所在地可定位；嫌犯行蹤不明。"
-        },
-        {
-          "event": "twnews-1fb726f",
-          "expected": "連江縣",
-          "actual": "全國",
-          "evidence": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1JenVCRmNFZGg5M1hCTWEyVlJOUTk4QlpGWEZEdnJxZnJ5T3RDY1ZYR1VXRDRzenkxY1k2dnVRX1hLV01SaXk2dGM5RFZfeDUzNjFEbXlhcEVaQUdoTmc?oc=5。 馬祖地區的職業安全宣導，來源摘要未指單一墜落事件或工地。"
-        },
-        {
-          "event": "twnews-6slu0u",
-          "expected": "臺灣",
-          "actual": "全國",
-          "evidence": "https://news.google.com/rss/articles/CBMi6gJBVV95cUxPd00zUld3cHBaRm5WMUhfeF9uTW9taHdmZzNEMTc3NnJBMlctOXdWMVdqeGM1YTIxRHJrVWQ0d082OHBWUWFRTWVhS2E2c0Z1UjRqSm9UMGh2QXFTS1h3QUdIQm9hVTRuR2tYdGdQOTNtRGIwVkxiUzF0QmlaWXZGeDFBT201Y2VYUFVjbjNaSHFfVlU0ZFA3R1BCdGtLdG1PM1o0UjJocEdMOHI0S1FyV1F3TU1zRjkyWXE5aUNiX1NrSWl4MWZyZ2tJZHpKczN4UzRjVmNGaGtPUkp1Xy1TMURGTV9VM1FKY2VHRnpLUU9hUmJpMVEtZ1VsOXdLYlJhNXZFbnpUdnpWbVU0YTBqakEyQnBCRThGMkpNQWpFUU9LR19CLVN4enNKLTNrNEFfQ1hhYm55WHdzeHJCelFGazQ3ckRKUENKQngwc2pJUnpWYUdTeTkzSVJnWGc4LXBxek1yTmgwZW1sZw?oc=5。 求償涵蓋七家分店，摘要無單一店址，不能以消基會辦公地點代替。"
-        },
-        {
-          "event": "twnews-18n1udd",
-          "expected": "桃園市",
-          "actual": "全國",
-          "evidence": "https://news.ltn.com.tw/news/society/breakingnews/5574488。 來源指出桃園市桃園區國際路發生最初碰撞；現存摘要未載路口或門牌。"
-        },
-        {
-          "event": "twnews-18n1v03",
-          "expected": "雲林縣",
-          "actual": "全國",
-          "evidence": "https://news.ltn.com.tw/news/society/breakingnews/5574501。 雲林地檢署是前主任檢察官偵辦原案的機關；來源未載利益衝突行為的單一現場。"
-        },
-        {
-          "event": "twnews-1vkdbxq",
-          "expected": "臺灣",
-          "actual": "全國",
-          "evidence": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1JZXFOc0NUbjREaEdtXzUzWTlFSGJJU25Qb3pJYTVCQ1V1X0UwVlVHM1hxOTZyR0YyYWZicnR4RE1vQ0hBcmVqSzV4REhFOW5ZVFNKRUxWN3V0WGtVUjh6Q3J3NFY?oc=5。 環境部預告全國適用的水污染許可收費規則，無污染個案地點。"
-        },
-        {
-          "event": "twnews-1owtan1",
-          "expected": "臺南市",
-          "actual": "全國",
-          "evidence": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNQXVmd3cwanplR3RkUlN3ejZOdHlJZTYwNjk5bER3ajJkbEFCMmJMV0dOYnd1S0xBM0pDNkhGN2dRNEhfSU9ST1JDRktReTZVYThVUVV3aVQ4YktjdUc1YU92VXF1T0Y4cWZiOWZrQ0djWWtjNDNHNUJ0eldyemMtQmZkU0ZJeXFmV3UybjZtM2JkMzFwNkNVeVVwWUdGcHg0QmlPQjRqYlVfRk5V?oc=5；https://www.setn.com/news/1907544；https://www.pbs.npa.gov.tw/ch/app/data/view?module=wg183&id=18740&serno=5ac3161b-0d02-4f57-8d17-c717c3c1c0f1。 警廣報導華平派出所與銀行合作阻詐，受害人所在地為臺南安平，摘要未載確切分行。"
-        },
-        {
-          "event": "twnews-t944cw",
-          "expected": "基隆市",
-          "actual": "全國",
-          "evidence": "https://tw.news.yahoo.com/%E5%8D%81%E5%85%AB%E7%BE%85%E6%BC%A2%E6%B4%9E%E5%A1%91%E5%83%8F%E9%81%AD%E7%88%86%E8%A3%82%E7%89%A9%E7%82%B8%E6%AF%80-%E5%85%A9%E7%94%B7%E9%80%AE%E9%80%81%E6%B3%95%E8%BE%A6-122116660.html。 來源明列基隆中正公園內的十八羅漢洞為受損具名場址。"
         }
       ]
     },
@@ -1062,8 +954,8 @@
         },
         "region": {
           "correct": 3,
-          "total": 14,
-          "accuracy": 0.21428571428571427
+          "total": 3,
+          "accuracy": 1
         },
         "unknownRate": 1,
         "examples": {
@@ -1088,74 +980,7 @@
               "evidence": "https://news.google.com/rss/articles/CBMi0gJBVV95cUxPaFVQQmRyTEQwLTMydHo0ZjNSZHhPRFhabWthcDNUOGtCMUUyb0JlYWxuenVXRVRYWEJHTC04aVNEX0ttMzhncnFuZWl2LXRKN08yQ05oOG9Ec1dXWlZBaU9hQndJdTlQTk44YklTeVEwbUJwVXk1cWl4NWhHRjY0SFdVT3FUSHVKRE5GTmtrYWJyUWhqQnNIdlNwSjROd3NtN190aXV1ZUxzSV9KQXpKNmxoNUNmeTNPSnRoZ2M3NHRRbXIxdmIydnNjTGUwTkl0aENXSWZXdGJWQ1RmZDI3dU9MdjNEbnpSTHFlQlhsR1BFZWZxZUszdW5CZVVKMm11SzFhcXl5dG5ZUVNKU0diNlM1UFFTRk8xNVZlaXFxV3VDMzlHZEJqNkFxaDBiZ3BRTGVqOF82bms5c01Nc0JMVWhJT1FXSWZfTVQxRXB0dnpJdw?oc=5；https://www.ctwant.com/article/498089/；https://udn.com/news/story/7320/9755361。 相同標題及計程車迴轉情節的原刊可定位和平路與福建街口。"
             }
           ],
-          "regionErrors": [
-            {
-              "event": "twnews-11stjlg",
-              "expected": "巴西",
-              "actual": "全國",
-              "evidence": "https://www.ithome.com.tw/news/178989。 報導明示受金融木馬鎖定的是巴西銀行及其用戶，未指出單一案發地址。"
-            },
-            {
-              "event": "twnews-16vqux6",
-              "expected": "泰國",
-              "actual": "全國",
-              "evidence": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1DWDg4MGdNUUNoSW5zTlJyN3VOa1QyZEdtZ3dUMEpGMW5tRl9xU2JzV1pMa08xNTc2YmpORkdYNy1UUHRfZFBYRWxidDBmUTdYTEFLYmFmZXpxMVJZdnc3Q1F0dzNxdWvSAWdBVV95cUxNQ1g4ODBnTVFDaEluc05Scjd1TmtUMmRHbWd3VDBKRjFubUZfcVNic1daTGtPMTU3NmJqTkZHWDctVFB0X2RQWEVsYnQwZlE3WExBS2JhZmV6cTFSWXZ3N0NRdHczcXVr?oc=5。 標題聚焦逃到泰國後落網；可辨識逮捕國家，未辨識地址。"
-            },
-            {
-              "event": "twnews-1rppu1m",
-              "expected": "臺北市",
-              "actual": "全國",
-              "evidence": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBVZXpha21QOW1xTV9mYzdpazlnUEtLMlBEeTgtUDF6azZfczI2RkJIbTJKYXhHY3RLdzBXN3RPN2M0QV9ZMHV0djd4bUxsUEU?oc=5；https://www.npa.gov.tw/。 文章所報為任職警政署的專員被起訴，臺北是機關所在地，案情涉及的臨檢與資料查詢未有單一實體案發點。"
-            },
-            {
-              "event": "twnews-fu0r3",
-              "expected": "臺北市",
-              "actual": "全國",
-              "evidence": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9Rb2lqVWdveGdpVUoySnFEV3Fzb3lsaVh0NHVJSG1ld0xwelQ2T0xVTUN3bzVOVGhTS21hYXFRMm5qa082QkZ2cW9SLWE5NFdiSnJ0cndBMUE5VHlTX0RvcE5jdlpZRnBXNkk2cTlB0gFuQVVfeXFMT1FvaWpVZ294Z2lVSjJKcURXcXNveWxpWHQ0dUlIbWV3THB6VDZPTFVNQ3dvNU5UaFNLbWFhcVEybmprTzZCRnZxb1ItYTk0V2JKcnRyd0ExQTlUeVNfRG9wTmN2WllGcFc2STZxOUE?oc=5；https://www.npa.gov.tw/。 來源指定警政署公關室是涉案公務員的機關；可用機關所在地，摘要未載查詢設備的實際位置。"
-            },
-            {
-              "event": "twnews-1l4u9dk",
-              "expected": "臺灣",
-              "actual": "全國",
-              "evidence": "https://news.ltn.com.tw/news/society/paper/1770799。 165 全國性受理與財損統計為報導重點，台北電頭不是接獲詐騙訊息的位置。"
-            },
-            {
-              "event": "twnews-1l4ua50",
-              "expected": "臺南市",
-              "actual": "全國",
-              "evidence": "https://news.ltn.com.tw/news/society/paper/1770867。 摘要指出協助製作詐騙廣告的行銷公司位在臺南仁德，並未公布門牌。"
-            },
-            {
-              "event": "twnews-61e06x",
-              "expected": "香港",
-              "actual": "全國",
-              "evidence": "https://news.google.com/rss/articles/CBMimwNBVV95cUxOYWRvMkh4QkxraWNtZkszVFE2Y3hIalpIVllheFZUMER0dWo4ZVJXZDZwdFlpNG5zOF9XZmFfNnRFd1E1VElnaW5GTkJ3LTNTbC15TWIzQ2NsY1lUZk81Zm9UaktDZTc5WUxLTkZqRE50S0V0LVFweGJhRDRsck93YkhTNHdsdzAzQnVZSHBmZmNnbHp3MXFMSldRTDRfWHFyc3pFR2VWWkYzNXk2YmRkUnJ4a0Jwcjh2X3ZOVTFVdHdiZkJBTVZIVGtucXdEalBIYTBRWTI4STR6SjN6T2dEVWhWeXJnZmxUdlhIZU9Kem5KUDJPMm1jT0wtS1VvdnJWZXc3OF96OFZfcTJaN1NPZHY2Q21WYldxVjBjNGQ4djZYU2dSMklhVWJ3YlZ4Snh2RkwtVmN3djJwa19HZjlWQU1PMUJ1NjBtbzZNb3BpckM5SklXWGwySDZNVlpub2d0cDJFQ203QzlVMW01YVFUMHZ1THFWNUVadldTNEdjdjNFbFdEdUo5ZEZ4b3dXS0c4elo3WGZSbnF5OWM?oc=5。 同期報導指出案件涉香港多間診所，不能縮成單一診所或將審理法院當案發地。"
-            },
-            {
-              "event": "twnews-1cm2pqr",
-              "expected": "香港",
-              "actual": "全國",
-              "evidence": "https://news.google.com/rss/articles/CBMipwJBVV95cUxOLVVKYm9DeDNCMHExbDBkNVM5T29aYTNzUnR6U3dnUkJVRk9VRDh4RkpmVEN0RmRmRUlXX0FONlNNdkU4ZG1HQS1NN3phSXh1WnNqaUcwcnU0aDEtSjJqaGlXcjBpSXhndGZYR2lBMUxid0hEN25tclU4NnBtSGp3Qmd5cUd3Y1NIeXV1ZXUwa0tfT3lFNXZqcGotRXUtNHBBVEVERlRtemZWaEZtUklmeF8zVHdKQzBrd3hoNXdFZ2t3dE5MbnlJQ0pTZzBmc3Axck10SDBHdkxzTXJ4UTVmdHh4UmtpdnZLLVdnMFhmakxuQkxwTEpWRmtWN19EZ0FQa3BxOUg2VWRnLVM5bVhYQzktVUotdEdub09KMzlGdHVQNmQxWG1V?oc=5。 葵涌廣場是爭客案報導具名的現場，可辨識場館。"
-            },
-            {
-              "event": "twnews-1fb726f",
-              "expected": "連江縣",
-              "actual": "全國",
-              "evidence": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1JenVCRmNFZGg5M1hCTWEyVlJOUTk4QlpGWEZEdnJxZnJ5T3RDY1ZYR1VXRDRzenkxY1k2dnVRX1hLV01SaXk2dGM5RFZfeDUzNjFEbXlhcEVaQUdoTmc?oc=5。 馬祖地區的職業安全宣導，來源摘要未指單一墜落事件或工地。"
-            },
-            {
-              "event": "twnews-6slu0u",
-              "expected": "臺灣",
-              "actual": "全國",
-              "evidence": "https://news.google.com/rss/articles/CBMi6gJBVV95cUxPd00zUld3cHBaRm5WMUhfeF9uTW9taHdmZzNEMTc3NnJBMlctOXdWMVdqeGM1YTIxRHJrVWQ0d082OHBWUWFRTWVhS2E2c0Z1UjRqSm9UMGh2QXFTS1h3QUdIQm9hVTRuR2tYdGdQOTNtRGIwVkxiUzF0QmlaWXZGeDFBT201Y2VYUFVjbjNaSHFfVlU0ZFA3R1BCdGtLdG1PM1o0UjJocEdMOHI0S1FyV1F3TU1zRjkyWXE5aUNiX1NrSWl4MWZyZ2tJZHpKczN4UzRjVmNGaGtPUkp1Xy1TMURGTV9VM1FKY2VHRnpLUU9hUmJpMVEtZ1VsOXdLYlJhNXZFbnpUdnpWbVU0YTBqakEyQnBCRThGMkpNQWpFUU9LR19CLVN4enNKLTNrNEFfQ1hhYm55WHdzeHJCelFGazQ3ckRKUENKQngwc2pJUnpWYUdTeTkzSVJnWGc4LXBxek1yTmgwZW1sZw?oc=5。 求償涵蓋七家分店，摘要無單一店址，不能以消基會辦公地點代替。"
-            },
-            {
-              "event": "twnews-1vkdbxq",
-              "expected": "臺灣",
-              "actual": "全國",
-              "evidence": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1JZXFOc0NUbjREaEdtXzUzWTlFSGJJU25Qb3pJYTVCQ1V1X0UwVlVHM1hxOTZyR0YyYWZicnR4RE1vQ0hBcmVqSzV4REhFOW5ZVFNKRUxWN3V0WGtVUjh6Q3J3NFY?oc=5。 環境部預告全國適用的水污染許可收費規則，無污染個案地點。"
-            }
-          ]
+          "regionErrors": []
         }
       },
       "holdout": {
@@ -1174,8 +999,8 @@
         },
         "region": {
           "correct": 5,
-          "total": 19,
-          "accuracy": 0.2631578947368421
+          "total": 6,
+          "accuracy": 0.8333333333333334
         },
         "unknownRate": 1,
         "examples": {
@@ -1214,88 +1039,10 @@
           ],
           "regionErrors": [
             {
-              "event": "twnews-18n3b7h",
-              "expected": "宜蘭縣",
-              "actual": "全國",
-              "evidence": "https://news.ltn.com.tw/news/society/breakingnews/5576149。 來源將農地與補助申請案放在宜蘭大南澳，蘇澳鎮公所是涉案承辦機關。"
-            },
-            {
-              "event": "twnews-1xs877f",
-              "expected": "泰國",
-              "actual": "全國",
-              "evidence": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE9odzZkT21mN2h1cW5HczN6ME1pSVY1OGRpNTlaOUZpYklHN0NNeFNLX0U5VGhLdzRad1cyQ2dMa05XaWY2blpxUFpuLXLSAVJBVV95cUxOVDB3WkVXZVBTVGFIa2VxUE5DaUVtakEtN1MxN0Y3bkN6MFBzeHJqTUZuUVlOeXkxSk01VzdpUnFMd2ZVdktpWXJZdF9MR2U4ZDRn?oc=5。 假肥料舊案、潛逃與宗教人物關係並列，只有泰國背景，摘要不足以判定案發、逮捕或其它主要地點。"
-            },
-            {
-              "event": "twnews-cpydbe",
-              "expected": "臺南市",
-              "actual": "全國",
-              "evidence": "https://tw.news.yahoo.com/%E8%B2%B7%E9%BB%9E%E6%95%B8-%E6%8A%95%E8%B3%87%E5%8F%A4%E8%91%A3%E9%82%84%E6%8A%B5%E6%8A%BC%E8%B2%B8%E6%AC%BE-65%E6%AD%B2%E5%87%BA%E5%AE%B6%E4%BA%BA%E5%B1%A2%E9%81%AD%E8%A9%90%E4%BB%8D%E6%83%B3%E5%8C%AF36%E8%90%AC-091000506.html；https://www.setn.com/news/1907544。 臺南安平區是受害人所在地；反覆接觸源於網路而未指明同一實體案發點。"
-            },
-            {
-              "event": "twnews-1f2s1gi",
-              "expected": "雲林縣",
-              "actual": "全國",
-              "evidence": "https://news.google.com/rss/articles/CBMiqwNBVV95cUxOUEtERUQzalZ6MEZmTU9EVnF3aTlranh3ZjJmbTZWVTZUazFFQUVPZVM3cEQzaUpiZGgxQzZUTXpLc0ItSkFLOEh5LUlDbXJ5ZU9Ic3VodExFSjV2VUljWmJZNjJYLUpObDctS24xc3ZUcEo0NXZBMWZQOFdwT2thSlZpVTNjVks2ZjF5Q0xUbnFXYUhDSDdEY2twaDdUb0lUYzNYdlFvUU84ekNMVTlpU0o0Wl9ZZEZiX19BYXFDTjVmSVJFQVBUa3Racm8wSU1hX053NjNWZVVCT2xnYUtkVjczNDVLRUFhVjY5TVNZb1JTRGw0MzR1QlA2d0hMekZFTlVYZnVaeWxSaHRxU2FJWjNsMk9BQWp3MVVyZzFDcnBONkdtbXdyUkxqV0h0dnZxN28xdWg0bkxsel9JWnIxdnQyZE9sTHpxWTJSSFFESTNGU0oyZnJESHVpLUNFa2tIMnEtWXJYQ1BFNUtkSllaTEY0RUI3NENoT3ktaGVySExYdFpZaHZPU1o2c1ZNM3A3MlItY25Bc1FWR0xOVHZWbnVzYWpVZHFORjJ3?oc=5；https://www.setn.com/news/1907690。 原刊明示國道一號北向 248.5 公里、雲林大埤，里程可定位現地。"
-            },
-            {
               "event": "twnews-1l4ua52",
               "expected": "彰化縣",
               "actual": "臺北市",
               "evidence": "https://news.ltn.com.tw/news/society/paper/1770869。 公務車與油卡屬彰化縣竹塘鄉公所；臺北和高雄在文中是旅遊目的地。"
-            },
-            {
-              "event": "twnews-1uhy06r",
-              "expected": "中國",
-              "actual": "全國",
-              "evidence": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5CLTh0SXVqTWtRSTVVWlgxSWlIVHpoM21PNjlPZ2lMbWN1WEpaTU4yTHlYdnY4eW9KWDFiR1A2QTY0Tkdpb1NFUGEyY1JHdw?oc=5。 摘要指黃河邊失蹤、下游發現遺體，河段未載，不能定位到縣市或區。"
-            },
-            {
-              "event": "twnews-1nr25d5",
-              "expected": "臺北市",
-              "actual": "全國",
-              "evidence": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5xczd3aDNKelhKa3pDQXNFd3gzWWtFSERMVE1nb2ZuT1FHcHc2VXp0V0VRMlkzWTBMWW5ndlZyX2N3RzJWWXdFWFJJS29MUWIyNENJY0QyYnnSAV5BVV95cUxNWE96eUR4emxPdDBqbG9TQ2ExMWpMUTJuNFgxWWhHdVFEN2FSWWV2VDNyTmRZR3pJZEpUVnRWWFVQdFJTenJWM3hiTHlIN3FaaDgtZ3ZKUkpCZ2p1TFRB?oc=5；https://www.cna.com.tw/news/asoc/202609120205.aspx。 標題指陽明山棄屍；同案中央社指明發現點屬士林區平菁街沿線，未載門牌或明確路口。"
-            },
-            {
-              "event": "twnews-1gnsq5b",
-              "expected": "臺中市",
-              "actual": "全國",
-              "evidence": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxPMThxUDVEWnR3cmYySEZmM2pLYWZKeXBCbVRqNUdEekNraTJXZkV2WVRyWUVYQy1RdVFkVGZ5Qi11SVRjWDBpa0kyYTJGYXpGUXhQeGRjU3VwaGxJY2RfOXU2U0IwTVVaeWx6WjRsSldjb0IwZU9mVjJybUR4ZWNieUUycWZCM25RSHlFbmxrcHkwYURXRkJURXZ6ckFMZGctVGV2WVpHQ1ZDS0xURFhWYWFfaWNtZE1XcUxjYkYtQjhrWWpGZFI2RGRscnhoZGt2V09QQU5LOXhqckkyejdSRWxyOWdhWGpIYUZ0NDhrRzNUQQ?oc=5。 原始身分是臺中市警察局官網志工專頁，所指是機關；摘要沒有事件地點或地址。"
-            },
-            {
-              "event": "twnews-1b7vo04",
-              "expected": "廣州市",
-              "actual": "全國",
-              "evidence": "https://news.google.com/rss/articles/CBMi8gJBVV95cUxOc1FaTU9NY2Nfd2NvUmlvMEJzNW5TeElrRW1rS29rY0ZOM3dZQ19aRDJLMDQ0cVg0bDl3aFJwUE9iX0FVc0lNY0FDWjN0cWF5TWJvVTdsNE9hMXctQmlfUGZEb0xZZ3BMdllBODBTSGduQTA3SU1uakZYNG1LelN4bDczNE5yclZDa1EwNnZLbVNNTjV4QkZrWnQ2eXlVNGhoRnJneHJYSHlfVnRteUtCUXY0ZlFVVDZnWll0STBRbmJrLUpFSXBvYlVaNFNJbFljQW5BVzFFc0N4UVdwcy1IOXhXZU16WHhRdGlxdVl0N1JDM2k4SWY3alplU2ZrRGdYSnZwajFoZTdDTjBSN1kydmdRTlZVYXQxdVlfNHVnLVNWRTdycTNmdlZLUWJiaFcxdzF0Ul9Zay11cFN0MThLNGRHRUd6WXRiMDdWV052ZlRjbDZtVUJMVGlPZW1wWHVreXBWR3hYd3R2TDEwLVlOLTB3?oc=5。 標題指廣州大學城，該地在番禺區；存檔文本未指明確切商場門牌。"
-            },
-            {
-              "event": "twnews-o3ufcp",
-              "expected": "臺北市",
-              "actual": "全國",
-              "evidence": "https://www.cna.com.tw/news/asoc/202609150236.aspx。 主文是刑事局發布查緝專案及獎金，臺北機關所在地可定位；嫌犯行蹤不明。"
-            },
-            {
-              "event": "twnews-18n1udd",
-              "expected": "桃園市",
-              "actual": "全國",
-              "evidence": "https://news.ltn.com.tw/news/society/breakingnews/5574488。 來源指出桃園市桃園區國際路發生最初碰撞；現存摘要未載路口或門牌。"
-            },
-            {
-              "event": "twnews-18n1v03",
-              "expected": "雲林縣",
-              "actual": "全國",
-              "evidence": "https://news.ltn.com.tw/news/society/breakingnews/5574501。 雲林地檢署是前主任檢察官偵辦原案的機關；來源未載利益衝突行為的單一現場。"
-            },
-            {
-              "event": "twnews-1owtan1",
-              "expected": "臺南市",
-              "actual": "全國",
-              "evidence": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNQXVmd3cwanplR3RkUlN3ejZOdHlJZTYwNjk5bER3ajJkbEFCMmJMV0dOYnd1S0xBM0pDNkhGN2dRNEhfSU9ST1JDRktReTZVYThVUVV3aVQ4YktjdUc1YU92VXF1T0Y4cWZiOWZrQ0djWWtjNDNHNUJ0eldyemMtQmZkU0ZJeXFmV3UybjZtM2JkMzFwNkNVeVVwWUdGcHg0QmlPQjRqYlVfRk5V?oc=5；https://www.setn.com/news/1907544；https://www.pbs.npa.gov.tw/ch/app/data/view?module=wg183&id=18740&serno=5ac3161b-0d02-4f57-8d17-c717c3c1c0f1。 警廣報導華平派出所與銀行合作阻詐，受害人所在地為臺南安平，摘要未載確切分行。"
-            },
-            {
-              "event": "twnews-t944cw",
-              "expected": "基隆市",
-              "actual": "全國",
-              "evidence": "https://tw.news.yahoo.com/%E5%8D%81%E5%85%AB%E7%BE%85%E6%BC%A2%E6%B4%9E%E5%A1%91%E5%83%8F%E9%81%AD%E7%88%86%E8%A3%82%E7%89%A9%E7%82%B8%E6%AF%80-%E5%85%A9%E7%94%B7%E9%80%AE%E9%80%81%E6%B3%95%E8%BE%A6-122116660.html。 來源明列基隆中正公園內的十八羅漢洞為受損具名場址。"
             }
           ]
         }
