@@ -147,7 +147,7 @@ describe("versioned relation/location benchmark", () => {
     expect(() => runBenchmark([...f.args, `--predictions=${predictions}`])).toThrow(/prediction.*identity/i);
   });
 
-  it("keeps the first dataset honest about the missing human baseline", () => {
+  it("keeps unverified candidates out of the baseline", () => {
     const root = "docs/ground-truth/relations";
     const pairCandidates = readFileSync(`${root}/pairs-v1-candidates.jsonl`, "utf8").trim().split("\n").map(JSON.parse);
     const locationCandidates = readFileSync(`${root}/locations-v1-candidates.jsonl`, "utf8").trim().split("\n").map(JSON.parse);
@@ -160,11 +160,36 @@ describe("versioned relation/location benchmark", () => {
     expect(locationCandidates.every((row) => row.labeledBy === "agent-draft")).toBe(true);
     expect(locationCandidates.every((row) => row.family)).toBe(true);
     const report = runBenchmark([
-      `--pairs=${root}/pairs-v1.jsonl`, `--locations=${root}/locations-v1.jsonl`, `--events=${root}/events-v1.json`,
+      `--pairs=${root}/pairs-v1-candidates.jsonl`, `--locations=${root}/locations-v1-candidates.jsonl`, `--events=${root}/events-v1.json`,
     ]);
     expect(report.status).toBe("needs_review");
     expect(report.relation.evaluated).toBe(0);
     expect(report.location.labeled).toBe(0);
+  });
+
+  it("replays the published v1 AI baseline from the finalized labels", () => {
+    const root = "docs/ground-truth/relations";
+    const args = [
+      `--pairs=${root}/pairs-v1.jsonl`, `--locations=${root}/locations-v1.jsonl`, `--events=${root}/events-v1.json`,
+    ];
+    const report = runBenchmark(args);
+    expect(report.status).toBe("baseline");
+    expect(report.counts.pairs).toBeGreaterThanOrEqual(100);
+    expect(report.counts.pairs).toBeLessThanOrEqual(200);
+    expect(report.location.labeled).toBeGreaterThanOrEqual(30);
+    expect(report.location.labeled).toBeLessThanOrEqual(50);
+    expect(report.counts.labelSources).toEqual({ ai: report.counts.pairs + report.location.labeled });
+    expect(report.relation.splits.tuning.evaluated).toBeGreaterThan(0);
+    expect(report.relation.splits.holdout.evaluated).toBeGreaterThan(0);
+    expect(runBenchmark(args)).toEqual(report);
+
+    const baseline = JSON.parse(readFileSync(`${root}/baseline-v1.json`, "utf8"));
+    expect(baseline.status).toBe("baseline");
+    expect(baseline.inputHashes).toEqual(report.inputHashes);
+    expect(baseline.counts).toEqual(report.counts);
+    expect(baseline.relation.examples.falseMergeSources.length).toBeGreaterThan(0);
+    expect(baseline.relation.examples.sameEventFalseNegativeSources.length).toBeGreaterThan(0);
+    expect(runBenchmark([...args, `--baseline=${root}/baseline-v1.json`]).errorChanges).toHaveProperty("missedRelations");
   });
 
   it("samples using the current ledger API and ignores unapproved benchmark records", async () => {

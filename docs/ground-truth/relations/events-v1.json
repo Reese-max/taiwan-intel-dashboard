@@ -1,7 +1,7 @@
 {
   "schema": "ground-truth-events/1",
   "generatedFrom": "public/data/domestic.json",
-  "count": 276,
+  "count": 279,
   "events": [
     {
       "id": "twnews-18n3b7h",
@@ -5612,6 +5612,63 @@
         "datasetId": "tw-news",
         "recordRef": "https://www.twcert.org.tw/tw/cp-104-11191-3459a-1.html",
         "fetchedAt": "2026-09-15T21:40:55.040Z"
+      }
+    },
+    {
+      "id": "bench-cna-202611130163",
+      "title": "男子桃機持刀挾持國泰航空實習生 檢起訴、求刑2年6月",
+      "region": "全國",
+      "timestamp": "2026-11-13T07:01:00Z",
+      "category": "治安",
+      "scope": "domestic",
+      "riskLevel": "medium",
+      "summary": "9 月 12 日桃機第一航廈同案，桃檢在 11 月 13 日起訴嫌犯。",
+      "lat": null,
+      "lng": null,
+      "locationPrecision": "unknown",
+      "source": {
+        "name": "中央社 社會",
+        "type": "news-rss",
+        "datasetId": "benchmark-source-supplement",
+        "recordRef": "https://www.cna.com.tw/news/asoc/202611130163.aspx"
+      }
+    },
+    {
+      "id": "bench-ctwant-502131",
+      "title": "新北中和凌晨死亡車禍！轎車追撞YouBike 騎士頭部重創不治",
+      "region": "全國",
+      "timestamp": "2026-10-14T01:17:00Z",
+      "category": "治安",
+      "scope": "domestic",
+      "riskLevel": "medium",
+      "summary": "新北市中和區中山路三段，汽車追撞自行車，騎士送醫不治。",
+      "lat": null,
+      "lng": null,
+      "locationPrecision": "unknown",
+      "source": {
+        "name": "CTWANT",
+        "type": "news-rss",
+        "datasetId": "benchmark-source-supplement",
+        "recordRef": "https://www.ctwant.com/article/502131/"
+      }
+    },
+    {
+      "id": "bench-line-qwwjzrl",
+      "title": "西港區中山、文化路車禍 遊覽車未禮讓行人致行人受傷",
+      "region": "全國",
+      "timestamp": "2026-10-14T10:06:10Z",
+      "category": "治安",
+      "scope": "domestic",
+      "riskLevel": "medium",
+      "summary": "臺南市西港區中山路與文化路，遊覽車左轉時撞到行人。",
+      "lat": null,
+      "lng": null,
+      "locationPrecision": "unknown",
+      "source": {
+        "name": "中華日報／LINE TODAY",
+        "type": "news-rss",
+        "datasetId": "benchmark-source-supplement",
+        "recordRef": "https://today.line.me/tw/v3/article/QwWjzrl"
       }
     }
   ]

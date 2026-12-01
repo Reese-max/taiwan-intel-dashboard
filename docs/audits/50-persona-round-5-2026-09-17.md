@@ -196,7 +196,7 @@ Confirmed current open fixed-severity work:
 
 - #38 P2 — REGRESSION / PARTIALLY_FIXED, narrowed to first-paint map path; fix PRs #45/#46 open.
 - #42 P2 — release protection / required quality gates (precondition-blocked by #47).
-- #43 P2 — ground-truth benchmark for relation/location correctness.
+- #43 P2 — ground-truth benchmark for relation/location correctness. See the separate [v1 AI baseline](../ground-truth/relations/README.md#首版結果) for labeled benchmark evidence. Round 5 runtime observations remain the record for #41.
 - #44 P2 — persistent human-correction ledger.
 - #47 P2 — NEW this round: clean-checkout test defect keeping `PR 檢查` permanently red.
 
