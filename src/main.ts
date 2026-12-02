@@ -75,6 +75,9 @@ app.innerHTML = `
     <button id="compact-layout-toggle" class="layout-toggle" type="button" aria-pressed="false">
       收合側欄
     </button>
+    <button id="desktop-ask-trigger" class="ask-desktop-trigger" type="button" data-ask-trigger aria-controls="ask-panel" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg>問 AI
+    </button>
     <div id="data-freshness" class="data-freshness" aria-live="polite"></div>
   </header>
   <div id="usage-tip" class="usage-tip" hidden>
@@ -163,10 +166,7 @@ app.innerHTML = `
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle><line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle></svg>
       <span>篩選</span> <span id="mobile-filter-count" class="mobile-filter-count" hidden></span>
     </button>
-  </nav>
-  <button id="desktop-ask-trigger" class="ask-desktop-trigger" type="button" data-ask-trigger aria-controls="ask-panel" aria-expanded="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg>問 AI
-  </button>`;
+  </nav>`;
 
 const mobileMedia = window.matchMedia(MOBILE_LAYOUT_QUERY);
 const updateExternalNews = createExternalNews(document.getElementById("external-news")!, focusEvent);
