@@ -58,9 +58,9 @@ describe("問 AI 面板", () => {
     const fetcher = vi.fn(() => new Promise<Response>(done => { resolve = done; })); vi.stubGlobal("fetch", fetcher);
     const { trigger, container, panel } = mount(vi.fn(() => ({ events: [event], fallback: true }))); panel.open(trigger);
     const suggestion = container.querySelector<HTMLButtonElement>("[data-suggestion]")!; suggestion.click();
-    // 已有問答時建議題收起；送出中只剩送出鈕可按，必須停用。
+    // 已有問答時建議題收起；送出中送出鈕改成「停止回答」。
     expect(container.querySelector("[data-suggestion]")).toBeNull();
-    expect(container.querySelector<HTMLButtonElement>('.ask-composer button[type="submit"]')?.disabled).toBe(true);
+    expect(container.querySelector('.ask-composer button')?.getAttribute("aria-label")).toBe("停止回答");
     expect(container.textContent).toContain("找不到直接相符的事件，改依目前列表前 1 則回答");
     container.querySelector<HTMLTextAreaElement>("textarea")!.value = "第二題";
     container.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
@@ -99,4 +99,86 @@ describe("問 AI 面板", () => {
     await vi.waitFor(() => expect(next.container.querySelector("button[data-rel]")).not.toBeNull());
     next.container.querySelector<HTMLButtonElement>('button[data-rel="e1"]')!.click(); expect(next.focus).toHaveBeenCalledWith("e1");
   });
+  it("streams deltas into the active answer before done", async () => {
+    let stream!: ReadableStreamDefaultController<Uint8Array>;
+    const fetcher = vi.fn(async () => new Response(new ReadableStream<Uint8Array>({ start(controller) { stream = controller; } }), { headers: { "Content-Type": "application/x-ndjson" } }));
+    vi.stubGlobal("fetch", fetcher);
+    const { trigger, container, panel } = mount(); panel.open(trigger);
+    container.querySelector<HTMLTextAreaElement>("textarea")!.value = "stream";
+    container.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+    stream.enqueue(new TextEncoder().encode(JSON.stringify({ type: "delta", text: "Partial" }) + String.fromCharCode(10)));
+    await vi.waitFor(() => expect(container.querySelector(".ask-answer-body")?.textContent).toContain("Partial"));
+    expect(container.querySelector("[data-stop]")).not.toBeNull();
+    stream.enqueue(new TextEncoder().encode(JSON.stringify({ type: "done", citations: [] }) + String.fromCharCode(10))); stream.close();
+    await vi.waitFor(() => expect(container.querySelector("[data-stop]")).toBeNull());
+    expect(fetcher.mock.calls[0]?.[1]?.body).toContain('"stream":true');
+  });
+
+  it("sends only the latest three successful turns and clears history", async () => {
+    const fetcher = vi.fn(async () => ok("answer")); vi.stubGlobal("fetch", fetcher);
+    const { trigger, container, panel } = mount(); panel.open(trigger);
+    for (let i = 1; i <= 4; i++) {
+      container.querySelector<HTMLTextAreaElement>("textarea")!.value = "question " + i;
+      container.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(i));
+      await vi.waitFor(() => expect(container.querySelector("[data-stop]")).toBeNull());
+    }
+    const history = JSON.parse(String(fetcher.mock.calls[3]?.[1]?.body)).history;
+    expect(history.map((turn: { question: string }) => turn.question)).toEqual(["question 1", "question 2", "question 3"]);
+    container.querySelector<HTMLButtonElement>("[data-clear]")!.click();
+    container.querySelector<HTMLTextAreaElement>("textarea")!.value = "fresh";
+    container.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(5));
+    expect(JSON.parse(String(fetcher.mock.calls[4]?.[1]?.body)).history).toEqual([]);
+  });
+
+  it("aborts when stopped and keeps received text", async () => {
+    let stream!: ReadableStreamDefaultController<Uint8Array>; let signal!: AbortSignal;
+    const fetcher = vi.fn(async (_url: string, options: RequestInit) => {
+      signal = options.signal!;
+      const body = new ReadableStream<Uint8Array>({ start(controller) { stream = controller; signal.addEventListener("abort", () => controller.error(new DOMException("aborted", "AbortError"))); } });
+      return new Response(body, { headers: { "Content-Type": "application/x-ndjson" } });
+    }); vi.stubGlobal("fetch", fetcher);
+    const { trigger, container, panel } = mount(); panel.open(trigger);
+    container.querySelector<HTMLTextAreaElement>("textarea")!.value = "stop";
+    container.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+    stream.enqueue(new TextEncoder().encode(JSON.stringify({ type: "delta", text: "Partial" }) + String.fromCharCode(10)));
+    await vi.waitFor(() => expect(container.querySelector(".ask-answer-body")?.textContent).toContain("Partial"));
+    container.querySelector<HTMLButtonElement>("[data-stop]")!.click();
+    await vi.waitFor(() => expect(signal.aborted).toBe(true));
+    await vi.waitFor(() => expect(container.textContent).toContain("已停止"));
+    expect(container.querySelector(".ask-answer-body")?.textContent).toContain("Partial");
+    expect(container.querySelector("[data-stop]")).toBeNull();
+    fetcher.mockImplementationOnce(async () => ok("next answer"));
+    container.querySelector<HTMLTextAreaElement>("textarea")!.value = "next";
+    container.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+    const history = JSON.parse(String(fetcher.mock.calls[1]?.[1]?.body)).history;
+    expect(history).toEqual([{ question: "stop", answer: expect.stringContaining("已停止") }]);
+  });
+
+
+  it("reuses prior events for fallback and retries with identical history", async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(ok("answer one")).mockResolvedValueOnce(new Response(JSON.stringify({ error: "temporary" }), { status: 429 })).mockResolvedValueOnce(ok("answer two"));
+    vi.stubGlobal("fetch", fetcher);
+    const retrieve = vi.fn((_question: string, previous?: IntelEvent[]) => previous?.length ? { events: previous, fallback: true, reusedPrevious: true } : { events: [event], fallback: false });
+    const { trigger, container, panel } = mount(retrieve); panel.open(trigger);
+    container.querySelector<HTMLTextAreaElement>("textarea")!.value = "first";
+    container.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1)); await vi.waitFor(() => expect(container.querySelector("[data-stop]")).toBeNull());
+    container.querySelector<HTMLTextAreaElement>("textarea")!.value = "that city?";
+    container.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(container.querySelector("[data-retry]")).not.toBeNull());
+    expect(container.textContent).toContain("沿用上一題");
+    const original = String(fetcher.mock.calls[1]?.[1]?.body), parsed = JSON.parse(original);
+    expect(parsed.events).toEqual([expect.objectContaining({ id: event.id })]);
+    expect(parsed.history).toEqual([{ question: "first", answer: "answer one" }]);
+    container.querySelector<HTMLButtonElement>("[data-retry]")!.click();
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(3)); await vi.waitFor(() => expect(container.querySelector("[data-stop]")).toBeNull());
+    expect(fetcher.mock.calls[2]?.[1]?.body).toBe(original);
+  });
+
+
 });

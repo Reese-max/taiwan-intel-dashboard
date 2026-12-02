@@ -178,11 +178,12 @@ let visibleAskEvents: IntelEvent[] = [];
 let allAskEvents: IntelEvent[] = [];
 let askNetwork: NetworkIndex | null = null;
 let askFilters = getState();
-const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question) => {
+const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question, previousEvents) => {
   if (!askNetwork) return { events: [], fallback: false };
   const matched = collapseSameIncident(applySearchSubnet(filterEvents(allAskEvents, { ...askFilters, query: question }), askNetwork, question), askNetwork)
     .map((group) => group.representative).slice(0, 20);
   if (matched.length) return { events: matched, fallback: false };
+  if (previousEvents?.length) return { events: previousEvents, fallback: true, reusedPrevious: true };
   return { events: visibleAskEvents.slice(0, 20), fallback: visibleAskEvents.length > 0 };
 }, () => mobileMedia.matches);
 const askSearchButton = document.getElementById("ask-ai")!;

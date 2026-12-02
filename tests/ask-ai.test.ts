@@ -12,8 +12,8 @@ describe("問 AI 純函式", () => {
     expect(rendered.answerHtml).toContain("&lt;img onerror=alert(1)&gt;");
     expect(rendered.answerHtml).toContain('data-rel="one&quot; onfocus=&quot;alert(1)"');
     expect(rendered.answerHtml).toContain("<ul><li>項目");
-    expect(rendered.answerHtml).toContain("次項 [9]");
-    expect(rendered.answerHtml).toContain("結尾 [0]");
+    expect(rendered.answerHtml).not.toContain("[9]");
+    expect(rendered.answerHtml).not.toContain("[0]");
     expect(rendered.answerHtml).not.toContain("<img");
     expect(rendered.citations).toEqual([1, 2]);
   });

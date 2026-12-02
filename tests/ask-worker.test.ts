@@ -10,6 +10,12 @@ const request = (body: unknown, method = "POST", ip?: string) => new Request("ht
   } : {}),
 });
 
+function sseResponse(wire: string) {
+  const bytes = new TextEncoder().encode(wire);
+  return new Response(new ReadableStream({ start(controller) { for (let i = 0; i < bytes.length; i += 7) controller.enqueue(bytes.slice(i, i + 7)); controller.close(); } }));
+}
+function sseData(choice: unknown) { return "data: " + JSON.stringify({ choices: [choice] }) + "\n\n"; }
+
 class MemoryD1 {
   rows = new Map<string, { count: number; expires: number }>();
   calls: { sql: string; args: unknown[]; method: "first" | "run" }[] = [];
@@ -108,8 +114,8 @@ describe("/api/ask", () => {
     expect(db.calls).toHaveLength(0);
   });
 
-  it("拒絕超過 32 KiB 的原始 body", async () => {
-    const response = await worker.fetch(new Request("https://site.test/api/ask", { method: "POST", body: `{"padding":"${"x".repeat(33 * 1024)}"}` }), env);
+  it("拒絕超過 48 KiB 的原始 body", async () => {
+    const response = await worker.fetch(new Request("https://site.test/api/ask", { method: "POST", body: `{"padding":"${"x".repeat(49 * 1024)}"}` }), env);
     expect(response.status).toBe(400);
     expect(upstream).not.toHaveBeenCalled();
     expect(db.calls).toHaveLength(0);
@@ -253,4 +259,92 @@ describe("/api/ask", () => {
     expect(response.status).toBe(200);
     expect((await response.json()).upstream).toBe("ok");
   });
+  it("validates bounded conversation history and accepts answer newlines", async () => {
+    for (const history of [[{ question: "q", answer: "a" }, { question: "q", answer: "a" }, { question: "q", answer: "a" }, { question: "q", answer: "a" }], [{ question: "q", answer: "x".repeat(801) }], [{ question: "q\u0001", answer: "a" }]]) {
+      const response = await worker.fetch(request({ question: "q", events, history }), env);
+      expect(response.status).toBe(400);
+    }
+    const response = await worker.fetch(request({ question: "q", events, history: [{ question: "q", answer: "line 1\nline 2" }] }), env);
+    expect(response.status).toBe(200);
+  });
+
+  it("places sanitized history before the current question", async () => {
+    await worker.fetch(request({ question: "follow up", events, history: [{ question: "first", answer: "old [3] citation" }] }), env);
+    const [, options] = upstream.mock.calls[0] as unknown as [string, RequestInit];
+    const messages = JSON.parse(String(options.body)).messages;
+    expect(messages.slice(1)).toEqual([{ role: "user", content: "first" }, { role: "assistant", content: "old  citation" }, expect.objectContaining({ role: "user" })]);
+    expect(messages[0].content).toContain("\u5148\u524d\u7684\u5c0d\u8a71\u53ea\u7528\u4f86\u7406\u89e3\u8ffd\u554f");
+  });
+
+  it("streams visible deltas, filters split think tags, and reports valid citations", async () => {
+    const wire = sseData({ delta: { content: "Visible <th" } }) + sseData({ delta: { content: "ink>secret</thi" } }) + sseData({ delta: { content: "nk> answer [1] [9]" } }) + "data: [DONE]\n\n";
+    upstream.mockResolvedValueOnce(sseResponse(wire));
+    const response = await worker.fetch(request({ question: "q", events, stream: true }), env);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("application/x-ndjson");
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    const lines = (await response.text()).trim().split("\n").map(line => JSON.parse(line));
+    expect(lines.filter(line => line.type === "delta").map(line => line.text).join("")).toBe("Visible  answer [1] [9]");
+    expect(lines.at(-1)).toEqual({ type: "done", citations: [1] });
+    const [, options] = upstream.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(options.body)).stream).toBe(true);
+  });
+
+  it("uses message content if the stream sends no deltas", async () => {
+    upstream.mockResolvedValueOnce(sseResponse(sseData({ message: { content: "whole [1]" } }) + "data: [DONE]\n\n"));
+    const response = await worker.fetch(request({ question: "q", events, stream: true }), env);
+    const lines = (await response.text()).trim().split("\n").map(line => JSON.parse(line));
+    expect(lines).toEqual([{ type: "delta", text: "whole [1]" }, { type: "done", citations: [1] }]);
+  });
+
+  it.each(["length", "unfinished", "empty"])("returns a safe stream error for %s content", async kind => {
+    const wire = kind === "length" ? sseData({ delta: { content: "partial" }, finish_reason: "length" }) : kind === "unfinished" ? sseData({ delta: { content: "<think>secret" } }) : sseData({ delta: { content: "<think>secret</think>" } });
+    upstream.mockResolvedValueOnce(sseResponse(wire));
+    const response = await worker.fetch(request({ question: "q", events, stream: true }), env);
+    const output = await response.text();
+    expect(output).toContain('"type":"error"');
+    expect(output).not.toContain("secret");
+  });
+
+
+  it("keeps upstream failures and rate limits as JSON for stream requests", async () => {
+    upstream.mockResolvedValueOnce(new Response("provider private body", { status: 500 }));
+    const failed = await worker.fetch(request({ question: "q", events, stream: true }), env);
+    expect(failed.status).toBe(502);
+    expect(failed.headers.get("content-type")).toContain("application/json");
+    expect(await failed.text()).not.toContain("provider private body");
+    let limited!: Response;
+    for (let i = 0; i < 6; i++) limited = await worker.fetch(request({ question: "q", events, stream: true }, "POST", "203.0.113.61"), env);
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("content-type")).toContain("application/json");
+  });
+
+  it("returns a JSON timeout before stream headers", async () => {
+    const realSetTimeout = globalThis.setTimeout;
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    upstream.mockImplementationOnce((_url, options) => new Promise((_resolve, reject) => {
+      options.signal.addEventListener("abort", () => reject(new DOMException("provider private", "AbortError")));
+    }));
+    const pending = worker.fetch(request({ question: "q", events, stream: true }), env);
+    while (!upstream.mock.calls.length) await new Promise(resolve => realSetTimeout(resolve, 0));
+    await vi.advanceTimersByTimeAsync(25_000);
+    const response = await pending;
+    expect(response.status).toBe(502);
+    expect(response.headers.get("content-type")).toContain("application/json");
+    expect(await response.json()).toMatchObject({ detail: "timeout" });
+  });
+
+
+  it("ends an upstream read after the 60 second stream limit", async () => {
+    const realSetTimeout = globalThis.setTimeout;
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    upstream.mockImplementationOnce((_url, options) => Promise.resolve(new Response(new ReadableStream({ start(controller) { options.signal.addEventListener("abort", () => controller.error(new DOMException("timeout", "AbortError"))); } }))));
+    const pending = worker.fetch(request({ question: "q", events, stream: true }), env);
+    while (!upstream.mock.calls.length) await new Promise(resolve => realSetTimeout(resolve, 0));
+    const response = await pending, text = response.text();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(await text).toContain('"type":"error"');
+  });
+
+
 });

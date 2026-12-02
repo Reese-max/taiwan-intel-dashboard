@@ -2,8 +2,8 @@ import type { IntelEvent } from "../types/event";
 import { esc } from "../utils/escape";
 
 type AskEvent = { id: string; title: string; time?: string; place?: string; category?: string; summary?: string };
-type Turn = { question: string; events: IntelEvent[]; fallback: boolean; status: "loading" | "success" | "error" | "empty"; answer?: string; error?: string };
-type Retrieval = { events: IntelEvent[]; fallback: boolean };
+type Turn = { question: string; events: IntelEvent[]; fallback: boolean; reusedPrevious?: boolean; history: { question: string; answer: string }[]; status: "loading" | "success" | "error" | "empty"; answer?: string; error?: string };
+type Retrieval = { events: IntelEvent[]; fallback: boolean; reusedPrevious?: boolean };
 
 function truncate(value: string, max: number): string { return [...value].slice(0, max).join(""); }
 // 台灣無日光節約時間，固定 UTC+8；不用 Intl 以免各環境插入不同空白字元。
@@ -20,9 +20,9 @@ function toAskEvent(event: IntelEvent): AskEvent {
 }
 
 function linkedText(text: string, events: AskEvent[], citations: Set<number>): string {
-  return esc(text).replace(/\[(\d+)\]/g, (match, raw: string) => {
+  return esc(text).replace(/\[(\d+)\]/g, (_match, raw: string) => {
     const number = Number(raw), event = events[number - 1];
-    if (!Number.isSafeInteger(number) || !event) return match;
+    if (!Number.isSafeInteger(number) || !event) return "";
     citations.add(number);
     return `<button type="button" class="rel-link" data-rel="${esc(event.id)}" aria-label="引用 ${number}：${esc(event.title)}">[${number}]</button>`;
   });
@@ -58,14 +58,47 @@ export function formatCitationTimeRange(events: AskEvent[]): string {
   return times.length === 1 || times[0] === times[times.length - 1] ? `引用事件時間：${first}` : `引用事件時間：${first}–${formatTaipei(times[times.length - 1]!)}`;
 }
 
-export function createAskAi(container: HTMLElement, onFocus: (id: string) => void, retrieve: (question: string) => Retrieval, isMobile: () => boolean) {
+async function ask(body: unknown, signal: AbortSignal, onDelta: (text: string) => void): Promise<{ answer?: string; error?: string }> {
+  const response = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    return { error: typeof payload?.error === "string" ? truncate(payload.error, 80) : "AI 暫時無法回答，請稍後再試" };
+  }
+  if (!response.headers.get("content-type")?.includes("application/x-ndjson") || !response.body) {
+    const payload = await response.json().catch(() => null);
+    return typeof payload?.answer === "string" ? { answer: payload.answer } : { error: typeof payload?.error === "string" ? truncate(payload.error, 80) : "AI 暫時無法回答，請稍後再試" };
+  }
+  const reader = response.body.getReader(), decoder = new TextDecoder();
+  let buffer = "", answer = "", error: string | undefined, done = false;
+  const consume = (line: string) => {
+    if (!line.trim()) return;
+    try {
+      const item = JSON.parse(line);
+      if (item.type === "delta" && typeof item.text === "string") { answer += item.text; onDelta(item.text); }
+      else if (item.type === "done") done = true;
+      else if (item.type === "error") { done = true; error = typeof item.error === "string" ? truncate(item.error, 80) : "AI 暫時無法回答，請稍後再試"; }
+    } catch { /* ignore malformed NDJSON lines */ }
+  };
+  while (!done) {
+    const chunk = await reader.read();
+    if (chunk.done) break;
+    buffer += decoder.decode(chunk.value, { stream: true });
+    const lines = buffer.split("\n"); buffer = lines.pop() || ""; lines.forEach(consume);
+  }
+  buffer += decoder.decode();
+  if (buffer) consume(buffer);
+  return error ? { error } : done ? { answer } : { error: "AI 暫時無法回答，請稍後再試" };
+}
+
+export function createAskAi(container: HTMLElement, onFocus: (id: string) => void, retrieve: (question: string, previousEvents?: IntelEvent[]) => Retrieval, isMobile: () => boolean) {
   const turns: Turn[] = [];
   let search = "";
   let open = false;
   let opener: HTMLElement | null = null;
   let sending = false;
+  let controller: AbortController | undefined;
   let expandedSources = new Set<number>();
-  container.innerHTML = `<header class="ask-panel-head"><div><h2 id="ask-panel-title">問 AI</h2><p>依站內近期事件回答並附來源；每題獨立回答，不會參考上一題</p></div><div class="ask-panel-actions"><button type="button" data-clear aria-label="清除問答紀錄">清除</button><button type="button" data-close aria-label="關閉問 AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></header><div class="ask-panel-content"><div class="ask-suggestions"></div><div class="ask-turns"></div><div class="ask-live" aria-live="polite"></div></div><form class="ask-composer"><textarea aria-label="輸入問題" placeholder="輸入問題，Enter 送出" maxlength="200" rows="1"></textarea><button type="submit" aria-label="送出問題">送出</button></form>`;
+  container.innerHTML = `<header class="ask-panel-head"><div><h2 id="ask-panel-title">問 AI</h2><p>依站內近期事件回答並附來源；會參考同一段對話最近 3 題</p></div><div class="ask-panel-actions"><button type="button" data-clear aria-label="開始新對話">新對話</button><button type="button" data-close aria-label="關閉問 AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></header><div class="ask-panel-content"><div class="ask-suggestions"></div><div class="ask-turns"></div><div class="ask-live" aria-live="polite"></div></div><form class="ask-composer"><textarea aria-label="輸入問題" placeholder="輸入問題，Enter 送出" maxlength="200" rows="1"></textarea><button type="submit" aria-label="送出問題">送出</button></form>`;
   container.setAttribute("role", "dialog");
   container.setAttribute("aria-labelledby", "ask-panel-title");
   container.hidden = true;
@@ -80,8 +113,8 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
     turnsEl.innerHTML = turns.map((turn, index) => {
       const events = turn.events.map(toAskEvent);
       let response = "";
-      if (turn.fallback) response += `<p class="ask-fallback">找不到直接相符的事件，改依目前列表前 ${turn.events.length} 則回答</p>`;
-      if (turn.status === "loading") response += `<p class="empty">AI 回答產生中…</p>`;
+      if (turn.fallback) response += `<p class="ask-fallback">${turn.reusedPrevious ? `找不到直接相符的事件，沿用上一題的 ${turn.events.length} 則事件回答` : `找不到直接相符的事件，改依目前列表前 ${turn.events.length} 則回答`}</p>`;
+      if (turn.status === "loading" && !turn.answer) response += `<p class="empty">AI 回答產生中…</p>`;
       else if (turn.status === "empty") response += `<p class="empty">站內沒有可供回答的事件</p>`;
       else if (turn.status === "error") response += `<p class="empty">${esc(turn.error || "AI 暫時無法回答，請稍後再試")}</p><button class="ask-neutral" type="button" data-retry="${index}">重試</button>`;
       else if (turn.answer !== undefined) {
@@ -94,14 +127,18 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
         const timeRange = formatCitationTimeRange(citations.map(n => events[n - 1]!));
         response += `${timeRange ? `<p class="ask-time-range">${esc(timeRange)}</p>` : ""}<div class="ask-answer-body">${rendered.answerHtml}</div><p class="empty ask-disclaimer">AI 依站內 ${turn.events.length} 則事件產生，可能有誤，請點引用核對原始報導</p>`;
       }
-      return `<article class="ask-turn"><p class="ask-question">${esc(turn.question)}</p><div class="ask-response">${response}</div></article>`;
+      return `<article class="ask-turn" data-turn-index="${index}"><p class="ask-question">${esc(turn.question)}</p><div class="ask-response">${response}</div></article>`;
     }).join("");
     const latest = turns.at(-1);
-    const liveMessage = latest?.status === "loading" ? "AI 回答產生中…" : latest?.status === "error" ? latest.error || "AI 暫時無法回答，請稍後再試" : latest?.status === "empty" ? "站內沒有可供回答的事件" : "";
+    const liveMessage = latest?.status === "loading" ? "AI 回答產生中…" : latest?.status === "error" ? latest.error || "AI 暫時無法回答，請稍後再試" : latest?.status === "empty" ? "站內沒有可供回答的事件" : latest?.status === "success" ? "AI 回答完成" : "";
     live.textContent = liveMessage;
     if (liveMessage) live.setAttribute("role", "status"); else live.removeAttribute("role");
-    const submit = container.querySelector<HTMLButtonElement>('.ask-composer button[type="submit"]')!;
-    submit.disabled = sending;
+    const submit = container.querySelector<HTMLButtonElement>(".ask-composer button")!;
+    submit.disabled = false;
+    submit.type = sending ? "button" : "submit";
+    submit.className = sending ? "ask-neutral" : "";
+    if (sending) { submit.dataset.stop = ""; submit.setAttribute("aria-label", "停止回答"); submit.textContent = "停止"; }
+    else { delete submit.dataset.stop; submit.removeAttribute("aria-label"); submit.textContent = "送出"; }
     suggestions.querySelectorAll<HTMLButtonElement>("button").forEach(button => { button.disabled = sending; });
     requestAnimationFrame(() => { const content = container.querySelector<HTMLElement>(".ask-panel-content")!; content.scrollTop = content.scrollHeight; });
   }
@@ -124,36 +161,56 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
     for (const button of document.querySelectorAll<HTMLElement>("[data-ask-trigger]")) button.setAttribute("aria-expanded", "false");
     opener?.focus();
   }
-  async function send(question: string): Promise<void> {
-    const clean = question.trim();
-    if (!clean || sending) return;
-    textarea.value = "";
-    textarea.style.height = "auto";
-    const result = retrieve(clean);
-    const turn: Turn = { question: clean, events: result.events.slice(0, 20), fallback: result.fallback, status: result.events.length ? "loading" : "empty" };
-    turns.push(turn);
-    if (turns.length > 10) turns.shift();
-    expandedSources.clear();
-    if (turn.status === "empty") { render(); return; }
-    sending = true;
-    render();
-    const body = { question: clean, events: turn.events.map(toAskEvent) };
+  async function requestTurn(turn: Turn, index: number): Promise<void> {
+    if (sending || !turn.events.length) return;
+    sending = true; controller = new AbortController(); turn.status = "loading"; turn.answer = ""; turn.error = undefined; render();
+    const body = { question: turn.question, events: turn.events.map(toAskEvent), history: turn.history, stream: true };
     try {
-      const response = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      const payload = await response.json().catch(() => null);
-      if (!response.ok || typeof payload?.answer !== "string") {
-        turn.status = "error";
-        turn.error = typeof payload?.error === "string" ? truncate(payload.error, 80) : "AI 暫時無法回答，請稍後再試";
-      } else { turn.status = "success"; turn.answer = payload.answer; }
+      const result = await ask(body, controller.signal, text => {
+        turn.answer = (turn.answer || "") + text;
+        const article = container.querySelectorAll<HTMLElement>(".ask-turn")[index];
+        const answer = article?.querySelector<HTMLElement>(".ask-answer-body");
+        if (!answer || !article) { render(); return; } // 第一段字：從「產生中」換成回答區
+        const events = turn.events.map(toAskEvent), rendered = renderAskAnswer(turn.answer!, events);
+        answer.innerHTML = rendered.answerHtml;
+        const response = article.querySelector<HTMLElement>(".ask-response")!;
+        let sources = response.querySelector<HTMLElement>(".ask-sources");
+        if (!rendered.citations.length) sources?.remove();
+        else {
+          if (!sources) { sources = document.createElement("div"); sources.className = "ask-sources"; response.insertBefore(sources, response.querySelector(".ask-time-range") || answer); }
+          const visible = expandedSources.has(index) ? rendered.citations : rendered.citations.slice(0, 3);
+          const cards = visible.map(n => { const event = events[n - 1]!; return `<article class="ask-source-card"><div><span>[${n}]</span> <button type="button" class="rel-link" data-rel="${esc(event.id)}" aria-label="引用 ${n}：${esc(event.title)}">${esc(event.title)}</button></div><small>${esc(formatEventTime(event.time || ""))}・${esc(event.place || "地點未提供")}</small></article>`; }).join("");
+          const more = Math.max(0, rendered.citations.length - 3);
+          sources.innerHTML = cards + (more ? `<button type="button" class="ask-neutral" data-expand="${index}" aria-expanded="${expandedSources.has(index)}">${expandedSources.has(index) ? "收合來源" : `顯示其他 ${more} 則來源`}</button>` : "");
+        }
+        const range = formatCitationTimeRange(rendered.citations.map(n => events[n - 1]!));
+        let rangeElement = response.querySelector<HTMLElement>(".ask-time-range");
+        if (range) {
+          if (!rangeElement) { rangeElement = document.createElement("p"); rangeElement.className = "ask-time-range"; response.insertBefore(rangeElement, answer); }
+          rangeElement.textContent = range;
+        } else rangeElement?.remove();
+      });
+      if (result.error) { turn.status = "error"; turn.error = result.error; }
+      else { turn.status = "success"; turn.answer = result.answer || ""; }
     } catch {
-      turn.status = "error";
-      turn.error = "AI 暫時無法回答，請稍後再試";
-    } finally { sending = false; render(); }
+      if (controller?.signal.aborted) { turn.status = "success"; turn.answer = (turn.answer || "") + "\uFF08\u5DF2\u505C\u6B62\uFF09"; }
+      else { turn.status = "error"; turn.error = "AI \u66AB\u6642\u7121\u6CD5\u56DE\u7B54\uFF0C\u8ACB\u7A0D\u5F8C\u518D\u8A66"; }
+    } finally { sending = false; controller = undefined; render(); }
   }
-
+  async function send(question: string): Promise<void> {
+    const clean = question.trim(); if (!clean || sending) return;
+    textarea.value = ""; textarea.style.height = "auto";
+    const previous = [...turns].reverse().find(item => item.status === "success" && item.answer !== undefined);
+    const history = turns.filter(item => item.status === "success" && item.answer !== undefined).slice(-3).map(item => ({ question: item.question, answer: truncate(item.answer!, 800) }));
+    const result = retrieve(clean, previous?.events), selected = result.reusedPrevious && previous ? previous.events : result.events;
+    const turn: Turn = { question: clean, events: selected.slice(0, 20), fallback: result.fallback, reusedPrevious: result.reusedPrevious, history, status: selected.length ? "loading" : "empty" };
+    turns.push(turn); if (turns.length > 10) turns.shift(); expandedSources.clear(); render();
+    if (turn.status !== "empty") await requestTurn(turn, turns.length - 1);
+  }
   container.addEventListener("click", event => {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    if (target.closest("[data-stop]")) { controller?.abort(); return; }
     const ref = target.closest<HTMLButtonElement>("button[data-rel]");
     if (ref?.dataset.rel) { onFocus(ref.dataset.rel); if (isMobile()) close(); return; }
     if (target.closest("[data-close]")) { close(); return; }
@@ -161,12 +218,7 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
     const suggestion = target.closest<HTMLButtonElement>("[data-suggestion]");
     if (suggestion && !sending) void send(suggestion.textContent?.replace(/^依目前搜尋回答：/, "") || "");
     const retry = target.closest<HTMLButtonElement>("[data-retry]");
-    if (retry && !sending) {
-      const index = Number(retry.dataset.retry), turn = turns[index];
-      if (turn) { turn.status = "loading"; turn.error = undefined; sending = true; render(); void (async () => {
-        try { const response = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: turn.question, events: turn.events.map(toAskEvent) }) }); const payload = await response.json().catch(() => null); if (!response.ok || typeof payload?.answer !== "string") { turn.status = "error"; turn.error = typeof payload?.error === "string" ? truncate(payload.error, 80) : "AI 暫時無法回答，請稍後再試"; } else { turn.status = "success"; turn.answer = payload.answer; } } catch { turn.status = "error"; turn.error = "AI 暫時無法回答，請稍後再試"; } finally { sending = false; render(); }
-      })(); }
-    }
+    if (retry && !sending) { const index = Number(retry.dataset.retry), turn = turns[index]; if (turn) void requestTurn(turn, index); }
     const expand = target.closest<HTMLButtonElement>("[data-expand]");
     if (expand) { const i = Number(expand.dataset.expand); expandedSources.has(i) ? expandedSources.delete(i) : expandedSources.add(i); render(); }
   });

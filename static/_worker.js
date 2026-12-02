@@ -44,6 +44,10 @@ function validAskPayload(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const question = value.question;
   if (typeof question !== "string" || textLength(question.trim()) < 1 || textLength(question.trim()) > 200 || /[\p{Cc}\p{Cf}]/u.test(question)) return false;
+  if (value.history !== undefined && (!Array.isArray(value.history) || value.history.length > 3 || !value.history.every(turn =>
+    turn && typeof turn === "object" && !Array.isArray(turn) &&
+    typeof turn.question === "string" && textLength(turn.question) >= 1 && textLength(turn.question) <= 200 && !/[\p{Cc}\p{Cf}]/u.test(turn.question) &&
+    typeof turn.answer === "string" && textLength(turn.answer) >= 1 && textLength(turn.answer) <= 800 && !/[\p{Cc}\p{Cf}]/u.test(turn.answer.replace(/\n/g, ""))))) return false;
   if (!Array.isArray(value.events) || value.events.length < 1 || value.events.length > 20) return false;
   return value.events.every(event => {
     if (!event || typeof event !== "object" || Array.isArray(event)) return false;
@@ -106,7 +110,7 @@ async function ask(request, env) {
   if (request.method !== "POST") return json({ error: "請使用 POST" }, 405, { ...ASK_HEADERS, Allow: "POST" });
   let bytes;
   try { bytes = await request.arrayBuffer(); } catch { return json({ error: "請求內容格式錯誤" }, 400, ASK_HEADERS); }
-  if (bytes.byteLength > 32 * 1024) return json({ error: "請求內容不得超過 32 KiB" }, 400, ASK_HEADERS);
+  if (bytes.byteLength > 48 * 1024) return json({ error: "請求內容不得超過 48 KiB" }, 400, ASK_HEADERS);
   let payload;
   try { payload = JSON.parse(new TextDecoder().decode(bytes)); } catch { return json({ error: "請提供有效的 JSON" }, 400, ASK_HEADERS); }
   if (!validAskPayload(payload)) return json({ error: "問題或事件資料格式不符" }, 400, ASK_HEADERS);
@@ -115,6 +119,7 @@ async function ask(request, env) {
   if (limitResponse) return limitResponse;
 
   const events = payload.events;
+  const streaming = payload.stream === true;
   const model = env.LLM_MODEL || "MiniMax-M3";
   const base = (env.LLM_BASE_URL || "https://api.minimax.io/v1").replace(/\/$/, "");
   const eventList = events.map((event, index) => `${index + 1}. ${event.title}${event.time ? `｜時間：${event.time}` : ""}${event.place ? `｜地點：${event.place}` : ""}${event.category ? `｜類別：${event.category}` : ""}${event.summary ? `｜摘要：${event.summary}` : ""}`).join("\n");
@@ -126,9 +131,14 @@ async function ask(request, env) {
     ],
     max_tokens: 600,
     temperature: 0.2,
-    stream: false,
+    stream: streaming,
     ...(/minimax/i.test(base) && !/^minimax-m3\.1-flash/i.test(model) ? { thinking: { type: "disabled" } } : {}),
   };
+  body.messages[0].content += "\u5148\u524d\u7684\u5c0d\u8a71\u53ea\u7528\u4f86\u7406\u89e3\u8ffd\u554f\u6307\u7684\u662f\u4ec0\u9ebc\uff1b\u56de\u7b54\u5167\u5bb9\u4ecd\u53ea\u80fd\u6839\u64da\u672c\u6b21\u63d0\u4f9b\u7684\u4e8b\u4ef6\u6e05\u55ae\uff0c\u5f15\u7528\u7de8\u865f\u4e5f\u53ea\u5c0d\u61c9\u672c\u6b21\u6e05\u55ae\u3002";
+  body.messages.splice(1, 0, ...(payload.history || []).flatMap(turn => [
+    { role: "user", content: turn.question },
+    { role: "assistant", content: turn.answer.replace(/\[\d+\]/g, "") },
+  ]));
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25_000);
   try {
@@ -139,6 +149,10 @@ async function ask(request, env) {
     });
     if (response.status >= 300 && response.status < 400) return json({ error: ASK_ERROR, detail: String(response.status) }, 502, ASK_HEADERS);
     if (!response.ok) return json({ error: ASK_ERROR, detail: String(response.status) }, 502, ASK_HEADERS);
+    if (streaming) {
+      clearTimeout(timer);
+      return streamAskResponse(response, controller, events);
+    }
     let result;
     try { result = await response.json(); } catch { return json({ error: ASK_ERROR }, 502, ASK_HEADERS); }
     let answer = result?.choices?.[0]?.message?.content;
@@ -161,6 +175,92 @@ async function ask(request, env) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+function streamAskResponse(response, upstreamController, events) {
+  const reader = response.body?.getReader();
+  if (!reader) return json({ error: ASK_ERROR }, 502, ASK_HEADERS);
+  const encoder = new TextEncoder();
+  let cancelled = false, closed = false;
+  const output = new ReadableStream({
+    start(controller) {
+      const emit = value => { if (!cancelled && !closed) controller.enqueue(encoder.encode(`${JSON.stringify(value)}\n`)); };
+      const finish = value => { if (!closed && !cancelled) { emit(value); closed = true; controller.close(); } };
+      void (async () => {
+        let buffer = "", text = "", pending = "", inThink = false, sawDelta = false, fallback = "", truncated = false;
+        const decoder = new TextDecoder();
+        const filter = input => {
+          let output = "";
+          for (const char of input) {
+            pending += char;
+            while (pending) {
+              const lower = pending.toLowerCase(), opening = "<think>", closing = "</think>";
+              if (!inThink && lower.startsWith(opening)) { pending = pending.slice(opening.length); inThink = true; continue; }
+              if (inThink && lower.startsWith(closing)) { pending = pending.slice(closing.length); inThink = false; continue; }
+              if ((!inThink && opening.startsWith(lower)) || (inThink && closing.startsWith(lower))) break;
+              if (!inThink) output += pending[0];
+              pending = pending.slice(1);
+            }
+          }
+          return output;
+        };
+        const line = value => {
+          if (!value.startsWith("data:")) return false;
+          const data = value.slice(5).trim();
+          if (data === "[DONE]") return true;
+          let item;
+          try { item = JSON.parse(data); } catch { return false; }
+          const choice = item?.choices?.[0];
+          if (choice?.finish_reason === "length") truncated = true;
+          if (typeof choice?.delta?.content === "string") {
+            sawDelta = true;
+            const visible = filter(choice.delta.content);
+            text += visible;
+            if (visible) emit({ type: "delta", text: visible });
+          }
+          if (typeof choice?.message?.content === "string") fallback = choice.message.content;
+          return false;
+        };
+        let timedOut = false;
+        const timeout = setTimeout(() => { timedOut = true; upstreamController.abort(); void reader.cancel().catch(() => {}); }, 60_000);
+        try {
+          let ended = false;
+          while (!cancelled && !ended) {
+            const chunk = await reader.read();
+            if (chunk.done) break;
+            buffer += decoder.decode(chunk.value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+            for (const item of lines) if (line(item.replace(/\r$/, ""))) { ended = true; break; }
+          }
+          if (timedOut) { finish({ type: "error", error: ASK_ERROR }); return; }
+          buffer += decoder.decode();
+          if (buffer) line(buffer.replace(/\r$/, ""));
+          if (!sawDelta && fallback) {
+            const visible = filter(fallback);
+            text += visible;
+            if (visible) emit({ type: "delta", text: visible });
+          }
+          if (pending && !inThink) { text += pending; emit({ type: "delta", text: pending }); pending = ""; }
+          if (truncated || inThink || !text.trim()) { finish({ type: "error", error: ASK_ERROR }); return; }
+          const citations = [...new Set([...text.matchAll(/\[(\d+)\]/g)].map(match => Number(match[1])).filter(n => Number.isSafeInteger(n) && n >= 1 && n <= events.length))].sort((a, b) => a - b);
+          finish({ type: "done", citations });
+        } catch {
+          if (!cancelled) finish({ type: "error", error: ASK_ERROR });
+        } finally {
+          clearTimeout(timeout);
+          if (cancelled) { try { await reader.cancel(); } catch { /* upstream already closed */ } }
+          else reader.releaseLock();
+        }
+      })();
+    },
+    async cancel() {
+      cancelled = true;
+      upstreamController.abort();
+      try { await reader.cancel(); } catch { /* upstream already closed */ }
+    },
+  });
+  return new Response(output, { status: 200, headers: { ...ASK_HEADERS, "Content-Type": "application/x-ndjson; charset=utf-8" } });
 }
 
 export default {
