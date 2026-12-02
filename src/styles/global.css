@@ -2690,6 +2690,136 @@ body.layout-compact .col-list {
   color: var(--color-surface);
   border-color: var(--color-accent);
 }
+.ask-ai {
+  min-width: 0;
+  margin: var(--space-4) 0;
+}
+.ask-ai h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+}
+.ask-ai-button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-panel);
+  color: var(--color-text-secondary, var(--color-text));
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ask-ai-button:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+.ask-ai-button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+.ask-ai-answer {
+  overflow-wrap: anywhere;
+}
+.ask-ai-answer p {
+  margin: 0 0 var(--space-3);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.ask-ai-answer ol {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+/* 內文引用保持行內大小；完整觸控目標在下方來源清單。 */
+.ask-ai-answer p .rel-link {
+  min-height: 0;
+  margin: 0 1px;
+  padding: 0 4px;
+  line-height: inherit;
+  vertical-align: baseline;
+}
+.ask-ai-answer li {
+  overflow-wrap: anywhere;
+}
+.ask-ai-answer li .rel-link {
+  margin-left: 0;
+  text-align: left;
+}
+.ask-ai-answer .empty {
+  margin: 0;
+}
+.ask-panel {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  z-index: 1200;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(400px, 100vw);
+  border-left: 1px solid var(--color-border);
+  background: var(--surface-1);
+  color: var(--color-text);
+  transform: translateX(100%);
+  transition: transform 160ms ease-out;
+}
+.ask-panel.is-open { transform: translateX(0); }
+.ask-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+.ask-panel-head h2 { font-size: var(--text-lg); }
+.ask-panel-head p { margin: var(--space-1) 0 0; color: var(--color-muted); font-size: var(--text-xs); line-height: 1.5; }
+.ask-panel-actions { display: flex; gap: var(--space-1); }
+.ask-panel-actions button, .ask-neutral, .ask-suggestions button {
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  background: var(--color-panel);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+.ask-panel-actions button[aria-label="關閉問 AI"] { width: 44px; padding: 10px; }
+.ask-panel-actions svg { width: 20px; height: 20px; }
+.ask-panel-content { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-3); }
+.ask-suggestions { display: flex; gap: var(--space-2); overflow-x: auto; padding-bottom: var(--space-2); }
+.ask-suggestions button { flex: 0 0 auto; max-width: 280px; white-space: normal; text-align: left; }
+.ask-turn { margin: 0 0 var(--space-4); }
+.ask-question { width: fit-content; max-width: 92%; margin: 0 0 var(--space-2) auto; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-panel-2); overflow-wrap: anywhere; }
+.ask-response { overflow-wrap: anywhere; }
+.ask-fallback, .ask-time-range { color: var(--color-muted); font-size: var(--text-xs); }
+.ask-source-card { margin: 0 0 var(--space-2); padding: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-panel); }
+.ask-source-card small { display: block; margin-top: var(--space-1); color: var(--color-muted); }
+.ask-answer-body p { margin: 0 0 var(--space-2); line-height: 1.6; }
+.ask-answer-body ul { margin: 0 0 var(--space-2); padding-left: 1.4rem; }
+.ask-disclaimer { margin-top: var(--space-2); }
+.ask-composer { display: flex; align-items: flex-end; gap: var(--space-2); padding: var(--space-3); padding-bottom: max(var(--space-3), env(safe-area-inset-bottom)); border-top: 1px solid var(--color-border); background: var(--surface-1); }
+.ask-panel-actions button { white-space: nowrap; }
+.ask-source-card > div { display: flex; align-items: baseline; gap: var(--space-2); }
+.ask-source-card > div > span { flex: 0 0 auto; color: var(--color-muted); }
+/* 來源標題當一般文字連結，不用膠囊底；兩行標題本身已達觸控高度。 */
+.ask-source-card .rel-link { margin: 0; padding: 2px 0; border: 0; border-radius: 0; background: none; font-size: inherit; line-height: 1.5; text-align: left; min-height: 0; }
+.ask-source-card .rel-link:hover { background: none; color: var(--color-accent); text-decoration: underline; }
+/* 內文引用保持行內大小（覆蓋手機版 .rel-link 的 44px）；完整觸控目標在上方來源卡。 */
+.ask-answer-body .rel-link { min-height: 0; margin: 0 1px; padding: 0 4px; line-height: inherit; vertical-align: baseline; }
+/* 狀態只給螢幕閱讀器；畫面上的進度已顯示在該題回答區。 */
+.ask-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ask-composer textarea { flex: 1; min-width: 0; max-height: 6em; resize: none; overflow-y: auto; border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-2) var(--space-3); background: var(--color-surface); color: var(--color-text); font: inherit; line-height: 1.5; }
+.ask-composer button { min-width: 72px; min-height: 44px; border: 1px solid var(--color-accent); border-radius: var(--radius-sm); padding: 8px 12px; background: var(--color-accent); color: var(--on-accent); font: inherit; font-weight: 700; cursor: pointer; }
+.ask-composer button.ask-neutral { border-color: var(--color-border); background: var(--color-panel); color: var(--color-text); font-weight: 400; }
+.ask-composer button:disabled, .ask-suggestions button:disabled { cursor: wait; opacity: 0.65; }
+.ask-panel :is(button, textarea):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.ask-desktop-trigger { position: fixed; z-index: 1000; right: 24px; bottom: 24px; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 48px; padding: 8px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--surface-1); color: var(--color-text); font: inherit; cursor: pointer; }
+.ask-desktop-trigger svg { width: 20px; height: 20px; }
+.ask-desktop-trigger:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .card-loc-action {
   background: var(--color-panel-2);
   color: var(--color-text-secondary);
@@ -3369,9 +3499,17 @@ html {
 }
 /* 手機底部主導覽：單一入口切換列表、地圖、重點與篩選。 */
 @media (max-width: 640px), (max-width: 932px) and (max-height: 500px) {
+  .ask-desktop-trigger { display: none; }
+  .ask-panel { width: 100vw; border-left: 0; transform: none; }
+  .ask-panel:not(.is-open) { display: none; }
+  body.ask-panel-open { overflow: hidden; }
+  body.ask-panel-open .mobile-tabbar { display: none; }
+  body.ask-panel-open { padding-bottom: 0; }
+  .ask-panel-head { padding-top: max(var(--space-4), env(safe-area-inset-top)); }
+  .ask-panel-content { overscroll-behavior: contain; }
   .mobile-tabbar {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     position: fixed;
     left: 0;
     right: 0;
@@ -3410,6 +3548,8 @@ html {
   .mobile-tabbar button > span:not(.mobile-filter-count) {
     font-size: 0.68rem;
     font-weight: 800;
+    white-space: nowrap;
+    line-height: 1;
   }
   .mobile-filter-count {
     position: absolute;
@@ -3429,6 +3569,10 @@ html {
   body {
     padding-bottom: calc(68px + env(safe-area-inset-bottom));
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-panel { transition: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

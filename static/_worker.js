@@ -36,9 +36,237 @@ function json(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", ...headers } });
 }
 
+const ASK_HEADERS = { "Cache-Control": "no-store" };
+const ASK_ERROR = "AI 暫時無法回答";
+const textLength = value => [...value].length;
+
+function validAskPayload(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const question = value.question;
+  if (typeof question !== "string" || textLength(question.trim()) < 1 || textLength(question.trim()) > 200 || /[\p{Cc}\p{Cf}]/u.test(question)) return false;
+  if (value.history !== undefined && (!Array.isArray(value.history) || value.history.length > 3 || !value.history.every(turn =>
+    turn && typeof turn === "object" && !Array.isArray(turn) &&
+    typeof turn.question === "string" && textLength(turn.question) >= 1 && textLength(turn.question) <= 200 && !/[\p{Cc}\p{Cf}]/u.test(turn.question) &&
+    typeof turn.answer === "string" && textLength(turn.answer) >= 1 && textLength(turn.answer) <= 800 && !/[\p{Cc}\p{Cf}]/u.test(turn.answer.replace(/\n/g, ""))))) return false;
+  if (!Array.isArray(value.events) || value.events.length < 1 || value.events.length > 20) return false;
+  return value.events.every(event => {
+    if (!event || typeof event !== "object" || Array.isArray(event)) return false;
+    if (typeof event.id !== "string" || !textLength(event.id) || textLength(event.id) > 120) return false;
+    if (typeof event.title !== "string" || !textLength(event.title) || textLength(event.title) > 200) return false;
+    return [["time", 80], ["place", 80], ["category", 80], ["summary", 300]].every(([key, max]) =>
+      event[key] === undefined || (typeof event[key] === "string" && textLength(event[key]) <= max));
+  });
+}
+
+async function checkAskLimits(request, env) {
+  if (!env?.ASK_DB) return json({ error: "問答功能尚未設定" }, 503, ASK_HEADERS);
+
+  try {
+    const now = Date.now();
+    const nowSeconds = Math.floor(now / 1000);
+    const date = new Date(now);
+    const day = date.toISOString().slice(0, 10);
+    const window = Math.floor(now / 600_000);
+    const windowEnd = (window + 1) * 600_000;
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const ipDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${ip}|${day}`));
+    const ipHash = [...new Uint8Array(ipDigest)].map(byte => byte.toString(16).padStart(2, "0")).join("").slice(0, 32);
+
+    // 表結構由 migrations/ask-usage/ 建立；缺表時下方查詢丟例外，fail closed 回 503。
+    const ipBucket = `ip:${ipHash}:${window}`;
+    const ipUsage = await env.ASK_DB.prepare("INSERT INTO ask_usage (bucket, count, expires) VALUES (?1, 1, ?2) ON CONFLICT(bucket) DO UPDATE SET count = count + 1 RETURNING count")
+      .bind(ipBucket, Math.floor(windowEnd / 1000)).first();
+    if (!ipUsage || typeof ipUsage.count !== "number") throw new Error("問答限流計數失敗");
+    if (ipUsage.count > (Number(env.ASK_IP_LIMIT) || 5)) {
+      return json({ error: "提問太頻繁，請稍後再試" }, 429, {
+        ...ASK_HEADERS,
+        "Retry-After": String(Math.max(1, Math.ceil((windowEnd - now) / 1000))),
+      });
+    }
+
+    const nextMidnight = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1);
+    const dayUsage = await env.ASK_DB.prepare("INSERT INTO ask_usage (bucket, count, expires) VALUES (?1, 1, ?2) ON CONFLICT(bucket) DO UPDATE SET count = count + 1 RETURNING count")
+      .bind(`day:${day}`, Math.floor((nextMidnight + 86_400_000) / 1000)).first();
+    if (!dayUsage || typeof dayUsage.count !== "number") throw new Error("問答限流計數失敗");
+    if (dayUsage.count === 1) {
+      try {
+        await env.ASK_DB.prepare("DELETE FROM ask_usage WHERE expires < ?1").bind(nowSeconds).run();
+      } catch { /* 清理失敗不影響本次請求。 */ }
+    }
+    if (dayUsage.count > (Number(env.ASK_DAILY_LIMIT) || 200)) {
+      return json({ error: "今日 AI 問答次數已達上限，請明天再試" }, 429, {
+        ...ASK_HEADERS,
+        "Retry-After": String(Math.max(1, Math.ceil((nextMidnight - now) / 1000))),
+      });
+    }
+  } catch {
+    return json({ error: "問答功能暫時無法使用" }, 503, ASK_HEADERS);
+  }
+
+  return null;
+}
+
+async function ask(request, env) {
+  if (request.method !== "POST") return json({ error: "請使用 POST" }, 405, { ...ASK_HEADERS, Allow: "POST" });
+  let bytes;
+  try { bytes = await request.arrayBuffer(); } catch { return json({ error: "請求內容格式錯誤" }, 400, ASK_HEADERS); }
+  if (bytes.byteLength > 48 * 1024) return json({ error: "請求內容不得超過 48 KiB" }, 400, ASK_HEADERS);
+  let payload;
+  try { payload = JSON.parse(new TextDecoder().decode(bytes)); } catch { return json({ error: "請提供有效的 JSON" }, 400, ASK_HEADERS); }
+  if (!validAskPayload(payload)) return json({ error: "問題或事件資料格式不符" }, 400, ASK_HEADERS);
+  if (!env?.LLM_API_KEY) return json({ error: "問答功能尚未設定" }, 503, ASK_HEADERS);
+  const limitResponse = await checkAskLimits(request, env);
+  if (limitResponse) return limitResponse;
+
+  const events = payload.events;
+  const streaming = payload.stream === true;
+  const model = env.LLM_MODEL || "MiniMax-M3";
+  const base = (env.LLM_BASE_URL || "https://api.minimax.io/v1").replace(/\/$/, "");
+  const eventList = events.map((event, index) => `${index + 1}. ${event.title}${event.time ? `｜時間：${event.time}` : ""}${event.place ? `｜地點：${event.place}` : ""}${event.category ? `｜類別：${event.category}` : ""}${event.summary ? `｜摘要：${event.summary}` : ""}`).join("\n");
+  const body = {
+    model,
+    messages: [
+      { role: "system", content: "請用繁體中文回答。只能根據提供的事件清單回答，每個論點後面都要用 [編號] 引用。同一事件有多則報導時合併成一點，並一起引用其編號。沿用清單中的用詞，不得改變事件性質，也不得加入清單沒有的細節（例如罪名、人數、金額）。清單無法回答時，請直接說「站內資料沒有足夠資訊」，不得用自身知識補充或編造，不推測個人資料。以條列回答，最多 6 點，總長 300 字以內。" },
+      { role: "user", content: `問題：${payload.question.trim()}\n\n站內事件清單：\n${eventList}` },
+    ],
+    max_tokens: 600,
+    temperature: 0.2,
+    stream: streaming,
+    ...(/minimax/i.test(base) && !/^minimax-m3\.1-flash/i.test(model) ? { thinking: { type: "disabled" } } : {}),
+  };
+  body.messages[0].content += "\u5148\u524d\u7684\u5c0d\u8a71\u53ea\u7528\u4f86\u7406\u89e3\u8ffd\u554f\u6307\u7684\u662f\u4ec0\u9ebc\uff1b\u56de\u7b54\u5167\u5bb9\u4ecd\u53ea\u80fd\u6839\u64da\u672c\u6b21\u63d0\u4f9b\u7684\u4e8b\u4ef6\u6e05\u55ae\uff0c\u5f15\u7528\u7de8\u865f\u4e5f\u53ea\u5c0d\u61c9\u672c\u6b21\u6e05\u55ae\u3002";
+  body.messages.splice(1, 0, ...(payload.history || []).flatMap(turn => [
+    { role: "user", content: turn.question },
+    { role: "assistant", content: turn.answer.replace(/\[\d+\]/g, "") },
+  ]));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25_000);
+  try {
+    const response = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.LLM_API_KEY}` },
+      body: JSON.stringify(body), signal: controller.signal, redirect: "manual",
+    });
+    if (response.status >= 300 && response.status < 400) return json({ error: ASK_ERROR, detail: String(response.status) }, 502, ASK_HEADERS);
+    if (!response.ok) return json({ error: ASK_ERROR, detail: String(response.status) }, 502, ASK_HEADERS);
+    if (streaming) {
+      clearTimeout(timer);
+      return streamAskResponse(response, controller, events);
+    }
+    let result;
+    try { result = await response.json(); } catch { return json({ error: ASK_ERROR }, 502, ASK_HEADERS); }
+    let answer = result?.choices?.[0]?.message?.content;
+    if (typeof answer !== "string") return json({ error: ASK_ERROR }, 502, ASK_HEADERS);
+    answer = answer.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    if (!answer || /<think>/i.test(answer)) return json({ error: ASK_ERROR }, 502, ASK_HEADERS);
+    const citations = new Set();
+    answer = answer.replace(/\[(\d+)\]/g, (match, raw) => {
+      const number = Number(raw);
+      if (Number.isSafeInteger(number) && number >= 1 && number <= events.length) {
+        citations.add(number);
+        return match;
+      }
+      return "";
+    });
+    if (!answer.trim()) return json({ error: ASK_ERROR }, 502, ASK_HEADERS);
+    return json({ answer, citations: [...citations].sort((a, b) => a - b) }, 200, ASK_HEADERS);
+  } catch (error) {
+    return json({ error: ASK_ERROR, ...(error?.name === "AbortError" ? { detail: "timeout" } : {}) }, 502, ASK_HEADERS);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function streamAskResponse(response, upstreamController, events) {
+  const reader = response.body?.getReader();
+  if (!reader) return json({ error: ASK_ERROR }, 502, ASK_HEADERS);
+  const encoder = new TextEncoder();
+  let cancelled = false, closed = false;
+  const output = new ReadableStream({
+    start(controller) {
+      const emit = value => { if (!cancelled && !closed) controller.enqueue(encoder.encode(`${JSON.stringify(value)}\n`)); };
+      const finish = value => { if (!closed && !cancelled) { emit(value); closed = true; controller.close(); } };
+      void (async () => {
+        let buffer = "", text = "", pending = "", inThink = false, sawDelta = false, fallback = "", truncated = false;
+        const decoder = new TextDecoder();
+        const filter = input => {
+          let output = "";
+          for (const char of input) {
+            pending += char;
+            while (pending) {
+              const lower = pending.toLowerCase(), opening = "<think>", closing = "</think>";
+              if (!inThink && lower.startsWith(opening)) { pending = pending.slice(opening.length); inThink = true; continue; }
+              if (inThink && lower.startsWith(closing)) { pending = pending.slice(closing.length); inThink = false; continue; }
+              if ((!inThink && opening.startsWith(lower)) || (inThink && closing.startsWith(lower))) break;
+              if (!inThink) output += pending[0];
+              pending = pending.slice(1);
+            }
+          }
+          return output;
+        };
+        const line = value => {
+          if (!value.startsWith("data:")) return false;
+          const data = value.slice(5).trim();
+          if (data === "[DONE]") return true;
+          let item;
+          try { item = JSON.parse(data); } catch { return false; }
+          const choice = item?.choices?.[0];
+          if (choice?.finish_reason === "length") truncated = true;
+          if (typeof choice?.delta?.content === "string") {
+            sawDelta = true;
+            const visible = filter(choice.delta.content);
+            text += visible;
+            if (visible) emit({ type: "delta", text: visible });
+          }
+          if (typeof choice?.message?.content === "string") fallback = choice.message.content;
+          return false;
+        };
+        let timedOut = false;
+        const timeout = setTimeout(() => { timedOut = true; upstreamController.abort(); void reader.cancel().catch(() => {}); }, 60_000);
+        try {
+          let ended = false;
+          while (!cancelled && !ended) {
+            const chunk = await reader.read();
+            if (chunk.done) break;
+            buffer += decoder.decode(chunk.value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+            for (const item of lines) if (line(item.replace(/\r$/, ""))) { ended = true; break; }
+          }
+          if (timedOut) { finish({ type: "error", error: ASK_ERROR }); return; }
+          buffer += decoder.decode();
+          if (buffer) line(buffer.replace(/\r$/, ""));
+          if (!sawDelta && fallback) {
+            const visible = filter(fallback);
+            text += visible;
+            if (visible) emit({ type: "delta", text: visible });
+          }
+          if (pending && !inThink) { text += pending; emit({ type: "delta", text: pending }); pending = ""; }
+          if (truncated || inThink || !text.trim()) { finish({ type: "error", error: ASK_ERROR }); return; }
+          const citations = [...new Set([...text.matchAll(/\[(\d+)\]/g)].map(match => Number(match[1])).filter(n => Number.isSafeInteger(n) && n >= 1 && n <= events.length))].sort((a, b) => a - b);
+          finish({ type: "done", citations });
+        } catch {
+          if (!cancelled) finish({ type: "error", error: ASK_ERROR });
+        } finally {
+          clearTimeout(timeout);
+          if (cancelled) { try { await reader.cancel(); } catch { /* upstream already closed */ } }
+          else reader.releaseLock();
+        }
+      })();
+    },
+    async cancel() {
+      cancelled = true;
+      upstreamController.abort();
+      try { await reader.cancel(); } catch { /* upstream already closed */ }
+    },
+  });
+  return new Response(output, { status: 200, headers: { ...ASK_HEADERS, "Content-Type": "application/x-ndjson; charset=utf-8" } });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/ask") return ask(request, env);
     if (url.pathname !== "/api/search") return env.ASSETS.fetch(request);
     if (request.method !== "GET") return json({ error: "僅接受 GET" }, 405, { Allow: "GET" });
     const raw = url.searchParams.get("q") ?? "";

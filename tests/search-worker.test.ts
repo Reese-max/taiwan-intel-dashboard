@@ -22,7 +22,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe("Google News 站外搜尋端點", () => {
   it("進階模式只攔截搜尋路由", () => {
-    expect(JSON.parse(readFileSync("static/_routes.json", "utf8"))).toEqual({ version: 1, include: ["/api/search"], exclude: [] });
+    expect(JSON.parse(readFileSync("static/_routes.json", "utf8"))).toEqual({ version: 1, include: ["/api/search", "/api/ask"], exclude: [] });
   });
   it("解析 RSS、解碼字元與 HTML、去掉標題尾的來源名，排除非 HTTP 連結", async () => {
     const response = await worker.fetch(request(), env);

@@ -24,6 +24,7 @@ import type { IntelEvent, NewsAuthority, RiskLevel, Scope } from "./types/event"
 import { emptyListHint } from "./utils/emptyHint";
 import { applySearchSubnet } from "./search";
 import { createExternalNews } from "./components/ExternalNews";
+import { createAskAi } from "./components/AskAi";
 import { filterTriageEvents, loadTriageAcked, saveTriageAcked, type TriageSortMode } from "./utils/triage";
 import { corroborationOf } from "./utils/corroboration";
 import { collapseSameIncident } from "./utils/collapse";
@@ -117,6 +118,7 @@ app.innerHTML = `
       <div id="focusbar" class="focusbar" hidden></div>
       <div id="relation-notice" class="relation-notice" role="status" aria-live="polite" hidden></div>
       <div id="relationgraph" class="relation-graph" hidden></div>
+      <section id="ask-ai" class="ask-ai" hidden></section>
       <div id="eventlist"></div>
       <section id="external-news" aria-label="站外即時新聞" aria-live="polite" hidden></section>
     </section>
@@ -152,14 +154,45 @@ app.innerHTML = `
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="19" x2="5" y2="12"></line><line x1="12" y1="19" x2="12" y2="5"></line><line x1="19" y1="19" x2="19" y2="9"></line></svg>
       <span>重點</span>
     </button>
+    <button id="mobile-ask-trigger" type="button" data-ask-trigger aria-label="開啟問 AI" aria-controls="ask-panel" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg>
+      <span>問 AI</span>
+    </button>
     <button id="mobile-filter-trigger" type="button" aria-label="開啟篩選" aria-controls="filter-panel" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle><line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle></svg>
       <span>篩選</span><span id="mobile-filter-count" class="mobile-filter-count" hidden></span>
     </button>
-  </nav>`;
+  </nav>
+  <button id="desktop-ask-trigger" class="ask-desktop-trigger" type="button" data-ask-trigger aria-controls="ask-panel" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg>問 AI
+  </button>`;
 
 const mobileMedia = window.matchMedia(MOBILE_LAYOUT_QUERY);
 const updateExternalNews = createExternalNews(document.getElementById("external-news")!, focusEvent);
+const askPanel = document.createElement("section");
+askPanel.id = "ask-panel";
+askPanel.className = "ask-panel";
+askPanel.setAttribute("aria-modal", "false");
+document.body.append(askPanel);
+let visibleAskEvents: IntelEvent[] = [];
+let allAskEvents: IntelEvent[] = [];
+let askNetwork: NetworkIndex | null = null;
+let askFilters = getState();
+const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question, previousEvents) => {
+  if (!askNetwork) return { events: [], fallback: false };
+  const matched = collapseSameIncident(applySearchSubnet(filterEvents(allAskEvents, { ...askFilters, query: question }), askNetwork, question), askNetwork)
+    .map((group) => group.representative).slice(0, 20);
+  if (matched.length) return { events: matched, fallback: false };
+  if (previousEvents?.length) return { events: previousEvents, fallback: true, reusedPrevious: true };
+  return { events: visibleAskEvents.slice(0, 20), fallback: visibleAskEvents.length > 0 };
+}, () => mobileMedia.matches);
+const askSearchButton = document.getElementById("ask-ai")!;
+askSearchButton.addEventListener("click", (event) => {
+  const button = (event.target as Element).closest<HTMLButtonElement>("[data-ask-search]");
+  if (button) updateAskAi.open(button, button.dataset.askSearch || "", true);
+});
+document.querySelectorAll<HTMLElement>("[data-ask-trigger]").forEach((button) => button.addEventListener("click", () => updateAskAi.open(button)));
+window.addEventListener("resize", () => { askPanel.setAttribute("aria-modal", String(mobileMedia.matches)); });
 
 function revealListFromMapHint(): void {
   if (mobileMedia.matches) {
@@ -735,6 +768,7 @@ async function refresh(): Promise<void> {
   const s = getState();
   const eventList = document.getElementById("eventlist")!;
   void updateExternalNews(s.query, cache[s.scope] ?? []);
+  updateAskAi.updateSearch(s.query ?? "");
   const relationNoticeEl = document.getElementById("relation-notice");
 
   // 同步載入小型靜態 manifest（僅首載或重新整理時），鎖定同版快照；
@@ -888,6 +922,9 @@ async function refresh(): Promise<void> {
   if (requestId !== refreshRequestId) return;
   const all = cache[s.scope]!;
   const net = netCache[s.scope]!;
+  allAskEvents = all;
+  askNetwork = net;
+  askFilters = s;
   void updateExternalNews(s.query, all);
   snapshotLoaded(cohortByScope[s.scope] ?? null);
   syncFilterBar(document.getElementById("filterbar")!, s, all);
@@ -1027,6 +1064,11 @@ async function refresh(): Promise<void> {
     corroboration: (id) => corroborationOf(id, byId, net),
     ...(emptyMessage ? { emptyMessage } : {}),
   });
+  visibleAskEvents = listGroups ? listGroups.map((group) => group.representative) : display;
+  const askQuery = s.query?.trim() ?? "";
+  updateAskAi.updateSearch(askQuery);
+  askSearchButton.hidden = !askQuery;
+  askSearchButton.innerHTML = askQuery ? `<button type="button" class="ask-ai-button ask-ai-secondary" data-ask-search="${esc(askQuery)}">用 AI 回答「${esc(askQuery)}」</button>` : "";
   // 聚焦時於清單上方畫關聯網圖：單一事件＝放射狀；情報群＝以核心成員展開（一般清單不畫；錯誤時清空）。
   if (net.state === "error") {
     relationGraph.clear();
