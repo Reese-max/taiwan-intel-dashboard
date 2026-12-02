@@ -838,6 +838,13 @@ body.layout-compact .col-list {
   max-height: 80vh;
   overflow-y: auto;
 }
+/* 可捲的列表欄底緣淡出，提示還能往下捲；底部留同高的內距，捲到最後一張時不被淡出蓋住 */
+@media (min-width: 641px) {
+  .col-list {
+    padding-bottom: 40px;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+  }
+}
 /* ── 側欄：各 details 統一 padding 16、標題 15/500 ── */
 .side-section {
   margin-bottom: var(--space-3);
