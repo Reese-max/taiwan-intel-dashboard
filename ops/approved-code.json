@@ -1,4 +1,4 @@
 {
-  "sha": "3becd95671164cf393ec8a1c34a9bb844dd7cd7e",
-  "note": "Owner approved on 2026-11-25. main 3becd95 = #178: the LLM gate parses only the leading JSON of a response (trailing explanation allowed, ambiguous or non-JSON responses keep the batch by rule); found by the scheduled production check (one batch failed to parse). Shared extractJson unchanged. PR passed CI and cross-family review. Includes previously approved 6414ad3 (#176), d4ea472, fd0c6ac, 507ffe0, cebda70, 458d42b, 6e3d1fb."
+  "sha": "baf7a77a955aebf63d6bc6ced2767ce4bb4341c9",
+  "note": "Owner approved on 2026-12-03. main baf7a77 = #187: 問 AI（/api/ask 串流、追問、D1 限流；正式環境已綁 ASK_DB=tid-ask-usage-prod 並設 LLM_API_KEY）. Also releases main commits after 3becd95: #180 search relay retry/7s deadline, b0a86ba intl feed fallbacks, #181-#184 CI health checks, #185/#186 benchmark and docs."
 }
