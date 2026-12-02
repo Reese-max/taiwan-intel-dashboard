@@ -1,6 +1,7 @@
 import type { IntelEvent } from "../types/event";
 import { candidateSourceLabel, type CorroborationResult } from "../utils/corroboration";
 import { riskBadge } from "./RiskBadge";
+import { icon } from "./icons";
 import { esc, stripHtml } from "../utils/escape";
 import { getActionDecision } from "../utils/actionDecision";
 import { locationSearchLink, VAGUE_REGIONS } from "../utils/locationLink";
@@ -41,6 +42,19 @@ function sourceChain(e: IntelEvent): string {
   if (e.source.aggregatorName) bits.push(`經由：${e.source.aggregatorName}`);
   if (e.source.sourceConfidence === "aggregated") bits.push("聚合來源，請點開原文確認");
   return bits.join("｜");
+}
+
+// 比對用：去掉空白、標點與符號（含「|」「-」），大小寫與全半形統一。
+function compareKey(text: string): string {
+  return text.normalize("NFKC").replace(/[\s\p{P}\p{S}]/gu, "").toLowerCase();
+}
+
+// 摘要與標題相同、或只是「標題＋來源名」時不重複顯示：兩者的字都已在卡片上（標題與底部來源連結）。
+export function isRedundantSummary(title: string, summary: string, sourceName: string): boolean {
+  const t = compareKey(title);
+  const s = compareKey(summary);
+  if (s === t) return true;
+  return t.length > 0 && s.startsWith(t) && s.slice(t.length) === compareKey(sourceName);
 }
 
 function decisionPanel(e: IntelEvent, corroboration?: CorroborationResult): string {
@@ -125,7 +139,7 @@ export function eventCard(
   // 情報網：有相連事件時顯示可點按鈕，點擊聚焦該事件的關聯網。
   const rel =
     relatedCount > 0
-      ? `<button type="button" class="rel-link" data-rel="${esc(e.id)}" title="顯示與此情報相關聯的事件">🔗 關聯 ${relatedCount}</button>`
+      ? `<button type="button" class="rel-link" data-rel="${esc(e.id)}" title="顯示與此情報相關聯的事件">${icon("link")}關聯 ${relatedCount}</button>`
       : "";
   const relationChip = relation
     ? `<span class="rel-chip" title="${esc(relation.why)}">${esc(relation.label)}：${esc(relation.why)}</span>`
@@ -140,14 +154,19 @@ export function eventCard(
   const temporal = temporalBadge(e.temporal, e.timestamp);
   const canLocateOnPage = isValidCoordinate(e.lat, e.lng) && e.locationPrecision !== "global";
   const locateBtn = canLocateOnPage
-    ? `<button type="button" class="card-loc-action locate-on-page-btn" data-locate="${esc(e.id)}" title="在地圖上定位並標示此事件">📍 本頁定位</button>`
+    ? `<button type="button" class="card-loc-action locate-on-page-btn" data-locate="${esc(e.id)}" title="在地圖上定位並標示此事件">${icon("map-pin")}本頁定位</button>`
     : "";
 
   const reg = typeof e.region === "string" ? e.region.trim() : "";
   const canFilterRegion = reg && !VAGUE_REGIONS.has(reg.toLowerCase()) && reg.length <= 160;
   const regionBtn = canFilterRegion
-    ? `<button type="button" class="card-loc-action filter-region-btn" data-filter-region="${esc(reg)}" title="查看「${esc(reg)}」相關情報">🔍 查看此區新聞</button>`
+    ? `<button type="button" class="card-loc-action filter-region-btn" data-filter-region="${esc(reg)}" title="查看「${esc(reg)}」相關情報">${icon("search")}查看此區新聞</button>`
     : "";
+
+  const summaryText = stripHtml(e.summary);
+  const summaryHtml = isRedundantSummary(e.title, summaryText, displaySource)
+    ? ""
+    : `<p class="summary">${esc(summaryText)}</p>`;
 
   const location = locationSearchLink(e);
   const locationHtml = location
@@ -158,7 +177,7 @@ export function eventCard(
       <header>${riskBadge(e.riskLevel)} <span class="cat">${esc(e.category)}</span>${temporal}
         <span class="region">${esc(e.region)}</span>${locateBtn}${regionBtn}${locationHtml}${relationChip}${corroborationChip}${extraHeaderHtml}${rel}</header>
       <h3>${esc(e.title)}</h3>
-      <p class="summary">${esc(stripHtml(e.summary))}</p>
+      ${summaryHtml}
       ${decisionPanel(e, corroboration)}
       ${eventContext(e)}
       <footer>

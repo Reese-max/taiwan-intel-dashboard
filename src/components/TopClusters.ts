@@ -1,5 +1,6 @@
 import type { NetCluster, NetworkState } from "../data/network";
 import { esc } from "../utils/escape";
+import { icon } from "./icons";
 
 function fmtDate(ts?: string): string {
   if (!ts) return "—";
@@ -49,7 +50,7 @@ export function renderTopClusters(
 
   const staleTag = options.netState === "stale" ? `<span class="cluster-stale-tag" role="status">（快照備援中）</span>` : "";
   const emptyHtml = options.netState === "error"
-    ? `<p class="empty compact top-clusters-error" role="status"><span aria-hidden="true">⚠️ </span>情報群資料載入失敗，已暫停展開</p>`
+    ? `<p class="empty compact top-clusters-error" role="status">${icon("alert")}情報群資料載入失敗，已暫停展開</p>`
     : `<p class="empty compact">尚無可展開的情報群</p>`;
 
   container.innerHTML = `
@@ -65,7 +66,7 @@ export function renderTopClusters(
                 return `<li>
                   <button type="button" class="cluster-link" data-cluster="${esc(c.id)}">
                     <span class="cluster-title">${esc(c.representativeTitle || c.id)}</span>
-                    ${aiSummary ? `<span class="cluster-summary" title="${esc(ai)}">🤖 ${esc(aiSummary)}</span>` : ""}
+                    ${aiSummary ? `<span class="cluster-summary" title="${esc(ai)}"><span class="ai-tag">AI</span>${esc(aiSummary)}</span>` : ""}
                     <span class="cluster-meta">${esc(c.topCategory || "情報")}｜${esc((c.regions ?? []).join("、") || "未標地區")}｜${c.sourceCount ?? 0} 源 · ${c.size} 則</span>
                     <span class="cluster-time">${esc(fmtDate(c.latestTs))}</span>
                   </button>
