@@ -25,6 +25,7 @@ import { emptyListHint } from "./utils/emptyHint";
 import { applySearchSubnet } from "./search";
 import { createExternalNews } from "./components/ExternalNews";
 import { createAskAi } from "./components/AskAi";
+import { icon } from "./components/icons";
 import { filterTriageEvents, loadTriageAcked, saveTriageAcked, type TriageSortMode } from "./utils/triage";
 import { corroborationOf } from "./utils/corroboration";
 import { collapseSameIncident } from "./utils/collapse";
@@ -71,18 +72,18 @@ app.innerHTML = `
       <button type="button" data-scope="domestic" class="active" role="tab" aria-selected="true">${t.tabDomestic}</button>
       <button type="button" data-scope="international" role="tab" aria-selected="false">${t.tabInternational}</button>
     </nav>
-    <button id="compact-layout-toggle" class="layout-toggle" type="button" aria-pressed="false" aria-label="切換簡潔版面">
+    <button id="compact-layout-toggle" class="layout-toggle" type="button" aria-pressed="false">
       收合側欄
     </button>
     <div id="data-freshness" class="data-freshness" aria-live="polite"></div>
   </header>
   <div id="usage-tip" class="usage-tip" hidden>
-    <span>🔗＝點我看關聯；點事件可追整張情報網。</span>
+    <span>${icon("link")}＝點我看關聯；點事件可追整張情報網。</span>
     <button type="button" id="close-tip">我知道了</button>
   </div>
   <div class="mobile-searchbar">
     <div class="search-box">
-      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
       <input id="mq-query" type="search" aria-label="搜尋情報" placeholder="搜尋情報…">
     </div>
   </div>
@@ -95,7 +96,7 @@ app.innerHTML = `
           <span>調整分類、來源、風險與時間</span>
         </div>
         <button id="filter-sheet-close" type="button" aria-label="關閉篩選">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
         </button>
       </header>
       <div id="filterbar" class="filterbar"></div>
@@ -143,28 +144,28 @@ app.innerHTML = `
   </main>
   <nav class="mobile-tabbar" aria-label="主要視圖">
     <button type="button" data-mobile-view="list" aria-label="列表視圖">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1"></circle><circle cx="4" cy="12" r="1"></circle><circle cx="4" cy="18" r="1"></circle></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="8" y1="6" x2="20" y2="6"></line><line x1="8" y1="12" x2="20" y2="12"></line><line x1="8" y1="18" x2="20" y2="18"></line><circle cx="4" cy="6" r="1"></circle><circle cx="4" cy="12" r="1"></circle><circle cx="4" cy="18" r="1"></circle></svg>
       <span>列表</span>
     </button>
     <button type="button" data-mobile-view="map" aria-label="地圖視圖">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"></polygon><line x1="9" y1="3" x2="9" y2="18"></line><line x1="15" y1="6" x2="15" y2="21"></line></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"></polygon><line x1="9" y1="3" x2="9" y2="18"></line><line x1="15" y1="6" x2="15" y2="21"></line></svg>
       <span>地圖</span>
     </button>
     <button type="button" data-mobile-view="insights" aria-label="重點視圖">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="19" x2="5" y2="12"></line><line x1="12" y1="19" x2="12" y2="5"></line><line x1="19" y1="19" x2="19" y2="9"></line></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="19" x2="5" y2="12"></line><line x1="12" y1="19" x2="12" y2="5"></line><line x1="19" y1="19" x2="19" y2="9"></line></svg>
       <span>重點</span>
     </button>
     <button id="mobile-ask-trigger" type="button" data-ask-trigger aria-label="開啟問 AI" aria-controls="ask-panel" aria-expanded="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg>
       <span>問 AI</span>
     </button>
-    <button id="mobile-filter-trigger" type="button" aria-label="開啟篩選" aria-controls="filter-panel" aria-expanded="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle><line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle></svg>
-      <span>篩選</span><span id="mobile-filter-count" class="mobile-filter-count" hidden></span>
+    <button id="mobile-filter-trigger" type="button" aria-label="篩選，開啟篩選" aria-controls="filter-panel" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle><line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle><line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle></svg>
+      <span>篩選</span> <span id="mobile-filter-count" class="mobile-filter-count" hidden></span>
     </button>
   </nav>
   <button id="desktop-ask-trigger" class="ask-desktop-trigger" type="button" data-ask-trigger aria-controls="ask-panel" aria-expanded="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg>問 AI
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg>問 AI
   </button>`;
 
 const mobileMedia = window.matchMedia(MOBILE_LAYOUT_QUERY);
@@ -347,7 +348,6 @@ function setCompactLayout(enabled: boolean): void {
     compactToggle.setAttribute("aria-pressed", String(enabled));
     compactToggle.textContent = enabled ? "顯示側欄" : "收合側欄";
     compactToggle.setAttribute("title", enabled ? "顯示右側欄與右側卡片" : "收合右側欄以縮減版面");
-    compactToggle.setAttribute("aria-label", enabled ? "顯示右側欄" : "收合右側欄");
   }
   try {
     if (enabled) safeStorage.setItem(COMPACT_LAYOUT_KEY, "1");
@@ -631,6 +631,7 @@ function renderFilterSummary(displayCount: number, totalCount: number, focusLabe
   if (mobileCount) {
     mobileCount.textContent = String(activeFilterCount);
     mobileCount.hidden = activeFilterCount === 0;
+    mobileFilterTrigger?.setAttribute("aria-label", activeFilterCount ? `篩選 ${activeFilterCount}，開啟篩選` : "篩選，開啟篩選");
   }
 
   const countText = isLoadingHead
@@ -722,7 +723,7 @@ function renderFocusBar(events: IntelEvent[], net: NetworkIndex, details?: Focus
     extraHtml += `<p role="status">此情報群沒有符合目前篩選條件的事件。 <button type="button" id="clear-cluster-filters">清除篩選</button></p>`;
   }
   if (details?.centerOutOfFilterReasons && details.centerOutOfFilterReasons.length > 0) {
-    extraHtml += `<div class="focus-notice-warn">⚠️ 中心事件超出目前篩選條件（${esc(details.centerOutOfFilterReasons.join("、"))}），保留作為關聯核心</div>`;
+    extraHtml += `<div class="focus-notice-warn">${icon("alert")}<span>中心事件超出目前篩選條件（${esc(details.centerOutOfFilterReasons.join("、"))}），保留作為關聯核心</span></div>`;
   }
   if (focusId && typeof details?.outFilterCount === "number" && details.outFilterCount > 0) {
     const inCount = details.inFilterCount ?? 0;
@@ -738,8 +739,8 @@ function renderFocusBar(events: IntelEvent[], net: NetworkIndex, details?: Focus
   bar.hidden = false;
   bar.innerHTML = `
     <div class="focus-header-row">
-      <span class="focus-label">🔗 <strong>${label}</strong>（${count} 則${statusSuffix}）</span>
-      <button type="button" id="clear-focus" class="clear-focus">✕ 返回全部</button>
+      <span class="focus-label">${icon("link")}<strong>${label}</strong>（${count} 則${statusSuffix}）</span>
+      <button type="button" id="clear-focus" class="clear-focus">${icon("x")}返回全部</button>
     </div>
     ${extraHtml}`;
 
@@ -1107,8 +1108,8 @@ async function refresh(): Promise<void> {
         })
         .filter((n): n is RelationNode => n !== null);
       const clusterAi = clusterSummariesForScope(summary, s.scope, net.generatedAt ?? "", net.clusters())[focusCluster];
-      const head = `🕸 情報群網絡　<b>${c.size ?? memberIds.length}</b> 則 · 圖示核心成員的群內關聯${
-        clusterAi ? `<span class="rg-ai-summary">🤖 ${esc(clusterAi)}</span>` : ""
+      const head = `${icon("network")}情報群網絡　<b>${c.size ?? memberIds.length}</b> 則 · 圖示核心成員的群內關聯${
+        clusterAi ? `<span class="rg-ai-summary"><span class="ai-tag">AI</span>${esc(clusterAi)}</span>` : ""
       }`;
       if (viewKey !== lastViewKey) relationGraph.reset();
       relationGraph.draw({ center: hubEvent, neighbors, net, byId, headHtml: head });
@@ -1128,7 +1129,7 @@ async function refresh(): Promise<void> {
       relationNoticeEl.hidden = false;
       relationNoticeEl.innerHTML = `
         <div class="relation-status-notice relation-status-error">
-          <span>⚠️ 情報網關聯資料載入失敗（${esc(net.error || "檔案或連線異常")}）。普通新聞、原文與地點查詢仍可正常使用。</span>
+          <span>${icon("alert")}情報網關聯資料載入失敗（${esc(net.error || "檔案或連線異常")}）。普通新聞、原文與地點查詢仍可正常使用。</span>
           <button type="button" id="retry-network-btn" class="btn-retry-network">重試載入關聯</button>
         </div>`;
       document.getElementById("retry-network-btn")?.addEventListener("click", () => {
@@ -1142,7 +1143,7 @@ async function refresh(): Promise<void> {
       relationNoticeEl.hidden = false;
       relationNoticeEl.innerHTML = `
         <div class="relation-status-notice relation-status-stale">
-          <span>ℹ️ 情報網關聯使用先前快照備援（更新失敗：${esc(net.error || "連線逾時")}）。</span>
+          <span>${icon("info")}情報網關聯使用先前快照備援（更新失敗：${esc(net.error || "連線逾時")}）。</span>
           <button type="button" id="retry-network-btn" class="btn-retry-network">重新整理關聯</button>
         </div>`;
       document.getElementById("retry-network-btn")?.addEventListener("click", () => {
@@ -1222,7 +1223,7 @@ function renderUsageTip(): void {
   };
 }
 
-// 點「📍 本頁定位」、「🔍 查看此區新聞」或「🔗 關聯 N」
+// 點「本頁定位」、「查看此區新聞」或「關聯 N」
 document.getElementById("eventlist")!.addEventListener("click", (ev) => {
   const locateBtn = (ev.target as HTMLElement).closest<HTMLButtonElement>(".locate-on-page-btn");
   if (locateBtn?.dataset.locate) {
@@ -1487,7 +1488,7 @@ function renderStalenessBanner(generatedAt: string | undefined): void {
   const banner = existing ?? document.createElement("div");
   banner.className = "stale-banner";
   banner.setAttribute("role", "status");
-  banner.innerHTML = `⚠️ ${esc(notice)}`;
+  banner.innerHTML = `${icon("alert")}<span>${esc(notice)}</span>`;
   if (!existing) document.querySelector(".topbar")?.after(banner);
 }
 

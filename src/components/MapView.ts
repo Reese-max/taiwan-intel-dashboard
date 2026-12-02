@@ -93,7 +93,7 @@ function touchPoint(ev: TouchEvent): ClusterTapPoint | null {
   return { x: touch.clientX, y: touch.clientY, at: Date.now() };
 }
 
-// 危急／高風險標點加 class，由 CSS 套脈衝光暈動畫。
+// 危急／高風險標點加 class（mk-critical／mk-high），供樣式與測試辨識風險層級。
 export function markerClass(level: RiskLevel, event?: IntelEvent): string {
   const base = level === "critical" ? "mk mk-critical" : level === "high" ? "mk mk-high" : "mk";
   const confidence = event?.source.sourceConfidence ? ` source-${event.source.sourceConfidence}` : "";
@@ -279,11 +279,6 @@ export class MapView {
         this.redraw();
       });
     });
-    // 雷達掃描裝飾層（pointer-events:none，不擋地圖拖曳/縮放）。
-    const radar = document.createElement("div");
-    radar.className = "map-radar";
-    radar.setAttribute("aria-hidden", "true");
-    el.appendChild(radar);
     const empty = document.createElement("div");
     empty.className = "map-empty-hint";
     empty.setAttribute("role", "status");

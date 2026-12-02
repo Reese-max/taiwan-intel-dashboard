@@ -301,7 +301,7 @@ describe("eventCard", () => {
     };
 
     const html = eventCard(event, 0);
-    expect(html).not.toContain("🔗 關聯");
+    expect(html).not.toContain("rel-link");
     expect(html).toContain("https://www.cna.com.tw/news/123");
     expect(html).toContain("獨立事件新聞");
     expect(html).toContain("新北市");
@@ -330,10 +330,10 @@ describe("eventCard", () => {
     const htmlFull = eventCard(fullLocEvent, 0);
     expect(htmlFull).toContain("locate-on-page-btn");
     expect(htmlFull).toContain('data-locate="loc-test-1"');
-    expect(htmlFull).toContain("📍 本頁定位");
+    expect(htmlFull).toContain("本頁定位</button>");
     expect(htmlFull).toContain("filter-region-btn");
     expect(htmlFull).toContain('data-filter-region="臺北市中正區"');
-    expect(htmlFull).toContain("🔍 查看此區新聞");
+    expect(htmlFull).toContain("查看此區新聞</button>");
     expect(htmlFull).toContain("location-link");
     expect(htmlFull).toContain("google.com/maps");
     expect(htmlFull).toContain("查詢區域");

@@ -36,12 +36,12 @@ describe("Issue #39: 站內地點探索驗收", () => {
       // 動作一：本頁定位
       expect(html).toContain('class="card-loc-action locate-on-page-btn"');
       expect(html).toContain('data-locate="test-ev-1"');
-      expect(html).toContain("📍 本頁定位");
+      expect(html).toContain("本頁定位</button>");
 
       // 動作二：查看此區新聞
       expect(html).toContain('class="card-loc-action filter-region-btn"');
       expect(html).toContain('data-filter-region="臺北市中正區"');
-      expect(html).toContain("🔍 查看此區新聞");
+      expect(html).toContain("查看此區新聞</button>");
 
       // 動作三：外部地圖
       expect(html).toContain("location-link src-link");

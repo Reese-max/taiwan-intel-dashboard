@@ -150,7 +150,7 @@ function card(
   const actionAttrs = action ? ` data-kpi-action="${esc(action)}" role="button" tabindex="0"` : "";
   const titleAttr = tooltip ? ` title="${esc(tooltip)}"` : "";
   const ariaLabel = action
-    ? ` aria-label="${esc(label)}，點擊篩選"`
+    ? ` aria-label="${esc(label)} ${esc(num)}${suffix ? ` ${esc(suffix)}` : ""}，點擊篩選"`
     : tooltip
       ? ` aria-label="${esc(label)}：${esc(tooltip)}"`
       : "";
@@ -282,7 +282,7 @@ export function renderKpiStrip(
     "近 24 小時",
     String(last24h),
     eventsSpark,
-    delta >= 0 ? `+${delta} 較前日` : `${delta} 較前日`,
+    delta >= 0 ? `較前日 +${delta}` : `較前日 −${Math.abs(delta)}`,
   );
   const riskCard = card(
     "is-risk",

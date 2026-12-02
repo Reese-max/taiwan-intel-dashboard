@@ -1,6 +1,7 @@
 import { getState, setState, type AppState } from "../store";
 import type { IntelEvent, NewsAuthority, RiskLevel, Scope } from "../types/event";
 import { esc } from "../utils/escape";
+import { icon } from "./icons";
 import { debounce } from "../utils/debounce";
 import { VAGUE_REGIONS } from "../utils/locationLink";
 
@@ -45,7 +46,7 @@ export function syncFilterBar(container: HTMLElement, state: AppState, events: I
   const input = container.querySelector<HTMLInputElement>("#f-query");
   if (input && (typeof document === "undefined" || document.activeElement !== input)) input.value = state.query ?? "";
   const chip = container.querySelector<HTMLElement>("#region-chip-slot");
-  if (chip) chip.innerHTML = state.region ? `<span class="region-filter-chip" id="region-chip" aria-label="地區條件：${esc(state.region)}">📍 ${esc(state.region)} <button type="button" id="clear-region-btn" class="clear-region-btn" aria-label="清除地區條件">✕</button></span>` : "";
+  if (chip) chip.innerHTML = state.region ? `<span class="region-filter-chip" id="region-chip" aria-label="地區條件：${esc(state.region)}">${icon("map-pin")}${esc(state.region)} <button type="button" id="clear-region-btn" class="clear-region-btn" aria-label="清除地區條件">✕</button></span>` : "";
   const clear = container.querySelector<HTMLButtonElement>("#clear-region-btn");
   if (clear) clear.onclick = () => setState({ region: undefined });
 }
@@ -80,7 +81,7 @@ export function renderFilterBar(container: HTMLElement, scope: Scope, events: In
     </div>
     <span id="region-chip-slot">${state.region ? `
       <span class="region-filter-chip" id="region-chip" aria-label="地區條件：${esc(state.region)}">
-        📍 ${esc(state.region)}
+        ${icon("map-pin")}${esc(state.region)}
         <button type="button" id="clear-region-btn" class="clear-region-btn" aria-label="清除地區條件" title="清除地區條件">✕</button>
       </span>
     ` : ""}</span>`;
