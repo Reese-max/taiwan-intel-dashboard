@@ -2690,6 +2690,66 @@ body.layout-compact .col-list {
   color: var(--color-surface);
   border-color: var(--color-accent);
 }
+.ask-ai {
+  min-width: 0;
+  margin: var(--space-4) 0;
+}
+.ask-ai h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+}
+.ask-ai-button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ask-ai-button:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+.ask-ai-button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+.ask-ai-answer {
+  overflow-wrap: anywhere;
+}
+.ask-ai-answer p {
+  margin: 0 0 var(--space-3);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.ask-ai-answer ol {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+/* 內文引用保持行內大小；完整觸控目標在下方來源清單。 */
+.ask-ai-answer p .rel-link {
+  min-height: 0;
+  margin: 0 1px;
+  padding: 0 4px;
+  line-height: inherit;
+  vertical-align: baseline;
+}
+.ask-ai-answer li {
+  overflow-wrap: anywhere;
+}
+.ask-ai-answer li .rel-link {
+  margin-left: 0;
+  text-align: left;
+}
+.ask-ai-answer .empty {
+  margin: 0;
+}
 .card-loc-action {
   background: var(--color-panel-2);
   color: var(--color-text-secondary);

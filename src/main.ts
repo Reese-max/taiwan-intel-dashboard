@@ -24,6 +24,7 @@ import type { IntelEvent, NewsAuthority, RiskLevel, Scope } from "./types/event"
 import { emptyListHint } from "./utils/emptyHint";
 import { applySearchSubnet } from "./search";
 import { createExternalNews } from "./components/ExternalNews";
+import { createAskAi } from "./components/AskAi";
 import { filterTriageEvents, loadTriageAcked, saveTriageAcked, type TriageSortMode } from "./utils/triage";
 import { corroborationOf } from "./utils/corroboration";
 import { collapseSameIncident } from "./utils/collapse";
@@ -117,6 +118,7 @@ app.innerHTML = `
       <div id="focusbar" class="focusbar" hidden></div>
       <div id="relation-notice" class="relation-notice" role="status" aria-live="polite" hidden></div>
       <div id="relationgraph" class="relation-graph" hidden></div>
+      <section id="ask-ai" class="ask-ai" aria-live="polite" hidden></section>
       <div id="eventlist"></div>
       <section id="external-news" aria-label="站外即時新聞" aria-live="polite" hidden></section>
     </section>
@@ -160,6 +162,8 @@ app.innerHTML = `
 
 const mobileMedia = window.matchMedia(MOBILE_LAYOUT_QUERY);
 const updateExternalNews = createExternalNews(document.getElementById("external-news")!, focusEvent);
+const updateAskAi = createAskAi(document.getElementById("ask-ai")!, focusEvent);
+let visibleAskEvents: IntelEvent[] = [];
 
 function revealListFromMapHint(): void {
   if (mobileMedia.matches) {
@@ -735,6 +739,7 @@ async function refresh(): Promise<void> {
   const s = getState();
   const eventList = document.getElementById("eventlist")!;
   void updateExternalNews(s.query, cache[s.scope] ?? []);
+  updateAskAi(s.query, visibleAskEvents);
   const relationNoticeEl = document.getElementById("relation-notice");
 
   // 同步載入小型靜態 manifest（僅首載或重新整理時），鎖定同版快照；
@@ -1027,6 +1032,8 @@ async function refresh(): Promise<void> {
     corroboration: (id) => corroborationOf(id, byId, net),
     ...(emptyMessage ? { emptyMessage } : {}),
   });
+  visibleAskEvents = display;
+  updateAskAi(s.query, visibleAskEvents);
   // 聚焦時於清單上方畫關聯網圖：單一事件＝放射狀；情報群＝以核心成員展開（一般清單不畫；錯誤時清空）。
   if (net.state === "error") {
     relationGraph.clear();

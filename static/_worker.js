@@ -36,9 +36,87 @@ function json(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", ...headers } });
 }
 
+const ASK_HEADERS = { "Cache-Control": "no-store" };
+const ASK_ERROR = "AI 暫時無法回答";
+const textLength = value => [...value].length;
+
+function validAskPayload(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const question = value.question;
+  if (typeof question !== "string" || textLength(question.trim()) < 1 || textLength(question.trim()) > 200 || /[\p{Cc}\p{Cf}]/u.test(question)) return false;
+  if (!Array.isArray(value.events) || value.events.length < 1 || value.events.length > 20) return false;
+  return value.events.every(event => {
+    if (!event || typeof event !== "object" || Array.isArray(event)) return false;
+    if (typeof event.id !== "string" || !textLength(event.id) || textLength(event.id) > 120) return false;
+    if (typeof event.title !== "string" || !textLength(event.title) || textLength(event.title) > 200) return false;
+    return [["time", 80], ["place", 80], ["category", 80], ["summary", 300]].every(([key, max]) =>
+      event[key] === undefined || (typeof event[key] === "string" && textLength(event[key]) <= max));
+  });
+}
+
+async function ask(request, env) {
+  if (request.method !== "POST") return json({ error: "請使用 POST" }, 405, { ...ASK_HEADERS, Allow: "POST" });
+  let bytes;
+  try { bytes = await request.arrayBuffer(); } catch { return json({ error: "請求內容格式錯誤" }, 400, ASK_HEADERS); }
+  if (bytes.byteLength > 32 * 1024) return json({ error: "請求內容不得超過 32 KiB" }, 400, ASK_HEADERS);
+  let payload;
+  try { payload = JSON.parse(new TextDecoder().decode(bytes)); } catch { return json({ error: "請提供有效的 JSON" }, 400, ASK_HEADERS); }
+  if (!validAskPayload(payload)) return json({ error: "問題或事件資料格式不符" }, 400, ASK_HEADERS);
+  if (!env?.LLM_API_KEY) return json({ error: "問答功能尚未設定" }, 503, ASK_HEADERS);
+
+  const events = payload.events;
+  const model = env.LLM_MODEL || "MiniMax-M3";
+  const base = (env.LLM_BASE_URL || "https://api.minimax.io/v1").replace(/\/$/, "");
+  const eventList = events.map((event, index) => `${index + 1}. ${event.title}${event.time ? `｜時間：${event.time}` : ""}${event.place ? `｜地點：${event.place}` : ""}${event.category ? `｜類別：${event.category}` : ""}${event.summary ? `｜摘要：${event.summary}` : ""}`).join("\n");
+  const body = {
+    model,
+    messages: [
+      { role: "system", content: "請用繁體中文回答。只能根據提供的事件清單回答，每個論點後面都要用 [編號] 引用。清單無法回答時，請直接說「站內資料沒有足夠資訊」，不得用自身知識補充或編造，不推測個人資料。回答限 300 字以內。" },
+      { role: "user", content: `問題：${payload.question.trim()}\n\n站內事件清單：\n${eventList}` },
+    ],
+    max_tokens: 800,
+    temperature: 0.2,
+    stream: false,
+    ...(/minimax/i.test(base) && !/^minimax-m3\.1-flash/i.test(model) ? { thinking: { type: "disabled" } } : {}),
+  };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25_000);
+  try {
+    const response = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.LLM_API_KEY}` },
+      body: JSON.stringify(body), signal: controller.signal, redirect: "manual",
+    });
+    if (response.status >= 300 && response.status < 400) return json({ error: ASK_ERROR, detail: String(response.status) }, 502, ASK_HEADERS);
+    if (!response.ok) return json({ error: ASK_ERROR, detail: String(response.status) }, 502, ASK_HEADERS);
+    let result;
+    try { result = await response.json(); } catch { return json({ error: ASK_ERROR }, 502, ASK_HEADERS); }
+    let answer = result?.choices?.[0]?.message?.content;
+    if (typeof answer !== "string") return json({ error: ASK_ERROR }, 502, ASK_HEADERS);
+    answer = answer.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    if (!answer || /<think>/i.test(answer)) return json({ error: ASK_ERROR }, 502, ASK_HEADERS);
+    const citations = new Set();
+    answer = answer.replace(/\[(\d+)\]/g, (match, raw) => {
+      const number = Number(raw);
+      if (Number.isSafeInteger(number) && number >= 1 && number <= events.length) {
+        citations.add(number);
+        return match;
+      }
+      return "";
+    });
+    if (!answer.trim()) return json({ error: ASK_ERROR }, 502, ASK_HEADERS);
+    return json({ answer, citations: [...citations].sort((a, b) => a - b) }, 200, ASK_HEADERS);
+  } catch (error) {
+    return json({ error: ASK_ERROR, ...(error?.name === "AbortError" ? { detail: "timeout" } : {}) }, 502, ASK_HEADERS);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/ask") return ask(request, env);
     if (url.pathname !== "/api/search") return env.ASSETS.fetch(request);
     if (request.method !== "GET") return json({ error: "僅接受 GET" }, 405, { Allow: "GET" });
     const raw = url.searchParams.get("q") ?? "";
