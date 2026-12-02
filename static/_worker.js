@@ -68,8 +68,7 @@ async function checkAskLimits(request, env) {
     const ipDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${ip}|${day}`));
     const ipHash = [...new Uint8Array(ipDigest)].map(byte => byte.toString(16).padStart(2, "0")).join("").slice(0, 32);
 
-    await env.ASK_DB.prepare("CREATE TABLE IF NOT EXISTS ask_usage (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)").bind().run();
-
+    // 表結構由 migrations/ask-usage/ 建立；缺表時下方查詢丟例外，fail closed 回 503。
     const ipBucket = `ip:${ipHash}:${window}`;
     const ipUsage = await env.ASK_DB.prepare("INSERT INTO ask_usage (bucket, count, expires) VALUES (?1, 1, ?2) ON CONFLICT(bucket) DO UPDATE SET count = count + 1 RETURNING count")
       .bind(ipBucket, Math.floor(windowEnd / 1000)).first();

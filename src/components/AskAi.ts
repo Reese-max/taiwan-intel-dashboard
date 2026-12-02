@@ -2,114 +2,187 @@ import type { IntelEvent } from "../types/event";
 import { esc } from "../utils/escape";
 
 type AskEvent = { id: string; title: string; time?: string; place?: string; category?: string; summary?: string };
+type Turn = { question: string; events: IntelEvent[]; fallback: boolean; status: "loading" | "success" | "error" | "empty"; answer?: string; error?: string };
+type Retrieval = { events: IntelEvent[]; fallback: boolean };
 
-function truncate(value: string, max: number): string {
-  return [...value].slice(0, max).join("");
+function truncate(value: string, max: number): string { return [...value].slice(0, max).join(""); }
+// 台灣無日光節約時間，固定 UTC+8；不用 Intl 以免各環境插入不同空白字元。
+function formatTaipei(time: number): string {
+  const d = new Date(time + 8 * 3_600_000), pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+}
+function formatEventTime(value: string): string {
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? formatTaipei(time) : "時間未提供";
+}
+function toAskEvent(event: IntelEvent): AskEvent {
+  return { id: truncate(event.id, 120), title: truncate(event.title, 200), time: truncate(event.timestamp || "", 80), place: truncate(event.region || "", 80), category: truncate(event.category || "", 80), summary: truncate(event.summary || "", 300) };
 }
 
-export function renderAskAnswer(answer: string, events: AskEvent[]): { answerHtml: string; citationHtml: string; citations: number[] } {
-  const citations = new Set<number>();
-  const answerHtml = esc(answer).replace(/\[(\d+)\]/g, (match, raw: string) => {
+function linkedText(text: string, events: AskEvent[], citations: Set<number>): string {
+  return esc(text).replace(/\[(\d+)\]/g, (match, raw: string) => {
     const number = Number(raw), event = events[number - 1];
     if (!Number.isSafeInteger(number) || !event) return match;
     citations.add(number);
     return `<button type="button" class="rel-link" data-rel="${esc(event.id)}" aria-label="引用 ${number}：${esc(event.title)}">[${number}]</button>`;
   });
-  const ordered = [...citations].sort((a, b) => a - b);
-  const citationHtml = ordered.map(number => {
-    const event = events[number - 1]!;
-    return `<li><span>[${number}]</span> <button type="button" class="rel-link" data-rel="${esc(event.id)}">${esc(event.title)}</button></li>`;
-  }).join("");
-  return { answerHtml, citationHtml, citations: ordered };
 }
 
-function toAskEvent(event: IntelEvent): AskEvent {
-  return {
-    id: truncate(event.id, 120),
-    title: truncate(event.title, 200),
-    time: truncate(event.timestamp || "", 80),
-    place: truncate(event.region || "", 80),
-    category: truncate(event.category || "", 80),
-    summary: truncate(event.summary || "", 300),
+export function renderAskAnswer(answer: string, events: AskEvent[]): { answerHtml: string; citationHtml: string; citations: number[] } {
+  const citations = new Set<number>();
+  const lines = answer.split(/\r?\n/);
+  const blocks: string[] = [];
+  let bullets: string[] = [];
+  const flush = () => {
+    if (bullets.length) {
+      blocks.push(`<ul>${bullets.map(item => `<li>${linkedText(item, events, citations)}</li>`).join("")}</ul>`);
+      bullets = [];
+    }
   };
+  for (const line of lines) {
+    const bullet = /^\s*[-•]\s+(.*)$/.exec(line);
+    if (bullet) { bullets.push(bullet[1]); continue; }
+    flush();
+    if (line.trim()) blocks.push(`<p>${linkedText(line, events, citations)}</p>`);
+  }
+  flush();
+  const ordered = [...citations].sort((a, b) => a - b);
+  const citationHtml = ordered.map(number => `<li><span>[${number}]</span> <button type="button" class="rel-link" data-rel="${esc(events[number - 1]!.id)}" aria-label="引用 ${number}：${esc(events[number - 1]!.title)}">${esc(events[number - 1]!.title)}</button></li>`).join("");
+  return { answerHtml: blocks.join(""), citationHtml, citations: ordered };
 }
 
-export function createAskAi(container: HTMLElement, onFocus: (id: string) => void) {
-  let version = 0;
-  let query = "";
-  let results: IntelEvent[] = [];
-  let hadResults = false;
-  let controller: AbortController | undefined;
+export function formatCitationTimeRange(events: AskEvent[]): string {
+  const times = events.map(event => Date.parse(event.time || "")).filter(Number.isFinite).sort((a, b) => a - b);
+  if (!times.length) return "";
+  const first = formatTaipei(times[0]!);
+  return times.length === 1 || times[0] === times[times.length - 1] ? `引用事件時間：${first}` : `引用事件時間：${first}–${formatTaipei(times[times.length - 1]!)}`;
+}
+
+export function createAskAi(container: HTMLElement, onFocus: (id: string) => void, retrieve: (question: string) => Retrieval, isMobile: () => boolean) {
+  const turns: Turn[] = [];
+  let search = "";
+  let open = false;
+  let opener: HTMLElement | null = null;
+  let sending = false;
+  let expandedSources = new Set<number>();
+  container.innerHTML = `<header class="ask-panel-head"><div><h2 id="ask-panel-title">問 AI</h2><p>依站內近期事件回答並附來源；每題獨立回答，不會參考上一題</p></div><div class="ask-panel-actions"><button type="button" data-clear aria-label="清除問答紀錄">清除</button><button type="button" data-close aria-label="關閉問 AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></header><div class="ask-panel-content"><div class="ask-suggestions"></div><div class="ask-turns"></div><div class="ask-live" aria-live="polite"></div></div><form class="ask-composer"><textarea aria-label="輸入問題" placeholder="輸入問題，Enter 送出" maxlength="200" rows="1"></textarea><button type="submit" aria-label="送出問題">送出</button></form>`;
+  container.setAttribute("role", "dialog");
+  container.setAttribute("aria-labelledby", "ask-panel-title");
+  container.hidden = true;
+  const textarea = container.querySelector<HTMLTextAreaElement>("textarea")!;
+
+  function render(): void {
+    container.setAttribute("aria-modal", String(isMobile()));
+    const suggestions = container.querySelector<HTMLElement>(".ask-suggestions")!;
+    const turnsEl = container.querySelector<HTMLElement>(".ask-turns")!;
+    const live = container.querySelector<HTMLElement>(".ask-live")!;
+    suggestions.innerHTML = turns.length ? "" : [search ? `依目前搜尋回答：${search}` : "", "今天有哪些高風險事件？", "最近有哪些詐騙案件？", "最近有颱風或豪雨災情嗎？", "最近國防與共軍有什麼動態？"].filter(Boolean).map((q, i) => `<button type="button" data-suggestion="${i}">${esc(q)}</button>`).join("");
+    turnsEl.innerHTML = turns.map((turn, index) => {
+      const events = turn.events.map(toAskEvent);
+      let response = "";
+      if (turn.fallback) response += `<p class="ask-fallback">找不到直接相符的事件，改依目前列表前 ${turn.events.length} 則回答</p>`;
+      if (turn.status === "loading") response += `<p class="empty">AI 回答產生中…</p>`;
+      else if (turn.status === "empty") response += `<p class="empty">站內沒有可供回答的事件</p>`;
+      else if (turn.status === "error") response += `<p class="empty">${esc(turn.error || "AI 暫時無法回答，請稍後再試")}</p><button class="ask-neutral" type="button" data-retry="${index}">重試</button>`;
+      else if (turn.answer !== undefined) {
+        const rendered = renderAskAnswer(turn.answer, events);
+        const citations = rendered.citations;
+        const visible = expandedSources.has(index) ? citations : citations.slice(0, 3);
+        const sourceCards = visible.map(n => { const event = events[n - 1]!; return `<article class="ask-source-card"><div><span>[${n}]</span> <button type="button" class="rel-link" data-rel="${esc(event.id)}" aria-label="引用 ${n}：${esc(event.title)}">${esc(event.title)}</button></div><small>${esc(formatEventTime(event.time || ""))}・${esc(event.place || "地點未提供")}</small></article>`; }).join("");
+        const more = Math.max(0, citations.length - 3);
+        response += `${citations.length ? `<div class="ask-sources">${sourceCards}${more ? `<button type="button" class="ask-neutral" data-expand="${index}" aria-expanded="${expandedSources.has(index)}">${expandedSources.has(index) ? "收合來源" : `顯示其他 ${more} 則來源`}</button>` : ""}</div>` : ""}`;
+        const timeRange = formatCitationTimeRange(citations.map(n => events[n - 1]!));
+        response += `${timeRange ? `<p class="ask-time-range">${esc(timeRange)}</p>` : ""}<div class="ask-answer-body">${rendered.answerHtml}</div><p class="empty ask-disclaimer">AI 依站內 ${turn.events.length} 則事件產生，可能有誤，請點引用核對原始報導</p>`;
+      }
+      return `<article class="ask-turn"><p class="ask-question">${esc(turn.question)}</p><div class="ask-response">${response}</div></article>`;
+    }).join("");
+    const latest = turns.at(-1);
+    const liveMessage = latest?.status === "loading" ? "AI 回答產生中…" : latest?.status === "error" ? latest.error || "AI 暫時無法回答，請稍後再試" : latest?.status === "empty" ? "站內沒有可供回答的事件" : "";
+    live.textContent = liveMessage;
+    if (liveMessage) live.setAttribute("role", "status"); else live.removeAttribute("role");
+    const submit = container.querySelector<HTMLButtonElement>('.ask-composer button[type="submit"]')!;
+    submit.disabled = sending;
+    suggestions.querySelectorAll<HTMLButtonElement>("button").forEach(button => { button.disabled = sending; });
+    requestAnimationFrame(() => { const content = container.querySelector<HTMLElement>(".ask-panel-content")!; content.scrollTop = content.scrollHeight; });
+  }
+
+  function show(trigger: HTMLElement | null): void {
+    if (trigger) opener = trigger;
+    open = true;
+    container.hidden = false;
+    container.classList.add("is-open");
+    document.body.classList.toggle("ask-panel-open", isMobile());
+    render();
+    requestAnimationFrame(() => textarea.focus());
+    for (const button of document.querySelectorAll<HTMLElement>("[data-ask-trigger]")) button.setAttribute("aria-expanded", "true");
+  }
+  function close(): void {
+    open = false;
+    container.classList.remove("is-open");
+    container.hidden = true;
+    document.body.classList.remove("ask-panel-open");
+    for (const button of document.querySelectorAll<HTMLElement>("[data-ask-trigger]")) button.setAttribute("aria-expanded", "false");
+    opener?.focus();
+  }
+  async function send(question: string): Promise<void> {
+    const clean = question.trim();
+    if (!clean || sending) return;
+    textarea.value = "";
+    textarea.style.height = "auto";
+    const result = retrieve(clean);
+    const turn: Turn = { question: clean, events: result.events.slice(0, 20), fallback: result.fallback, status: result.events.length ? "loading" : "empty" };
+    turns.push(turn);
+    if (turns.length > 10) turns.shift();
+    expandedSources.clear();
+    if (turn.status === "empty") { render(); return; }
+    sending = true;
+    render();
+    const body = { question: clean, events: turn.events.map(toAskEvent) };
+    try {
+      const response = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || typeof payload?.answer !== "string") {
+        turn.status = "error";
+        turn.error = typeof payload?.error === "string" ? truncate(payload.error, 80) : "AI 暫時無法回答，請稍後再試";
+      } else { turn.status = "success"; turn.answer = payload.answer; }
+    } catch {
+      turn.status = "error";
+      turn.error = "AI 暫時無法回答，請稍後再試";
+    } finally { sending = false; render(); }
+  }
 
   container.addEventListener("click", event => {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    const focusButton = target.closest<HTMLButtonElement>("button[data-rel]");
-    if (focusButton?.dataset.rel) { onFocus(focusButton.dataset.rel); return; }
-    if (target.closest("button[data-ask]")) void ask();
+    const ref = target.closest<HTMLButtonElement>("button[data-rel]");
+    if (ref?.dataset.rel) { onFocus(ref.dataset.rel); if (isMobile()) close(); return; }
+    if (target.closest("[data-close]")) { close(); return; }
+    if (target.closest("[data-clear]")) { turns.splice(0); expandedSources.clear(); render(); return; }
+    const suggestion = target.closest<HTMLButtonElement>("[data-suggestion]");
+    if (suggestion && !sending) void send(suggestion.textContent?.replace(/^依目前搜尋回答：/, "") || "");
+    const retry = target.closest<HTMLButtonElement>("[data-retry]");
+    if (retry && !sending) {
+      const index = Number(retry.dataset.retry), turn = turns[index];
+      if (turn) { turn.status = "loading"; turn.error = undefined; sending = true; render(); void (async () => {
+        try { const response = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: turn.question, events: turn.events.map(toAskEvent) }) }); const payload = await response.json().catch(() => null); if (!response.ok || typeof payload?.answer !== "string") { turn.status = "error"; turn.error = typeof payload?.error === "string" ? truncate(payload.error, 80) : "AI 暫時無法回答，請稍後再試"; } else { turn.status = "success"; turn.answer = payload.answer; } } catch { turn.status = "error"; turn.error = "AI 暫時無法回答，請稍後再試"; } finally { sending = false; render(); }
+      })(); }
+    }
+    const expand = target.closest<HTMLButtonElement>("[data-expand]");
+    if (expand) { const i = Number(expand.dataset.expand); expandedSources.has(i) ? expandedSources.delete(i) : expandedSources.add(i); render(); }
   });
+  container.querySelector<HTMLFormElement>(".ask-composer")!.addEventListener("submit", event => { event.preventDefault(); void send(textarea.value); });
+  textarea.addEventListener("keydown", event => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    void send(textarea.value);
+  });
+  textarea.addEventListener("input", () => { textarea.style.height = "auto"; textarea.style.height = `${Math.min(textarea.scrollHeight, parseFloat(getComputedStyle(textarea).lineHeight || "24") * 4)}px`; });
+  container.addEventListener("keydown", event => { if (event.key === "Escape" && open) { event.preventDefault(); close(); } });
 
-  function shell(body: string): void {
-    container.innerHTML = `<h2>問 AI（依站內搜尋結果回答）</h2>${body}`;
-  }
-
-  function button(disabled = false): string {
-    return `<button type="button" class="ask-ai-button" data-ask${disabled ? " disabled" : ""}>用 AI 回答</button>`;
-  }
-
-  async function ask(): Promise<void> {
-    if (!query.trim() || !results.length) return;
-    const requestVersion = version;
-    const sourceEvents = results.slice(0, 20).map(toAskEvent);
-    const sources = sourceEvents;
-    controller = new AbortController();
-    const activeController = controller;
-    // 比 worker 的 25 秒上游逾時長，讓 worker 先回可讀的錯誤。
-    const timer = setTimeout(() => activeController.abort(), 30_000);
-    shell('<p class="empty" role="status">AI 回答產生中…</p>' + button(true));
-    try {
-      const response = await fetch("/api/ask", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: query.trim(), events: sources }),
-        signal: activeController.signal,
-      });
-      const payload = await response.json().catch(() => null);
-      if (requestVersion !== version) return;
-      if (!response.ok || typeof payload?.answer !== "string") {
-        const message = typeof payload?.error === "string" ? truncate(payload.error, 80) : "AI 暫時無法回答，仍可查看站內結果";
-        shell(`<p class="empty" role="status">${esc(message)}</p>${button()}`);
-        return;
-      }
-      const rendered = renderAskAnswer(payload.answer, sources);
-      shell(`<article class="event-card ask-ai-answer"><p>${rendered.answerHtml}</p>${rendered.citationHtml ? `<ol>${rendered.citationHtml}</ol>` : ""}<p class="empty">AI 依站內 ${sources.length} 則事件產生，可能有誤，請點引用核對原始報導</p></article>${button()}`);
-    } catch {
-      if (requestVersion === version) shell(`<p class="empty" role="status">AI 暫時無法回答，仍可查看站內結果</p>${button()}`);
-    } finally {
-      clearTimeout(timer);
-      if (controller === activeController) controller = undefined;
-    }
-  }
-
-  return (nextQuery: string | undefined, nextResults: IntelEvent[]): void => {
-    const next = nextQuery?.trim() ?? "";
-    const changed = next !== query;
-    const hasResults = nextResults.length > 0;
-    // 同一查詢的重新整理（聚焦、定時刷新）不中斷進行中的回答；只有查詢改變才作廢。
-    if (changed) {
-      version++;
-      controller?.abort();
-      controller = undefined;
-    }
-    results = nextResults;
-    if (!changed && controller) { hadResults = hasResults; return; }
-    container.hidden = !next;
-    if (!next) { query = ""; container.innerHTML = ""; return; }
-    query = next;
-    if (changed || !container.innerHTML || hadResults !== hasResults) {
-      const noResults = !hasResults;
-      shell(`${noResults ? '<p class="empty" role="status">站內沒有相關事件可供回答</p>' : ""}${button(noResults)}`);
-    }
-    hadResults = hasResults;
+  return {
+    open(trigger: HTMLElement | null, question?: string, submit = false): void { show(trigger); if (question) { textarea.value = question; if (submit) void send(question); } },
+    updateSearch(value: string): void { search = value.trim(); if (!turns.length) render(); },
+    isOpen: () => open,
+    close,
   };
 }

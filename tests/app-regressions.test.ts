@@ -180,13 +180,20 @@ describe("主程式整合回歸", () => {
   it("問 AI 僅收到列表收合後的代表事件", async () => {
     await import("../src/main");
     await vi.waitFor(() => expect(document.querySelector("#eventlist")?.textContent).toContain("甲事件"));
+    // 「/」維持既有的聚焦搜尋框，不得被問 AI 搶走。
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true, cancelable: true }));
+    expect(document.querySelector<HTMLElement>("#ask-panel")?.hidden).toBe(true);
+    document.querySelector<HTMLButtonElement>("#desktop-ask-trigger")!.click();
+    await vi.waitFor(() => expect(document.querySelector<HTMLElement>("#ask-panel")?.hidden).toBe(false));
+    expect(document.querySelector("#desktop-ask-trigger")?.getAttribute("aria-expanded")).toBe("true");
+    document.querySelector<HTMLElement>("#ask-panel")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     const askFetch = vi.fn(async (_url: unknown, _init?: RequestInit) =>
       new Response(JSON.stringify({ answer: "甲事件 [1]", citations: [1] })));
     vi.stubGlobal("fetch", askFetch);
     const { setState } = await import("../src/store");
     setState({ query: "甲事件" });
     await vi.waitFor(() => expect(document.querySelector("#ask-ai")?.hidden).toBe(false));
-    document.querySelector<HTMLButtonElement>("#ask-ai [data-ask]")!.click();
+    document.querySelector<HTMLButtonElement>("#ask-ai [data-ask-search]")!.click();
     const askCall = askFetch.mock.calls.find(([url]) => String(url) === "/api/ask");
     expect(askCall).toBeDefined();
     expect(JSON.parse(String(askCall?.[1]?.body))).toMatchObject({
