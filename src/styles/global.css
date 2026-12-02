@@ -1103,6 +1103,14 @@ body.layout-compact .col-list {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
+/* 原始編號常是很長的網址：收在卡片寬度內，完整值在「查證依據」的原始編號 */
+.event-card .ref {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .src-link {
   color: var(--color-muted);
   text-decoration: underline;
