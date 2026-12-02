@@ -54,6 +54,55 @@ function validAskPayload(value) {
   });
 }
 
+async function checkAskLimits(request, env) {
+  if (!env?.ASK_DB) return json({ error: "問答功能尚未設定" }, 503, ASK_HEADERS);
+
+  try {
+    const now = Date.now();
+    const nowSeconds = Math.floor(now / 1000);
+    const date = new Date(now);
+    const day = date.toISOString().slice(0, 10);
+    const window = Math.floor(now / 600_000);
+    const windowEnd = (window + 1) * 600_000;
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const ipDigest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${ip}|${day}`));
+    const ipHash = [...new Uint8Array(ipDigest)].map(byte => byte.toString(16).padStart(2, "0")).join("").slice(0, 32);
+
+    await env.ASK_DB.prepare("CREATE TABLE IF NOT EXISTS ask_usage (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)").bind().run();
+
+    const ipBucket = `ip:${ipHash}:${window}`;
+    const ipUsage = await env.ASK_DB.prepare("INSERT INTO ask_usage (bucket, count, expires) VALUES (?1, 1, ?2) ON CONFLICT(bucket) DO UPDATE SET count = count + 1 RETURNING count")
+      .bind(ipBucket, Math.floor(windowEnd / 1000)).first();
+    if (!ipUsage || typeof ipUsage.count !== "number") throw new Error("問答限流計數失敗");
+    if (ipUsage.count > (Number(env.ASK_IP_LIMIT) || 5)) {
+      return json({ error: "提問太頻繁，請稍後再試" }, 429, {
+        ...ASK_HEADERS,
+        "Retry-After": String(Math.max(1, Math.ceil((windowEnd - now) / 1000))),
+      });
+    }
+
+    const nextMidnight = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1);
+    const dayUsage = await env.ASK_DB.prepare("INSERT INTO ask_usage (bucket, count, expires) VALUES (?1, 1, ?2) ON CONFLICT(bucket) DO UPDATE SET count = count + 1 RETURNING count")
+      .bind(`day:${day}`, Math.floor((nextMidnight + 86_400_000) / 1000)).first();
+    if (!dayUsage || typeof dayUsage.count !== "number") throw new Error("問答限流計數失敗");
+    if (dayUsage.count === 1) {
+      try {
+        await env.ASK_DB.prepare("DELETE FROM ask_usage WHERE expires < ?1").bind(nowSeconds).run();
+      } catch { /* 清理失敗不影響本次請求。 */ }
+    }
+    if (dayUsage.count > (Number(env.ASK_DAILY_LIMIT) || 200)) {
+      return json({ error: "今日 AI 問答次數已達上限，請明天再試" }, 429, {
+        ...ASK_HEADERS,
+        "Retry-After": String(Math.max(1, Math.ceil((nextMidnight - now) / 1000))),
+      });
+    }
+  } catch {
+    return json({ error: "問答功能暫時無法使用" }, 503, ASK_HEADERS);
+  }
+
+  return null;
+}
+
 async function ask(request, env) {
   if (request.method !== "POST") return json({ error: "請使用 POST" }, 405, { ...ASK_HEADERS, Allow: "POST" });
   let bytes;
@@ -63,6 +112,8 @@ async function ask(request, env) {
   try { payload = JSON.parse(new TextDecoder().decode(bytes)); } catch { return json({ error: "請提供有效的 JSON" }, 400, ASK_HEADERS); }
   if (!validAskPayload(payload)) return json({ error: "問題或事件資料格式不符" }, 400, ASK_HEADERS);
   if (!env?.LLM_API_KEY) return json({ error: "問答功能尚未設定" }, 503, ASK_HEADERS);
+  const limitResponse = await checkAskLimits(request, env);
+  if (limitResponse) return limitResponse;
 
   const events = payload.events;
   const model = env.LLM_MODEL || "MiniMax-M3";
@@ -71,10 +122,10 @@ async function ask(request, env) {
   const body = {
     model,
     messages: [
-      { role: "system", content: "請用繁體中文回答。只能根據提供的事件清單回答，每個論點後面都要用 [編號] 引用。清單無法回答時，請直接說「站內資料沒有足夠資訊」，不得用自身知識補充或編造，不推測個人資料。回答限 300 字以內。" },
+      { role: "system", content: "請用繁體中文回答。只能根據提供的事件清單回答，每個論點後面都要用 [編號] 引用。同一事件有多則報導時合併成一點，並一起引用其編號。沿用清單中的用詞，不得改變事件性質，也不得加入清單沒有的細節（例如罪名、人數、金額）。清單無法回答時，請直接說「站內資料沒有足夠資訊」，不得用自身知識補充或編造，不推測個人資料。以條列回答，最多 6 點，總長 300 字以內。" },
       { role: "user", content: `問題：${payload.question.trim()}\n\n站內事件清單：\n${eventList}` },
     ],
-    max_tokens: 800,
+    max_tokens: 600,
     temperature: 0.2,
     stream: false,
     ...(/minimax/i.test(base) && !/^minimax-m3\.1-flash/i.test(model) ? { thinking: { type: "disabled" } } : {}),

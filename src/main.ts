@@ -1032,7 +1032,7 @@ async function refresh(): Promise<void> {
     corroboration: (id) => corroborationOf(id, byId, net),
     ...(emptyMessage ? { emptyMessage } : {}),
   });
-  visibleAskEvents = display;
+  visibleAskEvents = listGroups ? listGroups.map((group) => group.representative) : display;
   updateAskAi(s.query, visibleAskEvents);
   // 聚焦時於清單上方畫關聯網圖：單一事件＝放射狀；情報群＝以核心成員展開（一般清單不畫；錯誤時清空）。
   if (net.state === "error") {
