@@ -842,11 +842,11 @@ body.layout-compact .col-list {
   max-height: 80vh;
   overflow-y: auto;
 }
-/* 可捲的列表欄底緣淡出，提示還能往下捲；底部留同高的內距，捲到最後一張時不被淡出蓋住 */
+/* 可捲的列表欄底緣淡出，提示還能往下捲；最後 12px 全透明，被欄底切到的字形看不見；底部留同高內距，捲到最後一張時不被淡出蓋住 */
 @media (min-width: 641px) {
   .col-list {
-    padding-bottom: 40px;
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+    padding-bottom: 64px;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent calc(100% - 12px));
   }
 }
 /* ── 側欄：各 details 統一 padding 16、標題 15/500 ── */
