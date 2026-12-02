@@ -687,6 +687,10 @@ body.layout-compact .col-list {
   .col-list {
     max-height: calc(100vh - 126px);
   }
+  /* 左欄地圖補到和列表欄（80vh）同高，近 5 天下方不留空白；184px＝地圖上下的標題與近 5 天 */
+  .col-map .map {
+    height: max(440px, calc(80vh - 184px));
+  }
   .col-side {
     align-self: start;
   }
