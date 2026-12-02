@@ -1357,14 +1357,17 @@ body.layout-compact .col-list {
   gap: 0;
 }
 @media (min-width: 641px) {
+  /* 整 4 列（每列 56px），底緣不切到半列；更多列靠下方「還有 N 則」提示 */
   .triage-list {
-    max-height: 264px;
+    max-height: 224px;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
 }
 .triage-row {
   position: relative;
+  box-sizing: border-box;
+  min-height: 56px;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 8px;
