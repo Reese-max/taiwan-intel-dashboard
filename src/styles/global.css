@@ -635,8 +635,7 @@ h5 {
   display: grid;
   grid-template-columns: minmax(360px, 1.4fr) minmax(280px, 1fr) minmax(220px, 0.7fr);
   gap: var(--space-4);
-  /* 底部留出浮動「問 AI」鈕的高度，最後一段內容可捲到按鈕上方 */
-  padding: 0 24px 96px;
+  padding: 0 24px 24px;
 }
 
 .col-map,
