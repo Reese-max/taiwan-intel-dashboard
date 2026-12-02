@@ -2,6 +2,7 @@ import type { IntelEvent } from "../types/event";
 import { esc } from "../utils/escape";
 import { buildTriage, type TriageSortMode } from "../utils/triage";
 import { riskBadge } from "./RiskBadge";
+import { icon } from "./icons";
 
 export interface TriageInboxOptions {
   acked: Set<string> | string[];
@@ -62,7 +63,7 @@ export function renderTriageInbox(container: HTMLElement, events: IntelEvent[], 
       : `<div class="triage-list">${rows}</div>${capped}`;
 
   const storageWarningHtml = opts.storageOk === false
-    ? `<div class="triage-storage-warning" role="status" aria-live="polite">⚠️ 瀏覽器儲存受限：本次已讀狀態僅暫存於此頁，重新開啟後可能不保留。</div>`
+    ? `<div class="triage-storage-warning" role="status" aria-live="polite">${icon("alert")}<span>瀏覽器儲存受限：本次已讀狀態僅暫存於此頁，重新開啟後可能不保留。</span></div>`
     : "";
 
   container.innerHTML = `
@@ -73,7 +74,7 @@ export function renderTriageInbox(container: HTMLElement, events: IntelEvent[], 
       </summary>
       <div class="triage-body">
         <div class="triage-notice" role="note">
-          <span class="triage-notice-icon" aria-hidden="true">ℹ️</span>
+          <span class="triage-notice-icon" aria-hidden="true">${icon("info")}</span>
           <span>已讀記錄僅儲存在此瀏覽器（不跨裝置同步）；標示已讀不代表已查證、已處置或完成交班。</span>
         </div>
         ${storageWarningHtml}

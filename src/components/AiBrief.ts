@@ -1,4 +1,5 @@
 import { esc } from "../utils/escape";
+import { icon } from "./icons";
 import type { IntelEvent, Scope } from "../types/event";
 import { RISK_ORDER } from "../types/event";
 import { getActionDecision } from "../utils/actionDecision";
@@ -196,7 +197,7 @@ function renderBriefBody(summary: AiSummary, scope: Scope, degraded: boolean, ha
   const realSummary = getRealSummaryForScope(summary, scope);
   if (isBriefPlaceholder(currentText) && !realSummary) {
     if (hasEvidence) {
-      return `<p class="ai-brief-body ai-brief-degraded" role="alert">⚠ AI 摘要生成失敗，請直接檢視下方事件列表</p>`;
+      return `<p class="ai-brief-body ai-brief-degraded" role="alert">${icon("alert")}AI 摘要生成失敗，請直接檢視下方事件列表</p>`;
     }
     return `<p class="ai-brief-body ai-brief-empty">暫無事件資料</p>`;
   }
@@ -223,11 +224,11 @@ function renderBriefBody(summary: AiSummary, scope: Scope, degraded: boolean, ha
 
 export function renderAiBrief(container: HTMLElement, summary: AiSummary | null, scope: Scope, events: IntelEvent[] = []): void {
   if (!summary) {
-    container.innerHTML = `<div class="ai-brief-head">🤖 AI 情勢摘要</div><p class="empty">摘要尚未生成</p>`;
+    container.innerHTML = `<div class="ai-brief-head">AI 情勢摘要</div><p class="empty">摘要尚未生成</p>`;
     return;
   }
   const scopeLabel = scope === "domestic" ? "國內全域" : "國際全域";
-  const head = `<div class="ai-brief-head">🤖 AI 情勢摘要 <span class="ai-scope-tag">${esc(scopeLabel)}</span></div>
+  const head = `<div class="ai-brief-head">AI 情勢摘要 <span class="ai-scope-tag">${esc(scopeLabel)}</span></div>
     <div class="ai-scope-hint">全域情報敘述 · 不隨目前篩選條件變動</div>`;
   const gen = new Date(summary.generatedAt).toLocaleString("zh-TW", { hour12: false });
 
@@ -268,11 +269,11 @@ export function renderAiBrief(container: HTMLElement, summary: AiSummary | null,
 
   const effectiveRecent24h = summary.recent24h || (realSummary?.isStale ? summary.lastSuccessful?.recent24h : "");
   if (effectiveRecent24h)
-    parts.push(expandableSub("⚡ 近 24 小時", effectiveRecent24h, 48));
+    parts.push(expandableSub(`${icon("clock")}近 24 小時`, effectiveRecent24h, 48));
 
   const effectiveTrend = summary.trend || (realSummary?.isStale ? summary.lastSuccessful?.trend : "");
   if (effectiveTrend)
-    parts.push(expandableSub("📈 趨勢", effectiveTrend, 48));
+    parts.push(expandableSub(`${icon("trend")}趨勢`, effectiveTrend, 48));
 
   const rawCats = summary.byCategory && Object.keys(summary.byCategory).length
     ? summary.byCategory

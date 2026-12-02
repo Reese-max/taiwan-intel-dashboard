@@ -111,7 +111,7 @@ describe("搜尋排序與標題重複收合", () => {
     const button = el.querySelector<HTMLButtonElement>("button.collapse-toggle")!;
     expect(button).not.toBeNull();
     expect(button.type).toBe("button");
-    expect(button.textContent).toBe(sourceCount === 1 ? "🗂 收合 2 則" : "🗂 收合 2 源");
+    expect(button.textContent).toBe(sourceCount === 1 ? "收合 2 則" : "收合 2 源");
     const members = el.querySelector<HTMLElement>(".collapse-members")!;
     expect(members.hidden).toBe(true);
     expect(button.getAttribute("aria-expanded")).toBe("false");

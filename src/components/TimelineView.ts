@@ -42,7 +42,7 @@ export function renderTimeline(container: HTMLElement, events: IntelEvent[]): vo
   const bars = days
     .map(
       (d) =>
-        `<button type="button" class="tl-bar" data-day="${eventDay(new Date(d.y, d.m, d.d).getTime())}" aria-label="篩選 ${d.y}/${d.label}" aria-pressed="${getState().day === eventDay(new Date(d.y, d.m, d.d).getTime())}"><span class="tl-fill" style="height:${(d.count / max) * 100}%"></span><span>${d.label}</span><b>${d.count}</b></button>`,
+        `<button type="button" class="tl-bar" data-day="${eventDay(new Date(d.y, d.m, d.d).getTime())}" aria-label="${d.label} ${d.count}，篩選 ${d.y}/${d.label}" aria-pressed="${getState().day === eventDay(new Date(d.y, d.m, d.d).getTime())}"><span class="tl-fill" style="height:${(d.count / max) * 100}%"></span><span>${d.label}</span> <b>${d.count}</b></button>`,
     )
     .join("");
 

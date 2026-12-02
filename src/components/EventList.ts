@@ -3,6 +3,7 @@ import type { CollapsedGroup } from "../utils/collapse";
 import type { CorroborationResult } from "../utils/corroboration";
 import { esc } from "../utils/escape";
 import { eventCard, fmtDate, sourceDisplayName, type RelationChip } from "./EventCard";
+import { icon } from "./icons";
 
 export interface EventListOptions {
   relatedCount?: (id: string) => number;
@@ -98,7 +99,7 @@ export function renderEventList(container: HTMLElement, items: EventListItem[], 
     const groupId = e.id;
     const isExpanded = expanded.has(groupId);
     const toggle = canExpand
-      ? `<button type="button" class="collapse-toggle" data-collapse="${esc(groupId)}" aria-expanded="${isExpanded}" title="展開同事件的其餘報導">🗂 收合 ${group.sourceCount >= 2 ? `${group.sourceCount} 源` : `${group.members.length} 則`}</button>`
+      ? `<button type="button" class="collapse-toggle" data-collapse="${esc(groupId)}" aria-expanded="${isExpanded}" title="展開同事件的其餘報導">${icon("layers")}收合 ${group.sourceCount >= 2 ? `${group.sourceCount} 源` : `${group.members.length} 則`}</button>`
       : "";
     const card = renderCard(e, toggle);
     if (!canExpand) return card;

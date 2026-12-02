@@ -268,7 +268,7 @@ describe("KPI 近 24h 滾動指標動態過期與重繪驗證", () => {
     renderKpiStrip(container, events, "domestic", undefined, t0);
     expect(container.innerHTML).toContain("近 24 小時");
     expect(container.innerHTML).toContain('<span class="kpi-num">1</span>');
-    expect(container.innerHTML).toContain("+1 較前日");
+    expect(container.innerHTML).toContain("較前日 +1");
 
     // 時間前進 2 小時（變成 t0 + 2h，事件距現在已 25 小時，滾入前 24h~48h 區間）
     const tAfter2h = t0 + 2 * 3600 * 1000;
@@ -283,6 +283,6 @@ describe("KPI 近 24h 滾動指標動態過期與重繪驗證", () => {
 
     renderKpiStrip(container, events, "domestic", undefined, tAfter2h);
     expect(container.innerHTML).toContain('<span class="kpi-num">0</span>');
-    expect(container.innerHTML).toContain("-1 較前日");
+    expect(container.innerHTML).toContain("較前日 −1");
   });
 });

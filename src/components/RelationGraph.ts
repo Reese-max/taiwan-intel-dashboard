@@ -2,6 +2,7 @@ import type { IntelEvent } from "../types/event";
 import type { RelatedRef } from "../data/network";
 import { edgeTypeLabel } from "../data/network";
 import { esc } from "../utils/escape";
+import { icon } from "./icons";
 
 export interface RelationNode {
   event: IntelEvent;
@@ -10,7 +11,7 @@ export interface RelationNode {
 
 // 放射狀網圖：圖示前 MAX_NODES 強的鄰居，其餘留給下方清單（避免擁擠）。
 const MAX_NODES = 10;
-const W = 380;
+const W = 480;
 const H = 320;
 const CX = W / 2;
 const CY = H / 2;
@@ -157,7 +158,7 @@ export function renderRelationGraph(
 
   const head =
     headHtml ??
-    `🕸 關聯網　<b>${neighbors.length}</b> 則直接關聯${
+    `${icon("network")}關聯網　<b>${neighbors.length}</b> 則直接關聯${
       more > 0 ? `（圖示最強 ${MAX_NODES}，餘 ${more} 則見下方清單）` : ""
     }`;
 
