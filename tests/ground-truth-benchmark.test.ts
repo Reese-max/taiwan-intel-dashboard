@@ -9,7 +9,7 @@ import { assignSplit, computeLocationMetrics, computeRelationMetrics, groupCandi
 import { fingerprintEvent } from "../scripts/lib/curation-ledger.mjs";
 import { RULES_VERSION } from "../scripts/lib/manifest.mjs";
 
-// Synthetic labels exercise the runner; they are not the shipped human dataset.
+// Synthetic labels exercise the runner independently of the published dataset.
 const events = ["a", "b", "c", "d"].map((id) => ({
   id, title: `Synthetic report ${id}`, summary: "Synthetic fixture", region: "高雄市",
   timestamp: "2026-09-17T00:00:00Z", scope: "domestic", category: "治安",
@@ -147,7 +147,7 @@ describe("versioned relation/location benchmark", () => {
     expect(() => runBenchmark([...f.args, `--predictions=${predictions}`])).toThrow(/prediction.*identity/i);
   });
 
-  it("keeps the first dataset honest about the missing human baseline", () => {
+  it("keeps unverified candidates out of the baseline", () => {
     const root = "docs/ground-truth/relations";
     const pairCandidates = readFileSync(`${root}/pairs-v1-candidates.jsonl`, "utf8").trim().split("\n").map(JSON.parse);
     const locationCandidates = readFileSync(`${root}/locations-v1-candidates.jsonl`, "utf8").trim().split("\n").map(JSON.parse);
@@ -160,11 +160,42 @@ describe("versioned relation/location benchmark", () => {
     expect(locationCandidates.every((row) => row.labeledBy === "agent-draft")).toBe(true);
     expect(locationCandidates.every((row) => row.family)).toBe(true);
     const report = runBenchmark([
-      `--pairs=${root}/pairs-v1.jsonl`, `--locations=${root}/locations-v1.jsonl`, `--events=${root}/events-v1.json`,
+      `--pairs=${root}/pairs-v1-candidates.jsonl`, `--locations=${root}/locations-v1-candidates.jsonl`, `--events=${root}/events-v1.json`,
     ]);
     expect(report.status).toBe("needs_review");
     expect(report.relation.evaluated).toBe(0);
     expect(report.location.labeled).toBe(0);
+  });
+
+  it("replays the published v1 AI baseline from the finalized labels", () => {
+    const root = "docs/ground-truth/relations";
+    const args = [
+      `--pairs=${root}/pairs-v1.jsonl`, `--locations=${root}/locations-v1.jsonl`, `--events=${root}/events-v1.json`,
+    ];
+    const report = runBenchmark(args);
+    expect(report.status).toBe("baseline");
+    expect(report.counts.pairs).toBeGreaterThanOrEqual(100);
+    expect(report.counts.pairs).toBeLessThanOrEqual(200);
+    expect(report.location.labeled).toBeGreaterThanOrEqual(30);
+    expect(report.location.labeled).toBeLessThanOrEqual(50);
+    expect(report.counts.labelSources).toEqual({ ai: report.counts.pairs + report.location.labeled });
+    expect(report.relation.splits.tuning.evaluated).toBeGreaterThan(0);
+    expect(report.relation.splits.holdout.evaluated).toBeGreaterThan(0);
+    const rows = readFileSync(`${root}/pairs-v1.jsonl`, "utf8").trim().split("\n").map(JSON.parse);
+    const schoolStory = ["twnews-1myw9dy", "twnews-1g9r1z9"].map((id) =>
+      rows.find((row) => row.a === id || row.b === id)?.family,
+    );
+    expect(schoolStory[0]).toBeTruthy();
+    expect(schoolStory[1]).toBe(schoolStory[0]);
+    expect(runBenchmark(args)).toEqual(report);
+
+    const baseline = JSON.parse(readFileSync(`${root}/baseline-v1.json`, "utf8"));
+    expect(baseline.status).toBe("baseline");
+    expect(baseline.inputHashes).toEqual(report.inputHashes);
+    expect(baseline.counts).toEqual(report.counts);
+    expect(baseline.relation.examples.falseMergeSources.length).toBeGreaterThan(0);
+    expect(baseline.relation.examples.sameEventFalseNegativeSources.length).toBeGreaterThan(0);
+    expect(runBenchmark([...args, `--baseline=${root}/baseline-v1.json`]).errorChanges).toHaveProperty("missedRelations");
   });
 
   it("samples using the current ledger API and ignores unapproved benchmark records", async () => {
@@ -276,6 +307,25 @@ describe("versioned relation/location benchmark", () => {
     const after = runBenchmark([...f.args, `--predictions=${predictions}`, `--baseline=${baseline}`]);
     expect(after.location.examples[kind]).toEqual([]);
     expect(after.errorChanges[kind].resolved).toEqual([]);
+  });
+
+  it("counts nationwide regions only when the prediction identifies a country-level location", () => {
+    const f = fixture([], [location({ region: "全國", locationPrecision: "country" })]);
+    const baseline = join(f.dir, "before.json");
+    const predictions = join(f.dir, "predictions.json");
+    const before = runBenchmark([...f.args, `--out=${baseline}`]);
+    expect(before.location.examples.regionErrors).toHaveLength(1);
+
+    const args = [...f.args, `--predictions=${predictions}`, `--baseline=${baseline}`];
+    writeFileSync(predictions, JSON.stringify(events.map((event) => ({ ...event, region: "全國", locationPrecision: "unknown" }))));
+    const abstained = runBenchmark(args);
+    expect(abstained.location.region).toEqual({ correct: 0, total: 0, accuracy: null });
+    expect(abstained.errorChanges.regionErrors.resolved).toEqual([]);
+
+    writeFileSync(predictions, JSON.stringify(events.map((event) => ({ ...event, region: "全國", locationPrecision: "country" }))));
+    const located = runBenchmark(args);
+    expect(located.location.region).toEqual({ correct: 1, total: 1, accuracy: 1 });
+    expect(located.errorChanges.regionErrors.resolved).toEqual(["a"]);
   });
 
   it.each([false, true])("keeps admitted ledger splits consistent across a family (conflict=%s)", async (conflict) => {

@@ -1,0 +1,1053 @@
+{
+  "schema": "ground-truth-report/1",
+  "inputs": {
+    "pairs": "docs/ground-truth/relations/pairs-v1.jsonl",
+    "locations": "docs/ground-truth/relations/locations-v1.jsonl",
+    "events": "docs/ground-truth/relations/events-v1.json",
+    "predictions": null
+  },
+  "inputHashes": {
+    "pairs": "f691330f464fe1f0466499fa18f2f9fda2c7ce9f6f95639570aa815b10bca549",
+    "locations": "9c786894acdfca730c792976f28c6fe1e98e8a27879ccdb7bf6f86b7a9db4bce",
+    "events": "d77fc05633ff81e04870cdf4e290a1b252f49f2ebeb9e3c1b7f874e4e75b41f2"
+  },
+  "predictionsHash": null,
+  "policy": {
+    "rulesVersion": "correlate-v1",
+    "environment": {
+      "SAME_ENTITY_UNION_BLOCKLIST": null,
+      "CLUSTER_INCOHERENT_DOMINANT_SHARE": null,
+      "CLUSTER_INCOHERENT_CATEGORY_ENTROPY": null,
+      "CLUSTER_INCOHERENT_TOPIC_RATIO": null,
+      "CLUSTER_GEO_DISTANCE_KM": null
+    },
+    "sha256": "dbed4c613cbf03ce4309088ed37bba0c78b23d15be59809b4bdfe057f419dbef"
+  },
+  "counts": {
+    "events": 279,
+    "pairs": 159,
+    "unlabeledPairs": 0,
+    "locations": 40,
+    "labelSources": {
+      "ai": 199
+    }
+  },
+  "relation": {
+    "evaluated": 159,
+    "uncertain": 0,
+    "uncertainRate": 0,
+    "sameEvent": {
+      "tp": 30,
+      "fp": 29,
+      "fn": 13,
+      "tn": 87,
+      "precision": 0.5084745762711864,
+      "recall": 0.6976744186046512
+    },
+    "falseMerge": {
+      "count": 29,
+      "total": 116,
+      "rate": 0.25
+    },
+    "missedRelation": {
+      "count": 17,
+      "total": 77,
+      "rate": 0.22077922077922077
+    },
+    "examples": {
+      "falseMerges": [
+        "twnews-1toi76n|twnews-h30bve",
+        "twnews-1qu46rr|twnews-ekc5kf",
+        "twnews-141b05r|twnews-1plhd49",
+        "twnews-naiok0|twnews-r1u3g2",
+        "twnews-14lk7jh|twnews-1lcjybv",
+        "twnews-1666q8h|twnews-19bg09z",
+        "twnews-13byh9a|twnews-fbb8o9",
+        "twnews-1dn0u44|twnews-1i2y9ev",
+        "twnews-1toi76n|twnews-opkz0i",
+        "twnews-1dyj5yv|twnews-1mqvafp",
+        "twnews-14zhcae|twnews-8a0gr5",
+        "twnews-1x09ydi|twnews-r1u3g2",
+        "twnews-1v19oqu|twnews-h30bve",
+        "twnews-1949peq|twnews-r165p9",
+        "twnews-1a1arsy|twnews-1nmpojx",
+        "twnews-r165p9|twnews-w9kqwi",
+        "twnews-8lygnc|twnews-pv4o6w",
+        "twnews-14lk6r2|twnews-1dyj5yv",
+        "twnews-1a1arsy|twnews-1rkrw2b",
+        "twnews-1br5z7z|twnews-1kf9o16",
+        "twnews-1vs8j60|twnews-opkz0i",
+        "twnews-mxppdf|twnews-t42n99",
+        "twnews-15suwzf|twnews-7ztdmn",
+        "twnews-1mzp46z|twnews-yv2n5b",
+        "twnews-15suwzf|twnews-18mzhf7",
+        "twnews-1p66810|twnews-392wdd",
+        "twnews-10p2szg|twnews-ekc5kf",
+        "twnews-1666q8h|twnews-1i2y9ev",
+        "twnews-1gkmwx9|twnews-opkz0i"
+      ],
+      "sameEventFalseNegatives": [
+        "twnews-e6lrrl|twnews-hmvsvl",
+        "twnews-15fa9lu|twnews-19ziagu",
+        "twnews-10t7e23|twnews-8xamus",
+        "twnews-18n1sje|twnews-1l4u9dk",
+        "twnews-3fugci|twnews-csqavi",
+        "twnews-16r20ea|twnews-1ioy1lz",
+        "twnews-1bzgxuw|twnews-i8pslf",
+        "twnews-1xksitw|twnews-csqavi",
+        "twnews-1rppu1m|twnews-fu0r3",
+        "twnews-2mc2pu|twnews-yq8995",
+        "twnews-18n2lxy|twnews-1sn26f5",
+        "twnews-1owtan1|twnews-cpydbe",
+        "twnews-1g9r1z9|twnews-1myw9dy"
+      ],
+      "missedRelations": [
+        "twnews-e6lrrl|twnews-hmvsvl",
+        "twnews-15fa9lu|twnews-19ziagu",
+        "twnews-18n16v3|twnews-o3ufcp",
+        "twnews-10t7e23|twnews-8xamus",
+        "twnews-1nr25d5|twnews-8a0gp9",
+        "twnews-18n1sje|twnews-1l4u9dk",
+        "twnews-3fugci|twnews-csqavi",
+        "twnews-16r20ea|twnews-1ioy1lz",
+        "twnews-1gwyu1i|twnews-1i2y9ev",
+        "twnews-1bzgxuw|twnews-i8pslf",
+        "twnews-1xksitw|twnews-csqavi",
+        "twnews-1rppu1m|twnews-fu0r3",
+        "twnews-15vxsxc|twnews-1j3ljg1",
+        "bench-cna-202611130163|twnews-1r3qjmj",
+        "twnews-2mc2pu|twnews-yq8995",
+        "twnews-1owtan1|twnews-cpydbe",
+        "twnews-1g9r1z9|twnews-1myw9dy"
+      ],
+      "falseMergeSources": [
+        {
+          "pair": "twnews-1toi76n|twnews-h30bve",
+          "evidence": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBjNHJwQ2ZVZVFRTmRmeW5JYXBpTHpWaDhrd2xidGxNR2t6UFpOMHcyMkphOHhVZVd2T0VWdENiT2RvTjNkSEFseVdXY0VLWU51TEItMnkzOEF6cWlH?oc=5；https://news.google.com/rss/articles/CBMirAFBVV95cUxPUjBuY0J5Z2RYd013SU9YeUFNY0x2SGtqdE15TkRqS0JUeG9iVG03V0lxWnBCVW9RbmRaZ04yU0d4NUx4cUJRYmdIcm5NR292ODhQSm0zM1Bac1JfMDUzYkEzcEZjbko4VVBmeEZYbTRDTDhPazY3N3hNaU96WGJPNmRQSFJFSkpGSWxYTXFZb1FVU1d3c2ZTSzFlNmx0WDg0MmYwQ0pTX2UtUlho?oc=5。 警方初報水源路女子中彈、尚在追查；另一篇追加丈夫涉案被捕。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-1qu46rr|twnews-ekc5kf",
+          "evidence": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9KS1Y0OFkwNmtxY09SbHBSMktVMi1mVkpqLUFQeDdHZllBN1p4TU95TGRmYjI1ODdtNFhibFEyN2N1MnR6ak55ZmpGd0N5U2pkdmtVZ01R0gFWQVVfeXFMT0pLVjQ4WTA2a3FjT1JscFIyS1UyLWZWSmotQVB4N0dmWUE3WnhNT3lMZGZiMjU4N200WGJsUTI3Y3UydHpqTnlmakZ3Q3lTamR2a1VnTVE?oc=5；https://news.google.com/rss/articles/CBMiYkFVX3lxTE5FaFA0dGhfSFdDM3N3Y2FpRVE1OFRvOG1UNmtObk1qdTZSYlc0VG43WGVpQjJOR3hJWGtWYlJIb3Jnb2RLOFBQY0xSQ215MFR0cDBpaGxtOVhLX2RHdnVSU0x30gFiQVVfeXFMTkVoUDR0aF9IV0Mzc3djYWlFUTU4VG84bVQ2a05uTWp1NlJiVzRUbjdYZWlCMk5HeElYa1ZiUkhvcmdvZEs4UFBjTFJDbXkwVHRwMGlobG05WEtfZEd2dVJTTHc?oc=5。 同一國中旁槍擊，先報女槍手被捕，另一篇另報教育局的校安應對。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-141b05r|twnews-1plhd49",
+          "evidence": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5GTDRzeHdMVGVmbHVweVBicjRQRzg5Wkc2VUV6amk1Y1FFeUFDaTJSUnBwSDlCck5CcVgxYUdVRlVmeDh4U3JHam0ybFowQi1NSE1IazVBaE54T2Fsa051aEVNUWVIZXJI0gFuQVVfeXFMTjBhb0N3MGYtQWk5SWJHRU9lLTZwc2kxV1o5M01UV3p6LVhqcWhZZ3hJMGxVbmlDYVVYYUoxZktIcXlDVERRU0hhQlp2MHpzc0VMb2pTRjhDQmc0MXBDZXpJTEsyS3hzcU93aVA0cHc?oc=5；https://news.google.com/rss/articles/CBMijgNBVV95cUxOSVdfQlFxeWpPVlNBV1VaYUNqVjVsdHhTYVJKa0hxY2FiXzlBOGJSTUp4V1hqVmpya0s1OFoweGhOZG1fcVRhRnFLb1FUempEWkY3emJjVDhXRkQzeVoydUxlY2c3dGlaTjQ1OE1reDB1X08zQ3lleEQ1MjVUU2JRTkNoaEdIZnB5dTh6bDhQaEhWeW9xRWVIdzdtYlhCZkdHM2Y1bW5veEdnUjY4RGp0Y2tqNjdMTFMyZXhqaHNRd0RRUGNtZnhIcElxY0Z1MHgtcF9XcFJsakxOY2RlQlhQSXliUk44azY1c2hmMXZGejdjM3BNS3NmclpYNTdmQ3Z0TVVvcFRNMjFrWXk5WTdXV1VsMUo3LWI1YWpnWHZ1cjFMZlhUZzhBVkhHRjdNMWtLWjdSLXByUG9TSjlZR2p2aW1ES3hmQXdGMXcwcWRJQkJjeENCeHVqOU5aY010S2ZScVhDbzVIRkZHSjVFVVZEVkcwemVnNENZUlp3bUp4bXQ3SUNLVTB3SFpaTW1fZw?oc=5。 嘉義查獲同一車手與收水手，報導重點分別為拒檢後被捕和後續法院羈押。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-naiok0|twnews-r1u3g2",
+          "evidence": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE5vU1JFeWUzajhjcUM4TEpNM0VjS1dxLXk3SktONWQ2VnNOSkVBYmpIeDAyU1AtVDNLemxiQ1dyUTJFX1d4LVYxLdIBTEFVX3lxTE9HYzhDaDBBSWlxcGplZ3V2Y1NJNHdfVXJaQVp5aDNmSEJ4RXU2OTJLdlNmbTR2YnFmSi1VWnVzSXlNeGdUcjBWR1RkUGY?oc=5；https://www.cna.com.tw/news/asoc/202609120205.aspx。 同為陽明山棄屍案，檢方聲請與法院准予收押是先後程序。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-14lk7jh|twnews-1lcjybv",
+          "evidence": "https://newtalk.tw/news/view/2026-09-13/1059532；https://news.google.com/rss/articles/CBMib0FVX3lxTE5NYUtrT2VWV0VDazY5VjIyNXhqdlZJcDNEcU53TWVmYks3YnQ0TDNxLTNvUHNaNXN0cmJNeDd4ZG53empjZ1ZRdlNTSHpjVThDUW9lejFzQnlibEluYXBNb0V0X3dhTmI3Qmh2aUxhbw?oc=5。 同一桃機實習生挾持案，桃檢聲押與桃園地院裁定是兩個程序節點。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-1666q8h|twnews-19bg09z",
+          "evidence": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9tZEI4MjltVDFwMWRaTjB4eTV5b0h6RThqRG5rUnlLMGJZbTNIVUVmZnRKOUFIcEtaVGlhdWJYejRLWXl0Q25RNkVWSdIBS0FVX3lxTE9tZEI4MjltVDFwMWRaTjB4eTV5b0h6RThqRG5rUnlLMGJZbTNIVUVmZnRKOUFIcEtaVGlhdWJYejRLWXl0Q25RNkVWSQ?oc=5；https://news.google.com/rss/articles/CBMijwNBVV95cUxNVjNqd3NUT0ZUbVE0YTczblNCelluSEM5QkdGTFAxcnV1UEl0NzdHbEJUdHBmMERmQ2JGajM2OGdVU1JhaVBVa25YU1lhM0xpalRXM0VNcEh5ZjQ5YmJDNjIxVzFwUV9xNDEzcnVzSEJ3RUpsU3hyWldxbHplRmpGUFA5ZWZVUlBTdjRZaHRBTExDQnpyZ0NHX3pkT3VaSWV1dVZzX0dHOTF1aTBuVVNLVndtMlYzUmlLUWw2V0NucEVNdmtkQ05keWJWcUFncXdTczBmaDdFR2RydEs4NTVwM3Bmc25wUXVHX0pNQlQxQ19TcERVU0tEd0lJOFZ0elZGYjhnOFdpbjFvWGhUUUMwSWFlM0NiX01rSzdidklwRm52bnRSYnFTczRNRnNid1VmUnF1UlNiaTE0N2E0X3VOcnpuWlY2UW56TDF6ME9BWDAtQXo4UU1taE91T0tvUldIbTZoLXB3Y2VqZGxrT29zc3ViZ1ZzRXVaQzBKeEZfVG5iOW54ZFpTVEZWNmZvaWc?oc=5。 同一臺北槍案，女嫌移送複訊與警方回應鄰校維安爭議各是後續進度。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-13byh9a|twnews-fbb8o9",
+          "evidence": "https://news.google.com/rss/articles/CBMibkFVX3lxTE4zMUZUdzVrcDI5a2tSYkNXaUdOOGwtd19uaHhWdjVJUmF2M0FhSWFCRW5McTRDT1VDTEFUUnM4N3ZjcDV4c3BXbUVlc2UwalJzQ0pwd0pzRnllX1J6SFYtY0c5ZlJLTWN0RS1ZdXlR0gFuQVVfeXFMTjMxRlR3NWtwMjlra1JiQ1dpR044bC13X25oeFZ2NUlSYXYzQWFJYUJFbkxxNENPVUNMQVRSczg3dmNwNXhzcFdtRWVzZTBqUnNDSnB3SnNGeWVfUnpIVi1jRzlmUktNY3RFLVl1eVE?oc=5；https://news.google.com/rss/articles/CBMiowJBVV95cUxPWTI1dUpfb2pFRHIxbGFjRDJuWWpuQ1pVaTRmbHVXRnNDcVd5clY4VmJyUHpURlAtMEhJREx5S3RoeXVLTXZlN2hmRFdvNXJIalZ4UjNxTXlTWk1OTzlTWFg5WXJvX1JjcDllWmFMQVBrMlZGUFVFRTRCSnUtV29SMHk0dDNmX1JSRlM5eVVPMHoxOHpNWEVCU1FhOVYwa25iOUNDX25JMkdsODU2SkRWWHNGSmk4WU5aZlctZGVQT2tqV2V1RF9TbFpMejBQZm9rVnZEUTdlYU8tQ2d1U3lDZGlEYzN3SS1RYWM5ZDNMVVN5TmdZbTdSbWRPQmJicjg4RFRMVnBHM0Itb1h2VWtubmlScHhxQ3VaNkc3N2JGaGhCaXM?oc=5。 同案中一篇關注丈夫已被捕、女嫌待追，另一篇關注警方事後說明通知校方。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-1dn0u44|twnews-1i2y9ev",
+          "evidence": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNNTljT1FtS19OaTFSTjhvM2hQXzBtUUtmd1NpcWdNUDN4cHhFLW9pMk5sbjlpZzNVdkUxTExWbm1SbmtiSVBTS1NOTEp3SWJ5eHNQa1dhOXZnaDZlbXQ4Ty05dmJLaDhvQ0pZa2lSMDlaYm93b2ZMUC1lOVJyRW83SnlWNzRsZVB4b0E?oc=5；https://news.google.com/rss/articles/CBMi1gNBVV95cUxQc0ZOZFdwdThuUGZOMC1Lam5uaHE2b3RxQ0JXSUJnSDA3MF9NOVpRTDBSUXoyMXgyOVdQa0RYcXVCZlBkQ2VJbHpEd1E1YVdTdzVqc0ZBMUVpeUxKcDZXaldUbFQzOEFNVWdXRGFjUVR0ZG5fX3E4eFpVbmtaYWJ3MEFNM3REQVJBUU8xbHhlN3dPT19YOGlVSGQwM0JHVHdnMzhGQmpHeGw3Vlo2ZFJoeWZnUUppbjlmZTU3OV9hQzAyS0IwcnEtcWc0bEk1eGdoSUJJcVlBa3UwaFhXeFpMdDVHU0c1azBXUGstV0RGOHRZNU9OTWtfNm1leDBsZ2Z1Q1ljV1NkWU1RYzM3SHNXdm9aX2hqYnA3VlREcjlENFUwelR6ZWtDU1I4UG5hVmRqbHlQQ18xOEFyWnFPREw3SUpwXzZ3M2JVOWExTHN5T0dWQjBBb1dJYTdINGFYZFpzVlBFOEttanFaTkxfbHNvTUgzMUg0dmxqczZWanN0b0VPVkdTUFZ4dVdJUWl4bDBYS29iS2ZwV1cyYkdjUVhRc1FLMXRpSUIzalRkbzJ2R2FfeHc4b1VvVGVjemUxTFFwTVlKYldlOXN4dHllSE5kM0g3V1BCQQ?oc=5。 同宗螢橋國中旁槍擊，一篇焦點是警方澄清逃逸路線，另一篇是兩名涉案人落網。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-1toi76n|twnews-opkz0i",
+          "evidence": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5iNERCMHBOQkNoNzFCS2JuV1M2MzRvM1g0WFpZSVZUS0JMZ0o3N1oxMTd3YnAxNHpzRDN3U29vX1hNS0FPY0lBRkdnV200NE1LTHJJ?oc=5；https://news.google.com/rss/articles/CBMirAFBVV95cUxPUjBuY0J5Z2RYd013SU9YeUFNY0x2SGtqdE15TkRqS0JUeG9iVG03V0lxWnBCVW9RbmRaZ04yU0d4NUx4cUJRYmdIcm5NR292ODhQSm0zM1Bac1JfMDUzYkEzcEZjbko4VVBmeEZYbTRDTDhPazY3N3hNaU96WGJPNmRQSFJFSkpGSWxYTXFZb1FVU1d3c2ZTSzFlNmx0WDg0MmYwQ0pTX2UtUlho?oc=5。 警方初報水源路槍擊；另一篇更新涉案兩人遭羈押禁見。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-1dyj5yv|twnews-1mqvafp",
+          "evidence": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBKZXlPZVNqMnpUVUhkMWVFWExUeWhwVXhpMkctM1hhbTVqWkdHT2xmUlRBQU9xYXdOcHE1b3RXdEdDWUdWX1JoOUtEVi1xZ0nSAVRBVV95cUxPamdERUtWWHJHQ2Rac0k5T1NaSzdmY2RYRHc4MUpCLVJPRXRhbHppVEEyRFQxNDJSYWlqa3E3TndtY282V2FNN3p0MHk4QkFCVm9uT04?oc=5；https://www.cna.com.tw/news/asoc/202609120181.aspx。 同一槍案中丈夫在泰安休息站被捕，另篇報後續聲請羈押。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-14zhcae|twnews-8a0gr5",
+          "evidence": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBIRFJOWDdfV3h6ZmFYNkJscUgwN2xPYVpRZW16QlJJcUdXT0RKRnVJY185R2h3Q29HeEgxRmRrMHZWUnBHOVdiLTU0eXJtZWxxVnU5a2FMNGhvUUVMNmhv?oc=5；https://newtalk.tw/news/view/2026-09-12/1059348。 同宗槍擊，一篇重建接應逃跑過程，另一篇續報丈夫羈押與女嫌移送。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-1x09ydi|twnews-r1u3g2",
+          "evidence": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE81enk3b1hPYjhlM2x4V2dCR0w3OG5JTzVtQWExZVUxbUgxWXptY21mWktzZlhCYVZrNFFSdmJUWG1waXpiUW1jZ3J3Snk1c3lsRkpzUUszV2dDa2U1Mm9lZ01n0gFiQVVfeXFMTzV6eTdvWE9iOGUzbHhXZ0JHTDc4bklPNW1BYTFlVTFtSDFZem1jbWZaS3NmWEJhVms0UVJ2YlRYbXBpemJRbWNncndKeTVzeWxGSnNRSzNXZ0NrZTUyb2VnTWc?oc=5；https://www.cna.com.tw/news/asoc/202609120205.aspx。 同一陽明山棄屍案，檢方先聲押，另一篇報法院收押。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-1v19oqu|twnews-h30bve",
+          "evidence": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5BSGJyN2N0eHI3VUd6NlBxaEJJZ1R1VkZBWnFrWDFMVlRsaXRHM2tQbVFaVGJpZlBZc3lPYW16eVptdzFFUTFJcktEeUhUQUJPY2poREZ4WWgyWlNsOHfSAUtBVV95cUxPUzVYRjhucDl3Y29DZWQzWWZ3eUZZSFM2SkRxMUtjaXhCLTJyZEl1Rzc2VlR2Vl9zd2UxNFlGXzlpa2tFTzdDcmJSV2M?oc=5；https://news.google.com/rss/articles/CBMiXEFVX3lxTFBjNHJwQ2ZVZVFRTmRmeW5JYXBpTHpWaDhrd2xidGxNR2t6UFpOMHcyMkphOHhVZVd2T0VWdENiT2RvTjNkSEFseVdXY0VLWU51TEItMnkzOEF6cWlH?oc=5。 同宗水源路槍擊，一篇仍追女嫌，另一篇報女嫌已被移送複訊。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-1949peq|twnews-r165p9",
+          "evidence": "https://news.google.com/rss/articles/CBMib0FVX3lxTE8wbk9VdmZHYXBDV2RZREsxaXg4WlI3STVKMUF2WFl2dXpOY1hUOW1zbXdfblVwZ2twTHFTajU3Qy1FRDN2Qk1FTGNtVE9Cc3E0YUphaHN6czNycTBmVkFSZGJRVk1aTUhsRkJXMVBYNA?oc=5；https://news.google.com/rss/articles/CBMiUEFVX3lxTFBWdEZHOERIUlZERWhhOGJFN2dzWndWZDJIWWpiaDNYOFRSXzRaWGZYRXkyTmVxNEgxVl9yWGlaY2xndnAwb2xjbkhrSzVXQ1FR?oc=5。 兩篇同報中正區女子遭槍擊，初報僅懷疑丈夫為槍手，另一篇更新丈夫涉買兇落網。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-1a1arsy|twnews-1nmpojx",
+          "evidence": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5tU1h1eDlXRThSaG9TSlVteHZjNm1PRG9RcmpfeFNSdThZbDZDS3N0aGxCLXNHX3V5eGJGS1NIUXI1Rkwtb01nOWpuQkYybEpIZUxWXzlxTHpxaVdVOFhjTTFkaW03WGxHcWdhaGVBdmZkdkdJUzJyVjdVbnh6RDA?oc=5；https://news.google.com/rss/articles/CBMi6gJBVV95cUxOMFlSWTVxaDJsZEIwTFd1azk5YTEwM0t3alRBVlRZZzcwVnEyOVNqMi1EZU5OcFprbjlCdzA5VUNnODVJTTMzNVdwQ0hJQ3hYS05rOGJtYnlNbUJRVXR2UjlwdWdQVWNjMkI5RmJVN1hJUzJwZy1sV1luZTJJMnIzNG54QlN2M25qcnItM3R5TS1JNERKZUFqcDRZcUxsV0luRURnRExBYUVSZHRmbnhJampHSFVCMFpoWmtOaC05aHoyTnZyMWpaT0Y5MW1weEtJdU5NSWpkRkRvZjNCSVpHaEhIYnl2Tm9MWkNvcjdVWktOR18zWGFnaDVnUlhlVVVtVXUxMXp4SFNWWHhYM3BKMG1BVVlKNnc5OWtTV3BUOUlRR2NNZVhfRVh0ZUUwV2xTOGtRbHlKQVdjamZqZFNiY0g2eFNMZzdNVDBjbk5TWmpNUHVqQ0wxeXJwa3J3UDhScU42bzhpQWtlZw?oc=5。 同案一篇報警方通知學校及破案，另一篇報檢方聲押女嫌後法院裁准。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-r165p9|twnews-w9kqwi",
+          "evidence": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBWdEZHOERIUlZERWhhOGJFN2dzWndWZDJIWWpiaDNYOFRSXzRaWGZYRXkyTmVxNEgxVl9yWGlaY2xndnAwb2xjbkhrSzVXQ1FR?oc=5；https://www.cna.com.tw/news/asoc/202609110341.aspx。 中正區槍擊初報女子近距離中彈，另一篇續報逮捕丈夫並追槍手。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-8lygnc|twnews-pv4o6w",
+          "evidence": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE91S2NvaFJkVldZZ25jZlhZMnphRUdyNVl5ZlRUSFE0bjNPQTJ0Mk44a2ppVFlBUkU5RnJidlpUaEl5Q201Q1FRUkp0WVjSAUxBVV95cUxPdUtjb2hSZFZXWWduY2ZYWTJ6YUVHcjVZeWZUVEhRNG4zT0EydDJOOGtqaVRZQVJFOUZyYnZaVGhJeUNtNUNRUVJKdFlY?oc=5；https://www.cna.com.tw/news/asoc/202609130066.aspx。 同一槍案，一篇報教育局針對鄰校所作回應，另一篇報聲押女嫌裁准。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-14lk6r2|twnews-1dyj5yv",
+          "evidence": "https://newtalk.tw/news/view/2026-09-13/1059452；https://news.google.com/rss/articles/CBMiT0FVX3lxTFBKZXlPZVNqMnpUVUhkMWVFWExUeWhwVXhpMkctM1hhbTVqWkdHT2xmUlRBQU9xYXdOcHE1b3RXdEdDWUdWX1JoOUtEVi1xZ0nSAVRBVV95cUxPamdERUtWWHJHQ2Rac0k5T1NaSzdmY2RYRHc4MUpCLVJPRXRhbHppVEEyRFQxNDJSYWlqa3E3TndtY282V2FNN3p0MHk4QkFCVm9uT04?oc=5。 一篇報丈夫在泰安落網，一篇接著報同案女槍手被聲押。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-1a1arsy|twnews-1rkrw2b",
+          "evidence": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5tU1h1eDlXRThSaG9TSlVteHZjNm1PRG9RcmpfeFNSdThZbDZDS3N0aGxCLXNHX3V5eGJGS1NIUXI1Rkwtb01nOWpuQkYybEpIZUxWXzlxTHpxaVdVOFhjTTFkaW03WGxHcWdhaGVBdmZkdkdJUzJyVjdVbnh6RDA?oc=5；https://www.cna.com.tw/news/asoc/202609120080.aspx。 臺北槍案同一逮捕進度，另一篇另報警方通知鄰近學校的後續說明。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-1br5z7z|twnews-1kf9o16",
+          "evidence": "https://www.cna.com.tw/news/aloc/202609140252.aspx；https://tw.news.yahoo.com/%E5%8C%97%E5%B8%82%E8%A1%97%E9%A0%AD%E5%85%AC%E7%84%B6%E9%96%8B%E6%A7%8D-%E4%B8%88%E5%A4%AB%E8%B2%B7%E5%87%B6%E7%8B%99%E6%93%8A%E9%99%B8%E9%85%8D-%E5%A5%B3%E6%A7%8D%E6%89%8B%E4%BB%8A%E6%97%A5%E4%B8%8A%E5%8D%88%E8%90%BD%E7%B6%B2-042419581.html。 同宗鄰校槍擊，一篇續報女槍手落網，另一篇報市府回應校安質疑。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-1vs8j60|twnews-opkz0i",
+          "evidence": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBZNzZ1MGM2UWJDWDJmQ01LS3FwOVBMaTVBc0VFMmlxellqOXhHRHB3eXotWVJ5Mkh0Nm0xRDNzTWRpdUEydlR4ZzJuRzNnY0htVGNyNWhMbFTSAV5BVV95cUxNMmdiS2lDTGg5VHV2SmJxV1Z0U3B5aWZFTDM0ZHRSaUx6ZEdWM2ZwUTUtcWJYYnIwYm81X3c4WUJ0YUxRRDhnbDNiRWx3V1lEQ2dTUVNyT2dERkQwQU1n?oc=5；https://news.google.com/rss/articles/CBMiU0FVX3lxTE5iNERCMHBOQkNoNzFCS2JuV1M2MzRvM1g0WFpZSVZUS0JMZ0o3N1oxMTd3YnAxNHpzRDN3U29vX1hNS0FPY0lBRkdnV200NE1LTHJJ?oc=5。 同宗槍案，一篇報丈夫與女嫌被查獲，另一篇更新法院羈押兩人。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-mxppdf|twnews-t42n99",
+          "evidence": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE42MmR5UFNMNmV4NTk3aHRoMTFJQjI0b2FZaGVfUXQyUmtSaU9KUUppTVZFMlJ6NHhENUg3NkhMejVibzc2a0drU3ZoVEZ2a3VUS3dtWXVqdw?oc=5；https://news.google.com/rss/articles/CBMiV0FVX3lxTE1FYjlNYzBXMllRSU5rMHFzaVdKOVlZekkzSGl3akZlXzhyVUZTWVNYVm9qQk8tYnNFRXExamR5bTRFanktZDF3TnlDdXJlTlBXOVdqcDdwMA?oc=5。 一篇報丈夫被捕且女槍手在逃，另一篇報女槍手被捕及查得槍彈。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-15suwzf|twnews-7ztdmn",
+          "evidence": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBKQ0Z1RjJPZzRMbnlfZHdEVWZ2VnU0ZTd0WFBCZVlGSDZCMG9mdkZKQlpmU1hQVVVsTWpZNkh5bUl1Y2RodXFqSUZHaFNtYVA2MFFsV002MDZrRE5lUHRWcjNrY3lrTVYwVWlr?oc=5；https://news.google.com/rss/articles/CBMi9wJBVV95cUxPXy1zZ0JzZjhLbklPRWdoVUpLS2w4MWgweXVPLXB0VmZOeVlONGRTdnpWRlBMWmdKRmlHNklFUzcyM3ZTQ0hDaDdFNGI3T3VTaFFnS1lINUhad1Y0a0I2eGlYcS0xcG1HQkh3NjJxWk9uNzhnd1BDUlJ5c0ZqNW5CYUpMSVF1Sks0N1IyTFBCUnNHekd6N05adV9HQ2V5cnNTUzBkay1DUURHNjZFWmZuaUlzY050b2NLVkhKcTFTMlVmNDJ2NDdmMGFCdnVwYWJ5TDE2YUxOODJpX054WmpZWXprQzFmUlY3U2o2YXlYVEw0QjQyS2MxNnhnT0tkLUM3dHRNZ2YwUmV3bHFFUXNyMmR6bkpCVzAyellaelFHQ2Jqd0RmN0syajZiYjI5aFV2bVlDTTYxQXNpVHRpR0o0dUxWUVNxRWd3MnJJTW5XaEVCTjVQWThzSUNkSnVJS2k4VlJRVnZxcHhoZFl2S0JDU2tVNGF2YjQ?oc=5。 各報同案不同人與進度，丈夫在泰安落網，女嫌其後被裁定羈押。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-1mzp46z|twnews-yv2n5b",
+          "evidence": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBRc0FFTjZ5Y2lidkE2d2NpNmdzUVhHQzkxZDh2VmdIdDdEbU9OREZvYXY1eWFOZXJkSFluUVpUMzZLaDFENnp0VldLbUpkMmZh?oc=5；https://news.google.com/rss/articles/CBMiSEFVX3lxTE1ZYzhMR0hVQ0NTdUlaVTRUZWVHTnF2eHo2czdnOUhnU2I5dk5LZkI3YlNFamxkbHhYckdiU2NsWi1TeHZfbktROQ?oc=5。 同一雨衣槍手案，監視器報導與市府後續回應周邊校園安全分屬不同進度。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-15suwzf|twnews-18mzhf7",
+          "evidence": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBKQ0Z1RjJPZzRMbnlfZHdEVWZ2VnU0ZTd0WFBCZVlGSDZCMG9mdkZKQlpmU1hQVVVsTWpZNkh5bUl1Y2RodXFqSUZHaFNtYVA2MFFsV002MDZrRE5lUHRWcjNrY3lrTVYwVWlr?oc=5；https://news.ltn.com.tw/news/society/breakingnews/5571252。 由丈夫先在休息站落網、追緝女嫌，更新至同案女嫌遭羈押。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-1p66810|twnews-392wdd",
+          "evidence": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1jY2lkSU9VNDhoWVRwSHhWTHBTcGhVVmNmZVZYTFA1enFOUmlodDZMQ0VVRFpuV0FBR25TRFdReUJXZ210elRXMURQV0tKRFdXTTBsTGptY0dETGQycDVFbDhWOV9zT3RHbjJuQUpB?oc=5；https://news.google.com/rss/articles/CBMifEFVX3lxTE5YdzNjMlB0cXBDSl9QNXVMaTVZM29pbDhUNzNwSUM4c09YX3lIT1BSRWdYRzN2NFVEYzRiVUtBRVFiakx5M0NnTjhzV2NkZGg0TzBYUjJtQ1M1bkNNSmNvbjMxUW9RdVZiaFphTXhLaHBPM0JGTmtvUzlIMEY?oc=5。 同案報女槍手被拘提，另一篇另述警方事後解釋掌握逃逸路線與通報校方。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-10p2szg|twnews-ekc5kf",
+          "evidence": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1SRWFqUjNoMUwyb1dLSVJhdXhBeE9CUDZBZHZQR3FkTy1MdlBHSF85d3lYbzZnVGswRm1oaHFjWDFteUtpb3BESlY5eUNOajl5c243SUU0X1F6blppX0R5eGp5SEI?oc=5；https://news.google.com/rss/articles/CBMiYkFVX3lxTE5FaFA0dGhfSFdDM3N3Y2FpRVE1OFRvOG1UNmtObk1qdTZSYlc0VG43WGVpQjJOR3hJWGtWYlJIb3Jnb2RLOFBQY0xSQ215MFR0cDBpaGxtOVhLX2RHdnVSU0x30gFiQVVfeXFMTkVoUDR0aF9IV0Mzc3djYWlFUTU4VG84bVQ2a05uTWp1NlJiVzRUbjdYZWlCMk5HeElYa1ZiUkhvcmdvZEs4UFBjTFJDbXkwVHRwMGlobG05WEtfZEd2dVJTTHc?oc=5。 一篇是中正區女子中彈急送醫的初報，另一篇是教育局事後對鄰校狀況的回應。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-1666q8h|twnews-1i2y9ev",
+          "evidence": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9tZEI4MjltVDFwMWRaTjB4eTV5b0h6RThqRG5rUnlLMGJZbTNIVUVmZnRKOUFIcEtaVGlhdWJYejRLWXl0Q25RNkVWSdIBS0FVX3lxTE9tZEI4MjltVDFwMWRaTjB4eTV5b0h6RThqRG5rUnlLMGJZbTNIVUVmZnRKOUFIcEtaVGlhdWJYejRLWXl0Q25RNkVWSQ?oc=5；https://news.google.com/rss/articles/CBMi1gNBVV95cUxQc0ZOZFdwdThuUGZOMC1Lam5uaHE2b3RxQ0JXSUJnSDA3MF9NOVpRTDBSUXoyMXgyOVdQa0RYcXVCZlBkQ2VJbHpEd1E1YVdTdzVqc0ZBMUVpeUxKcDZXaldUbFQzOEFNVWdXRGFjUVR0ZG5fX3E4eFpVbmtaYWJ3MEFNM3REQVJBUU8xbHhlN3dPT19YOGlVSGQwM0JHVHdnMzhGQmpHeGw3Vlo2ZFJoeWZnUUppbjlmZTU3OV9hQzAyS0IwcnEtcWc0bEk1eGdoSUJJcVlBa3UwaFhXeFpMdDVHU0c1azBXUGstV0RGOHRZNU9OTWtfNm1leDBsZ2Z1Q1ljV1NkWU1RYzM3SHNXdm9aX2hqYnA3VlREcjlENFUwelR6ZWtDU1I4UG5hVmRqbHlQQ18xOEFyWnFPREw3SUpwXzZ3M2JVOWExTHN5T0dWQjBBb1dJYTdINGFYZFpzVlBFOEttanFaTkxfbHNvTUgzMUg0dmxqczZWanN0b0VPVkdTUFZ4dVdJUWl4bDBYS29iS2ZwV1cyYkdjUVhRc1FLMXRpSUIzalRkbzJ2R2FfeHc4b1VvVGVjemUxTFFwTVlKYldlOXN4dHllSE5kM0g3V1BCQQ?oc=5。 同一槍案，三重及泰安查獲兩名涉案人後，出現丈夫羈押、女嫌移送的更新。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-1gkmwx9|twnews-opkz0i",
+          "evidence": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNWWhabWRMc3ZIdDhYX2tlMnRJWFVDUjhLVXQ4Q1VHMTdwT2hWTEV1X251bmJUWEJvYjI4dVc5eG1JWWpWNExQTkNxakxoYjJRRXVoaXg1YkdZaFpQdDVLYkEtRjJwZ20xQlBEaUJkQWtWdk5KU3BQSFVQMXdKNWlxb083WDlRUUxCWldV?oc=5；https://news.google.com/rss/articles/CBMiU0FVX3lxTE5iNERCMHBOQkNoNzFCS2JuV1M2MzRvM1g0WFpZSVZUS0JMZ0o3N1oxMTd3YnAxNHpzRDN3U29vX1hNS0FPY0lBRkdnV200NE1LTHJJ?oc=5；https://ctinews.com/news/items/gGaMkwPznK；https://news.ttv.com.tw/news/11509130013900N。 早刊只寫丈夫已獲法院裁定羈押，晚刊更新兩人同遭羈押，屬同件水源路槍擊的不同程序階段。",
+          "candidateSource": "source-supplement-two-hop"
+        }
+      ],
+      "sameEventFalseNegativeSources": [
+        {
+          "pair": "twnews-e6lrrl|twnews-hmvsvl",
+          "evidence": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBJeUh3RFRYM1plRU5rX19SMkdYckt1UEdDbG01eFpNRVF3NHM2Z1ZTMndVTGlJQjdWYmZtTmdfSXpkTnRtV3N2bVZXQnRHMC1KbktObC1oenR2SWlvRUR2U0FTclFnV2VxV2g1VnpfUFlCQ08yU0w3YVBoUmJrZlE?oc=5；https://news.google.com/rss/articles/CBMiggNBVV95cUxNY2Z6Wmh3SERCQ29CVUhEcWNhYjJfbHdHS2NDMm0xbUtqeW5PMkkzUUZIQUc3eGw0eDNibzFMWHhFT2JDQnVSTGMycG9qdEFhQ2tjUnprR180NnRIUFg5VWJ6Y0FjbXFxbUMwa3RjczVNLWtvelFMbXFZMlpacWNoRUlVYVQ2X2ZKT1gxM0NfVnlCVWZial92cVNCbTdNS1FhTU94WXBDalQzS0VXNjQ5OTItbWx2SHlQazVWWUxoOExha3Y4UFZnUjQxb3lILWVGazNXVGN5YUJhS3A3dmRQQnhhVFZmM1RoQ2EtRzMtZ0pLMy1QTjlzc3MyRmJTc0hJcmFCVnZGaHdqaXRHdWs0UW04cnF2UEZtWkRSVmhUaUdqSG0yTEZNUWZiX09FTUxQc0Rab0ZZUmRxLVJXZzk2dF9XWmstUkJQOW9FZktCb0lyblJja2k3VDB3WS1RcHVYTG41a2RFZTR6ZGJWZDBmOFQ4Vm8wcS01ckd5VGNVMjlyQQ?oc=5。 兩篇均描述女子失蹤後在陽明山被發現，親密伴侶涉勒斃棄屍。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-15fa9lu|twnews-19ziagu",
+          "evidence": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1ZMExNTVFRTTJISXQzakJHUGVjWnFzUmhnZTlRM2FqX2NaYzhCb00xbEpSZl9GZGNHYWtTWUhfNVpVblJKZVc3LWJ5c01WSzUwaERUYzJn?oc=5；https://news.google.com/rss/articles/CBMic0FVX3lxTE82ZE9NX3o4aUxLZ3hfanI4ZE9TZDA0ZF9MalJ3eDczUzFSb2ZHOHpUZTUyVUtsOVVGYWFLNmhPeXQtUXluYndGQUxiTFZRS2JSLXZkQUpuaGNxSlJLYzZ1emQ5RXNmSk9CWS01U2UyeTRUWHPSAXNBVV95cUxPNmRPTV96OGlMS2d4X2pyOGRPU2QwNGRfTGpSd3g3M1MxUm9mRzh6VGU1MlVLbDlVRmFhSzZoT3l0LVF5bmJ3RkFMYkxWUUtiUi12ZEFKbmhjcUpSS2M2dXpkOUVzZkpPQlktNVNlMnk0VFhz?oc=5。 同日新竹兩警洩密被訴，一篇交代警方資歷，另一篇交代機車改裝業者。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-10t7e23|twnews-8xamus",
+          "evidence": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9fNkxyOFdBb1h1OUZiMElCRHNTMGdfM0s0R19aMjdVY0FLVG5pVTEzVkV3dmd5dk9EZ0dEVHJab1RSZXBUUVdHQnpEb0p3VnpMNkFidncxOXRsZ1dRN3Y1MjBhbHR4OXROOU1Zd2F30gFuQVVfeXFMT182THI4V0FvWHU5RmIwSUJEc1MwZ18zSzRHX1oyN1VjQUtUbmlVMTNWRXd2Z3l2T0RnR0RUclpvVFJlcFRRV0dCekRvSndWekw2QWJ2dzE5dGxnV1E3djUyMGFsdHg5dE45TVl3YXc?oc=5；https://tw.news.yahoo.com/2%E6%B4%BE%E5%87%BA%E6%89%80%E8%AD%A6%E5%93%A1%E5%89%9B%E7%95%A2%E6%A5%AD%E5%B0%B1%E6%B6%89%E6%B4%A9%E5%AF%86-%E7%AB%B9%E6%AA%A2%E5%81%B5%E7%B5%90%E8%B5%B7%E8%A8%B4-093911161.html。 兩篇均指新竹新湖分局兩警洩漏路檢資訊給機車改裝業者，同次遭起訴。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-18n1sje|twnews-1l4u9dk",
+          "evidence": "https://news.ltn.com.tw/news/society/paper/1770799；https://news.ltn.com.tw/news/society/breakingnews/5574229。 兩篇引同一 165 統計月份與 505 件紀錄，報導同一釣魚詐騙趨勢。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-3fugci|twnews-csqavi",
+          "evidence": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBUS0dCYjF3WGQ1MDV3QjlhZkoyRnFKaXdwdzRmRUJkSjJKaC1yMlpXR3NlYkFmMkhia2hjeVdrLWo2T1M1Q1JnbGlRX0pWaFY20gFWQVVfeXFMUDV3UWV3bkx0VTNXTXM3LWFNTUdtSEtQdm1MYWFybHlMVTJpSjhiV183N1FWd2VMRFNmRHJ2SUhsbUFyUEptSXZwSThQWTF3OHlHdjhpZFE?oc=5；https://news.google.com/rss/articles/CBMiUEFVX3lxTFBUS0dCYjF3WGQ1MDV3QjlhZkoyRnFKaXdwdzRmRUJkSjJKaC1yMlpXR3NlYkFmMkhia2hjeVdrLWo2T1M1Q1JnbGlRX0pWaFY2?oc=5。 同一誠新綠能詐貸偵辦，均報新光國際投資董事長被羈押。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-16r20ea|twnews-1ioy1lz",
+          "evidence": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBZakJ0cnZWY3JGc1Qta0dDaTlGX3dCMW05emszSkZ1TzE5VHRWWWdJemNUb0R1d3BtcVpwLTc0Q09lakVYV09nMi0xN3d5ZmlTY1JTUjNVNnkyRENRWWRNdkZac1g1d9IBZkFVX3lxTFBZakJ0cnZWY3JGc1Qta0dDaTlGX3dCMW05emszSkZ1TzE5VHRWWWdJemNUb0R1d3BtcVpwLTc0Q09lakVYV09nMi0xN3d5ZmlTY1JTUjNVNnkyRENRWWRNdkZac1g1dw?oc=5；https://news.google.com/rss/articles/CBMiakFVX3lxTFBXT0hJbFMzdG1mOGQ5N2JIZm9wdHlzYWxkR3J3cUNYdmtkMXlTSWx5UndPV096SF94S3N4bzFmdWZWLVFTVE5IR2kyRlQ4dEdzSE5NSl9ibzVfNEpVTHhuTTNCRnptbkRyaVHSAW9BVV95cUxNN0ZkY1BQOHctcmpQXzZOOE1McGx2Mmd5YVdmUUUxOHlhWm1YeV9uSWFmeVgyQmoxWnRYRUI5S1V4V2J2NlN0cXNzZC1kMnRncGpOM3FPbG85RzB2d3E0RWNnTF8tRWxNQTM4VmpBNms?oc=5；https://news.ltn.com.tw/news/politics/paper/1770914；https://news.ltn.com.tw/news/politics/breakingnews/5574235。 同一議長回應基隆信義區教保員的不當對待，兩篇皆記同一停權期及罰款。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-1bzgxuw|twnews-i8pslf",
+          "evidence": "https://news.pts.org.tw/article/826826；https://news.ttv.com.tw/news/11509120002200W。 同報男子在桃機國泰休息室挾持實習生，一篇記受傷、一篇交代動機。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-1xksitw|twnews-csqavi",
+          "evidence": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBqZXpHUlFmY0hOVm5wSzdVNW1HbVY2dHVTakR4VzQ4NmRDRm1HdnhYU2dmX0wySnpBMzlCNXNtNHQ1ZmwxUnlwTzdVdkRyTjFjdHlJS01UWFJMaE44?oc=5；https://news.google.com/rss/articles/CBMiUEFVX3lxTFBUS0dCYjF3WGQ1MDV3QjlhZkoyRnFKaXdwdzRmRUJkSjJKaC1yMlpXR3NlYkFmMkhia2hjeVdrLWo2T1M1Q1JnbGlRX0pWaFY2?oc=5。 兩篇均報誠新綠能與新光國際投資涉同起 47 億元詐貸及董事長被羈押。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-1rppu1m|twnews-fu0r3",
+          "evidence": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBVZXpha21QOW1xTV9mYzdpazlnUEtLMlBEeTgtUDF6azZfczI2RkJIbTJKYXhHY3RLdzBXN3RPN2M0QV9ZMHV0djd4bUxsUEU?oc=5；https://news.google.com/rss/articles/CBMibkFVX3lxTE9Rb2lqVWdveGdpVUoySnFEV3Fzb3lsaVh0NHVJSG1ld0xwelQ2T0xVTUN3bzVOVGhTS21hYXFRMm5qa082QkZ2cW9SLWE5NFdiSnJ0cndBMUE5VHlTX0RvcE5jdlpZRnBXNkk2cTlB0gFuQVVfeXFMT1FvaWpVZ294Z2lVSjJKcURXcXNveWxpWHQ0dUlIbWV3THB6VDZPTFVNQ3dvNU5UaFNLbWFhcVEybmprTzZCRnZxb1ItYTk0V2JKcnRyd0ExQTlUeVNfRG9wTmN2WllGcFc2STZxOUE?oc=5。 兩篇均報警政署專員被控違規查詢及洩密，檢方求刑均為六年。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-2mc2pu|twnews-yq8995",
+          "evidence": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5EME9neThTb3NOaElQQVY4T05fRWJTeUd2N0M4b2R2UENWb1pXV1hiUlFKdzRQVjJ2clB2RDJhbE4tRFRTZmVxdGpyYi1QVURuSERwcGRscTB6Q0NrQUhwT3o3YS0tamh5RHpySGo4TlVwb2hJSHNZbjZTUGI?oc=5；https://news.google.com/rss/articles/CBMirANBVV95cUxPd1lmTkd0UWZ4a0hXYmEzcHlWUzd5N0YyazNhRFRqZEpKejRoZ3NpaEd6YkRKNWhsdUdtTExwTnNEQ2tqWlBERm43a3RURWhNaU5xajFHUWhITElkVGZTWXNhNEl0VC1hZGEwTkNReXRFT1hKMFoydnkzcTlSbnE2YzczbFRtaWZGQkJBeUkxTk9HLWpwUk5fVDN6WEJuR2k4YUlYUFFBWW42a1MxMEoyNU1JYjlKcVNzYklMdGIxMTFRWFprMUdZckNlTno2ZXF1WTdmY1o3M2tjeGZJWl9nUDVEaGdzVUZJVjhMN1FwcUZ1ZUhTNGpubkx6NzZ2b1F1Xy1RaUFUQVVOR0VQazBKQmo3U2JxVmE1Wi1MWTZxRTBqNGlONVN1dmxwcUFrZG9KeE1FR0VFQzNoaVNqZ2dQdTFyb0k0XzlDV0FmMURXbDVFTHVyTG1iWXJjMGJCZjQ0TmVwM1R0V2xqRTVHNXhtTmpJUnRLZk5OQ2ZXcUVJcGlucEE4MzhubElMVWtGT0hlZVpYLUZ1LXFzcmJVclFWMC10QjFvRWJNTzNzRA?oc=5。 兩篇同報廣州大學城商場女子遭持刀襲擊，標題指同一人眼部受傷。",
+          "candidateSource": "source-supplement-unlinked"
+        },
+        {
+          "pair": "twnews-18n2lxy|twnews-1sn26f5",
+          "evidence": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE91ZUZmTjI3clFWR2RvczBWWEpuM21RQWQ1bE04cWpoWTZ3VDNEenRyWWxZQ0NLN2RaTE0yMVBVNnp4NVQzcnNuNEprelUxQQ?oc=5；https://news.ltn.com.tw/news/society/breakingnews/5575422。 兩篇均報 9 月 16 日高雄大寮 76 歲女性乘坐女兒機車，遭同起曳引車車禍波及身亡。",
+          "candidateSource": "source-supplement-same-incident"
+        },
+        {
+          "pair": "twnews-1owtan1|twnews-cpydbe",
+          "evidence": "https://tw.news.yahoo.com/%E8%B2%B7%E9%BB%9E%E6%95%B8-%E6%8A%95%E8%B3%87%E5%8F%A4%E8%91%A3%E9%82%84%E6%8A%B5%E6%8A%BC%E8%B2%B8%E6%AC%BE-65%E6%AD%B2%E5%87%BA%E5%AE%B6%E4%BA%BA%E5%B1%A2%E9%81%AD%E8%A9%90%E4%BB%8D%E6%83%B3%E5%8C%AF36%E8%90%AC-091000506.html；https://news.google.com/rss/articles/CBMirAFBVV95cUxNQXVmd3cwanplR3RkUlN3ejZOdHlJZTYwNjk5bER3ajJkbEFCMmJMV0dOYnd1S0xBM0pDNkhGN2dRNEhfSU9ST1JDRktReTZVYThVUVV3aVQ4YktjdUc1YU92VXF1T0Y4cWZiOWZrQ0djWWtjNDNHNUJ0eldyemMtQmZkU0ZJeXFmV3UybjZtM2JkMzFwNkNVeVVwWUdGcHg0QmlPQjRqYlVfRk5V?oc=5；https://www.setn.com/news/1907544；https://www.pbs.npa.gov.tw/ch/app/data/view?module=wg183&id=18740&serno=5ac3161b-0d02-4f57-8d17-c717c3c1c0f1。 新聞與警廣均報臺南阻止當事人為核貸再匯 36 萬元顧問費這一節點，警方為第四分局華平派出所。",
+          "candidateSource": "source-supplement-unlinked"
+        },
+        {
+          "pair": "twnews-1g9r1z9|twnews-1myw9dy",
+          "evidence": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5ZeTdxZGV6N2JpN2RtVDRCNVUtMVhZUkhUV2d5aHlRTnhjN3VjajZDSGtFaUdPWEgybzExNGdxZkJBbnRrbHd1UnNLS0swSmNoNlE?oc=5；https://tw.news.yahoo.com/%E9%AB%98%E4%B8%AD%E6%A0%A1%E9%95%B7%E8%A3%9D%E9%87%9D%E5%AD%94-%E7%9B%B4%E6%92%AD%E7%9C%8B%E5%A5%B3%E5%AD%B8%E7%94%9F%E8%84%AB%E8%A1%A3-%E6%83%A1%E7%8B%BC%E8%BA%AB%E5%88%86%E6%9B%9D-043007475.html；https://www.mirrormedia.mg/external/mirrordaily_85299。 兩篇同報美國西維吉尼亞州高中校長涉嫌在女更衣室等處裝四台攝影機，被學生提告。",
+          "candidateSource": "source-supplement-story-alias"
+        }
+      ],
+      "missedRelationSources": [
+        {
+          "pair": "twnews-e6lrrl|twnews-hmvsvl",
+          "evidence": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBJeUh3RFRYM1plRU5rX19SMkdYckt1UEdDbG01eFpNRVF3NHM2Z1ZTMndVTGlJQjdWYmZtTmdfSXpkTnRtV3N2bVZXQnRHMC1KbktObC1oenR2SWlvRUR2U0FTclFnV2VxV2g1VnpfUFlCQ08yU0w3YVBoUmJrZlE?oc=5；https://news.google.com/rss/articles/CBMiggNBVV95cUxNY2Z6Wmh3SERCQ29CVUhEcWNhYjJfbHdHS2NDMm0xbUtqeW5PMkkzUUZIQUc3eGw0eDNibzFMWHhFT2JDQnVSTGMycG9qdEFhQ2tjUnprR180NnRIUFg5VWJ6Y0FjbXFxbUMwa3RjczVNLWtvelFMbXFZMlpacWNoRUlVYVQ2X2ZKT1gxM0NfVnlCVWZial92cVNCbTdNS1FhTU94WXBDalQzS0VXNjQ5OTItbWx2SHlQazVWWUxoOExha3Y4UFZnUjQxb3lILWVGazNXVGN5YUJhS3A3dmRQQnhhVFZmM1RoQ2EtRzMtZ0pLMy1QTjlzc3MyRmJTc0hJcmFCVnZGaHdqaXRHdWs0UW04cnF2UEZtWkRSVmhUaUdqSG0yTEZNUWZiX09FTUxQc0Rab0ZZUmRxLVJXZzk2dF9XWmstUkJQOW9FZktCb0lyblJja2k3VDB3WS1RcHVYTG41a2RFZTR6ZGJWZDBmOFQ4Vm8wcS01ckd5VGNVMjlyQQ?oc=5。 兩篇均描述女子失蹤後在陽明山被發現，親密伴侶涉勒斃棄屍。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-15fa9lu|twnews-19ziagu",
+          "evidence": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1ZMExNTVFRTTJISXQzakJHUGVjWnFzUmhnZTlRM2FqX2NaYzhCb00xbEpSZl9GZGNHYWtTWUhfNVpVblJKZVc3LWJ5c01WSzUwaERUYzJn?oc=5；https://news.google.com/rss/articles/CBMic0FVX3lxTE82ZE9NX3o4aUxLZ3hfanI4ZE9TZDA0ZF9MalJ3eDczUzFSb2ZHOHpUZTUyVUtsOVVGYWFLNmhPeXQtUXluYndGQUxiTFZRS2JSLXZkQUpuaGNxSlJLYzZ1emQ5RXNmSk9CWS01U2UyeTRUWHPSAXNBVV95cUxPNmRPTV96OGlMS2d4X2pyOGRPU2QwNGRfTGpSd3g3M1MxUm9mRzh6VGU1MlVLbDlVRmFhSzZoT3l0LVF5bmJ3RkFMYkxWUUtiUi12ZEFKbmhjcUpSS2M2dXpkOUVzZkpPQlktNVNlMnk0VFhz?oc=5。 同日新竹兩警洩密被訴，一篇交代警方資歷，另一篇交代機車改裝業者。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-18n16v3|twnews-o3ufcp",
+          "evidence": "https://www.cna.com.tw/news/asoc/202609150236.aspx；https://news.ltn.com.tw/news/society/breakingnews/5573991。 同一逃匿案，刑事局公布懸賞與檢方聲押涉破壞電子監控的關係人是不同進度。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-10t7e23|twnews-8xamus",
+          "evidence": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9fNkxyOFdBb1h1OUZiMElCRHNTMGdfM0s0R19aMjdVY0FLVG5pVTEzVkV3dmd5dk9EZ0dEVHJab1RSZXBUUVdHQnpEb0p3VnpMNkFidncxOXRsZ1dRN3Y1MjBhbHR4OXROOU1Zd2F30gFuQVVfeXFMT182THI4V0FvWHU5RmIwSUJEc1MwZ18zSzRHX1oyN1VjQUtUbmlVMTNWRXd2Z3l2T0RnR0RUclpvVFJlcFRRV0dCekRvSndWekw2QWJ2dzE5dGxnV1E3djUyMGFsdHg5dE45TVl3YXc?oc=5；https://tw.news.yahoo.com/2%E6%B4%BE%E5%87%BA%E6%89%80%E8%AD%A6%E5%93%A1%E5%89%9B%E7%95%A2%E6%A5%AD%E5%B0%B1%E6%B6%89%E6%B4%A9%E5%AF%86-%E7%AB%B9%E6%AA%A2%E5%81%B5%E7%B5%90%E8%B5%B7%E8%A8%B4-093911161.html。 兩篇均指新竹新湖分局兩警洩漏路檢資訊給機車改裝業者，同次遭起訴。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-1nr25d5|twnews-8a0gp9",
+          "evidence": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5xczd3aDNKelhKa3pDQXNFd3gzWWtFSERMVE1nb2ZuT1FHcHc2VXp0V0VRMlkzWTBMWW5ndlZyX2N3RzJWWXdFWFJJS29MUWIyNENJY0QyYnnSAV5BVV95cUxNWE96eUR4emxPdDBqbG9TQ2ExMWpMUTJuNFgxWWhHdVFEN2FSWWV2VDNyTmRZR3pJZEpUVnRWWFVQdFJTenJWM3hiTHlIN3FaaDgtZ3ZKUkpCZ2p1TFRB?oc=5；https://newtalk.tw/news/view/2026-09-12/1059326。 陽明山同件棄屍案，警方逮捕與媒體後續追查分局分工爭議為不同進度。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-18n1sje|twnews-1l4u9dk",
+          "evidence": "https://news.ltn.com.tw/news/society/paper/1770799；https://news.ltn.com.tw/news/society/breakingnews/5574229。 兩篇引同一 165 統計月份與 505 件紀錄，報導同一釣魚詐騙趨勢。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-3fugci|twnews-csqavi",
+          "evidence": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBUS0dCYjF3WGQ1MDV3QjlhZkoyRnFKaXdwdzRmRUJkSjJKaC1yMlpXR3NlYkFmMkhia2hjeVdrLWo2T1M1Q1JnbGlRX0pWaFY20gFWQVVfeXFMUDV3UWV3bkx0VTNXTXM3LWFNTUdtSEtQdm1MYWFybHlMVTJpSjhiV183N1FWd2VMRFNmRHJ2SUhsbUFyUEptSXZwSThQWTF3OHlHdjhpZFE?oc=5；https://news.google.com/rss/articles/CBMiUEFVX3lxTFBUS0dCYjF3WGQ1MDV3QjlhZkoyRnFKaXdwdzRmRUJkSjJKaC1yMlpXR3NlYkFmMkhia2hjeVdrLWo2T1M1Q1JnbGlRX0pWaFY2?oc=5。 同一誠新綠能詐貸偵辦，均報新光國際投資董事長被羈押。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-16r20ea|twnews-1ioy1lz",
+          "evidence": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBZakJ0cnZWY3JGc1Qta0dDaTlGX3dCMW05emszSkZ1TzE5VHRWWWdJemNUb0R1d3BtcVpwLTc0Q09lakVYV09nMi0xN3d5ZmlTY1JTUjNVNnkyRENRWWRNdkZac1g1d9IBZkFVX3lxTFBZakJ0cnZWY3JGc1Qta0dDaTlGX3dCMW05emszSkZ1TzE5VHRWWWdJemNUb0R1d3BtcVpwLTc0Q09lakVYV09nMi0xN3d5ZmlTY1JTUjNVNnkyRENRWWRNdkZac1g1dw?oc=5；https://news.google.com/rss/articles/CBMiakFVX3lxTFBXT0hJbFMzdG1mOGQ5N2JIZm9wdHlzYWxkR3J3cUNYdmtkMXlTSWx5UndPV096SF94S3N4bzFmdWZWLVFTVE5IR2kyRlQ4dEdzSE5NSl9ibzVfNEpVTHhuTTNCRnptbkRyaVHSAW9BVV95cUxNN0ZkY1BQOHctcmpQXzZOOE1McGx2Mmd5YVdmUUUxOHlhWm1YeV9uSWFmeVgyQmoxWnRYRUI5S1V4V2J2NlN0cXNzZC1kMnRncGpOM3FPbG85RzB2d3E0RWNnTF8tRWxNQTM4VmpBNms?oc=5；https://news.ltn.com.tw/news/politics/paper/1770914；https://news.ltn.com.tw/news/politics/breakingnews/5574235。 同一議長回應基隆信義區教保員的不當對待，兩篇皆記同一停權期及罰款。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-1gwyu1i|twnews-1i2y9ev",
+          "evidence": "https://news.google.com/rss/articles/CBMiyAJBVV95cUxOdkhKS3V6YnBZSklMNllYci1zU1dheVJ6U1pHbTI1ZGNjQlB3empmQktqel9BNjZmNktGQ3lEd2NGa2JWNUltaVBNdWVQTnR4WFozXzNnQVpMbjdIRTFjb0pzTGJQd1V4ajdFV2tVMWc3T3FFU1Fwc2ZldUd0bUtubnJpczdHSnQ4SFNnZVpyVWhHVGpzdkNKNEgxQlNud05sRGN3bUxlSkNHeGxBRHNFMHVzdFg3dGY2Z0lJU3hvQllDZldsOG9zdDVKSU9TcEhOem94djF5YVJHZC0xck8tYi0xWlFBWTVPQndCdVBsWUFDNXlNRTVic2tkNVltbmhac1VEQ2RxQThCVEhBLUNJNFB0c2xuaDdzQjRVZm9BWFhqYS1hc2hiTEVsX3d2YlhvemNTcHYzRTVWeENGcjdPc3VtT0dHUzd6?oc=5；https://news.google.com/rss/articles/CBMi1gNBVV95cUxQc0ZOZFdwdThuUGZOMC1Lam5uaHE2b3RxQ0JXSUJnSDA3MF9NOVpRTDBSUXoyMXgyOVdQa0RYcXVCZlBkQ2VJbHpEd1E1YVdTdzVqc0ZBMUVpeUxKcDZXaldUbFQzOEFNVWdXRGFjUVR0ZG5fX3E4eFpVbmtaYWJ3MEFNM3REQVJBUU8xbHhlN3dPT19YOGlVSGQwM0JHVHdnMzhGQmpHeGw3Vlo2ZFJoeWZnUUppbjlmZTU3OV9hQzAyS0IwcnEtcWc0bEk1eGdoSUJJcVlBa3UwaFhXeFpMdDVHU0c1azBXUGstV0RGOHRZNU9OTWtfNm1leDBsZ2Z1Q1ljV1NkWU1RYzM3SHNXdm9aX2hqYnA3VlREcjlENFUwelR6ZWtDU1I4UG5hVmRqbHlQQ18xOEFyWnFPREw3SUpwXzZ3M2JVOWExTHN5T0dWQjBBb1dJYTdINGFYZFpzVlBFOEttanFaTkxfbHNvTUgzMUg0dmxqczZWanN0b0VPVkdTUFZ4dVdJUWl4bDBYS29iS2ZwV1cyYkdjUVhRc1FLMXRpSUIzalRkbzJ2R2FfeHc4b1VvVGVjemUxTFFwTVlKYldlOXN4dHllSE5kM0g3V1BCQQ?oc=5。 同一埋伏槍案，一篇報三重逮人，另一篇續報羈押及事前練槍證詞。",
+          "candidateSource": "auto-edge"
+        },
+        {
+          "pair": "twnews-1bzgxuw|twnews-i8pslf",
+          "evidence": "https://news.pts.org.tw/article/826826；https://news.ttv.com.tw/news/11509120002200W。 同報男子在桃機國泰休息室挾持實習生，一篇記受傷、一篇交代動機。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-1xksitw|twnews-csqavi",
+          "evidence": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBqZXpHUlFmY0hOVm5wSzdVNW1HbVY2dHVTakR4VzQ4NmRDRm1HdnhYU2dmX0wySnpBMzlCNXNtNHQ1ZmwxUnlwTzdVdkRyTjFjdHlJS01UWFJMaE44?oc=5；https://news.google.com/rss/articles/CBMiUEFVX3lxTFBUS0dCYjF3WGQ1MDV3QjlhZkoyRnFKaXdwdzRmRUJkSjJKaC1yMlpXR3NlYkFmMkhia2hjeVdrLWo2T1M1Q1JnbGlRX0pWaFY2?oc=5。 兩篇均報誠新綠能與新光國際投資涉同起 47 億元詐貸及董事長被羈押。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-1rppu1m|twnews-fu0r3",
+          "evidence": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBVZXpha21QOW1xTV9mYzdpazlnUEtLMlBEeTgtUDF6azZfczI2RkJIbTJKYXhHY3RLdzBXN3RPN2M0QV9ZMHV0djd4bUxsUEU?oc=5；https://news.google.com/rss/articles/CBMibkFVX3lxTE9Rb2lqVWdveGdpVUoySnFEV3Fzb3lsaVh0NHVJSG1ld0xwelQ2T0xVTUN3bzVOVGhTS21hYXFRMm5qa082QkZ2cW9SLWE5NFdiSnJ0cndBMUE5VHlTX0RvcE5jdlpZRnBXNkk2cTlB0gFuQVVfeXFMT1FvaWpVZ294Z2lVSjJKcURXcXNveWxpWHQ0dUlIbWV3THB6VDZPTFVNQ3dvNU5UaFNLbWFhcVEybmprTzZCRnZxb1ItYTk0V2JKcnRyd0ExQTlUeVNfRG9wTmN2WllGcFc2STZxOUE?oc=5。 兩篇均報警政署專員被控違規查詢及洩密，檢方求刑均為六年。",
+          "candidateSource": "auto-cluster"
+        },
+        {
+          "pair": "twnews-15vxsxc|twnews-1j3ljg1",
+          "evidence": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE53Wkx0OHR6RWhabU9wN29wQ0RNZHZnZkRZaGxjS3lsa0VFTGQzQU9aTGlZZmNOZ21ORGs3b045LW5Ob3hRWi1Zd0ZPb0xOalVFLVNvUndQNW8yUHZL0gFiQVVfeXFMTTU1c3laa1c4bkJHY3lZRmx1dkh1SmpKcUQ1QzlTaHYtZUV4S1gzcjNyRFFLNVJvbk9ZOVotLVEyYmU5a1hqd2t1ZmR3Wk1GT25uS2pERjBueTQxTUlFN2Z3VEE?oc=5；https://news.ltn.com.tw/news/Taipei/breakingnews/5572019。 同一陽明山命案，聲請羈押後另一篇報法院裁准，並補述嫌犯曾報失蹤。",
+          "candidateSource": "same-region-unlinked"
+        },
+        {
+          "pair": "bench-cna-202611130163|twnews-1r3qjmj",
+          "evidence": "https://www.cna.com.tw/news/asoc/202609130186.aspx；https://www.cna.com.tw/news/asoc/202611130163.aspx。 中央社 9 月報法院就 9 月 12 日桃機挾持案裁定羈押，11 月報桃檢就同一國泰休息室挾持實習生案偵結起訴。",
+          "candidateSource": "source-supplement-cross-month"
+        },
+        {
+          "pair": "twnews-2mc2pu|twnews-yq8995",
+          "evidence": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5EME9neThTb3NOaElQQVY4T05fRWJTeUd2N0M4b2R2UENWb1pXV1hiUlFKdzRQVjJ2clB2RDJhbE4tRFRTZmVxdGpyYi1QVURuSERwcGRscTB6Q0NrQUhwT3o3YS0tamh5RHpySGo4TlVwb2hJSHNZbjZTUGI?oc=5；https://news.google.com/rss/articles/CBMirANBVV95cUxPd1lmTkd0UWZ4a0hXYmEzcHlWUzd5N0YyazNhRFRqZEpKejRoZ3NpaEd6YkRKNWhsdUdtTExwTnNEQ2tqWlBERm43a3RURWhNaU5xajFHUWhITElkVGZTWXNhNEl0VC1hZGEwTkNReXRFT1hKMFoydnkzcTlSbnE2YzczbFRtaWZGQkJBeUkxTk9HLWpwUk5fVDN6WEJuR2k4YUlYUFFBWW42a1MxMEoyNU1JYjlKcVNzYklMdGIxMTFRWFprMUdZckNlTno2ZXF1WTdmY1o3M2tjeGZJWl9nUDVEaGdzVUZJVjhMN1FwcUZ1ZUhTNGpubkx6NzZ2b1F1Xy1RaUFUQVVOR0VQazBKQmo3U2JxVmE1Wi1MWTZxRTBqNGlONVN1dmxwcUFrZG9KeE1FR0VFQzNoaVNqZ2dQdTFyb0k0XzlDV0FmMURXbDVFTHVyTG1iWXJjMGJCZjQ0TmVwM1R0V2xqRTVHNXhtTmpJUnRLZk5OQ2ZXcUVJcGlucEE4MzhubElMVWtGT0hlZVpYLUZ1LXFzcmJVclFWMC10QjFvRWJNTzNzRA?oc=5。 兩篇同報廣州大學城商場女子遭持刀襲擊，標題指同一人眼部受傷。",
+          "candidateSource": "source-supplement-unlinked"
+        },
+        {
+          "pair": "twnews-1owtan1|twnews-cpydbe",
+          "evidence": "https://tw.news.yahoo.com/%E8%B2%B7%E9%BB%9E%E6%95%B8-%E6%8A%95%E8%B3%87%E5%8F%A4%E8%91%A3%E9%82%84%E6%8A%B5%E6%8A%BC%E8%B2%B8%E6%AC%BE-65%E6%AD%B2%E5%87%BA%E5%AE%B6%E4%BA%BA%E5%B1%A2%E9%81%AD%E8%A9%90%E4%BB%8D%E6%83%B3%E5%8C%AF36%E8%90%AC-091000506.html；https://news.google.com/rss/articles/CBMirAFBVV95cUxNQXVmd3cwanplR3RkUlN3ejZOdHlJZTYwNjk5bER3ajJkbEFCMmJMV0dOYnd1S0xBM0pDNkhGN2dRNEhfSU9ST1JDRktReTZVYThVUVV3aVQ4YktjdUc1YU92VXF1T0Y4cWZiOWZrQ0djWWtjNDNHNUJ0eldyemMtQmZkU0ZJeXFmV3UybjZtM2JkMzFwNkNVeVVwWUdGcHg0QmlPQjRqYlVfRk5V?oc=5；https://www.setn.com/news/1907544；https://www.pbs.npa.gov.tw/ch/app/data/view?module=wg183&id=18740&serno=5ac3161b-0d02-4f57-8d17-c717c3c1c0f1。 新聞與警廣均報臺南阻止當事人為核貸再匯 36 萬元顧問費這一節點，警方為第四分局華平派出所。",
+          "candidateSource": "source-supplement-unlinked"
+        },
+        {
+          "pair": "twnews-1g9r1z9|twnews-1myw9dy",
+          "evidence": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5ZeTdxZGV6N2JpN2RtVDRCNVUtMVhZUkhUV2d5aHlRTnhjN3VjajZDSGtFaUdPWEgybzExNGdxZkJBbnRrbHd1UnNLS0swSmNoNlE?oc=5；https://tw.news.yahoo.com/%E9%AB%98%E4%B8%AD%E6%A0%A1%E9%95%B7%E8%A3%9D%E9%87%9D%E5%AD%94-%E7%9B%B4%E6%92%AD%E7%9C%8B%E5%A5%B3%E5%AD%B8%E7%94%9F%E8%84%AB%E8%A1%A3-%E6%83%A1%E7%8B%BC%E8%BA%AB%E5%88%86%E6%9B%9D-043007475.html；https://www.mirrormedia.mg/external/mirrordaily_85299。 兩篇同報美國西維吉尼亞州高中校長涉嫌在女更衣室等處裝四台攝影機，被學生提告。",
+          "candidateSource": "source-supplement-story-alias"
+        }
+      ]
+    },
+    "excludedNonHuman": 0,
+    "splits": {
+      "tuning": {
+        "evaluated": 26,
+        "uncertain": 0,
+        "uncertainRate": 0,
+        "sameEvent": {
+          "tp": 5,
+          "fp": 0,
+          "fn": 4,
+          "tn": 17,
+          "precision": 1,
+          "recall": 0.5555555555555556
+        },
+        "falseMerge": {
+          "count": 0,
+          "total": 17,
+          "rate": 0
+        },
+        "missedRelation": {
+          "count": 4,
+          "total": 9,
+          "rate": 0.4444444444444444
+        },
+        "examples": {
+          "falseMerges": [],
+          "sameEventFalseNegatives": [
+            "twnews-15fa9lu|twnews-19ziagu",
+            "twnews-10t7e23|twnews-8xamus",
+            "twnews-18n1sje|twnews-1l4u9dk",
+            "twnews-1rppu1m|twnews-fu0r3"
+          ],
+          "missedRelations": [
+            "twnews-15fa9lu|twnews-19ziagu",
+            "twnews-10t7e23|twnews-8xamus",
+            "twnews-18n1sje|twnews-1l4u9dk",
+            "twnews-1rppu1m|twnews-fu0r3"
+          ],
+          "falseMergeSources": [],
+          "sameEventFalseNegativeSources": [
+            {
+              "pair": "twnews-15fa9lu|twnews-19ziagu",
+              "evidence": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1ZMExNTVFRTTJISXQzakJHUGVjWnFzUmhnZTlRM2FqX2NaYzhCb00xbEpSZl9GZGNHYWtTWUhfNVpVblJKZVc3LWJ5c01WSzUwaERUYzJn?oc=5；https://news.google.com/rss/articles/CBMic0FVX3lxTE82ZE9NX3o4aUxLZ3hfanI4ZE9TZDA0ZF9MalJ3eDczUzFSb2ZHOHpUZTUyVUtsOVVGYWFLNmhPeXQtUXluYndGQUxiTFZRS2JSLXZkQUpuaGNxSlJLYzZ1emQ5RXNmSk9CWS01U2UyeTRUWHPSAXNBVV95cUxPNmRPTV96OGlMS2d4X2pyOGRPU2QwNGRfTGpSd3g3M1MxUm9mRzh6VGU1MlVLbDlVRmFhSzZoT3l0LVF5bmJ3RkFMYkxWUUtiUi12ZEFKbmhjcUpSS2M2dXpkOUVzZkpPQlktNVNlMnk0VFhz?oc=5。 同日新竹兩警洩密被訴，一篇交代警方資歷，另一篇交代機車改裝業者。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-10t7e23|twnews-8xamus",
+              "evidence": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9fNkxyOFdBb1h1OUZiMElCRHNTMGdfM0s0R19aMjdVY0FLVG5pVTEzVkV3dmd5dk9EZ0dEVHJab1RSZXBUUVdHQnpEb0p3VnpMNkFidncxOXRsZ1dRN3Y1MjBhbHR4OXROOU1Zd2F30gFuQVVfeXFMT182THI4V0FvWHU5RmIwSUJEc1MwZ18zSzRHX1oyN1VjQUtUbmlVMTNWRXd2Z3l2T0RnR0RUclpvVFJlcFRRV0dCekRvSndWekw2QWJ2dzE5dGxnV1E3djUyMGFsdHg5dE45TVl3YXc?oc=5；https://tw.news.yahoo.com/2%E6%B4%BE%E5%87%BA%E6%89%80%E8%AD%A6%E5%93%A1%E5%89%9B%E7%95%A2%E6%A5%AD%E5%B0%B1%E6%B6%89%E6%B4%A9%E5%AF%86-%E7%AB%B9%E6%AA%A2%E5%81%B5%E7%B5%90%E8%B5%B7%E8%A8%B4-093911161.html。 兩篇均指新竹新湖分局兩警洩漏路檢資訊給機車改裝業者，同次遭起訴。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-18n1sje|twnews-1l4u9dk",
+              "evidence": "https://news.ltn.com.tw/news/society/paper/1770799；https://news.ltn.com.tw/news/society/breakingnews/5574229。 兩篇引同一 165 統計月份與 505 件紀錄，報導同一釣魚詐騙趨勢。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-1rppu1m|twnews-fu0r3",
+              "evidence": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBVZXpha21QOW1xTV9mYzdpazlnUEtLMlBEeTgtUDF6azZfczI2RkJIbTJKYXhHY3RLdzBXN3RPN2M0QV9ZMHV0djd4bUxsUEU?oc=5；https://news.google.com/rss/articles/CBMibkFVX3lxTE9Rb2lqVWdveGdpVUoySnFEV3Fzb3lsaVh0NHVJSG1ld0xwelQ2T0xVTUN3bzVOVGhTS21hYXFRMm5qa082QkZ2cW9SLWE5NFdiSnJ0cndBMUE5VHlTX0RvcE5jdlpZRnBXNkk2cTlB0gFuQVVfeXFMT1FvaWpVZ294Z2lVSjJKcURXcXNveWxpWHQ0dUlIbWV3THB6VDZPTFVNQ3dvNU5UaFNLbWFhcVEybmprTzZCRnZxb1ItYTk0V2JKcnRyd0ExQTlUeVNfRG9wTmN2WllGcFc2STZxOUE?oc=5。 兩篇均報警政署專員被控違規查詢及洩密，檢方求刑均為六年。",
+              "candidateSource": "auto-cluster"
+            }
+          ],
+          "missedRelationSources": [
+            {
+              "pair": "twnews-15fa9lu|twnews-19ziagu",
+              "evidence": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1ZMExNTVFRTTJISXQzakJHUGVjWnFzUmhnZTlRM2FqX2NaYzhCb00xbEpSZl9GZGNHYWtTWUhfNVpVblJKZVc3LWJ5c01WSzUwaERUYzJn?oc=5；https://news.google.com/rss/articles/CBMic0FVX3lxTE82ZE9NX3o4aUxLZ3hfanI4ZE9TZDA0ZF9MalJ3eDczUzFSb2ZHOHpUZTUyVUtsOVVGYWFLNmhPeXQtUXluYndGQUxiTFZRS2JSLXZkQUpuaGNxSlJLYzZ1emQ5RXNmSk9CWS01U2UyeTRUWHPSAXNBVV95cUxPNmRPTV96OGlMS2d4X2pyOGRPU2QwNGRfTGpSd3g3M1MxUm9mRzh6VGU1MlVLbDlVRmFhSzZoT3l0LVF5bmJ3RkFMYkxWUUtiUi12ZEFKbmhjcUpSS2M2dXpkOUVzZkpPQlktNVNlMnk0VFhz?oc=5。 同日新竹兩警洩密被訴，一篇交代警方資歷，另一篇交代機車改裝業者。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-10t7e23|twnews-8xamus",
+              "evidence": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9fNkxyOFdBb1h1OUZiMElCRHNTMGdfM0s0R19aMjdVY0FLVG5pVTEzVkV3dmd5dk9EZ0dEVHJab1RSZXBUUVdHQnpEb0p3VnpMNkFidncxOXRsZ1dRN3Y1MjBhbHR4OXROOU1Zd2F30gFuQVVfeXFMT182THI4V0FvWHU5RmIwSUJEc1MwZ18zSzRHX1oyN1VjQUtUbmlVMTNWRXd2Z3l2T0RnR0RUclpvVFJlcFRRV0dCekRvSndWekw2QWJ2dzE5dGxnV1E3djUyMGFsdHg5dE45TVl3YXc?oc=5；https://tw.news.yahoo.com/2%E6%B4%BE%E5%87%BA%E6%89%80%E8%AD%A6%E5%93%A1%E5%89%9B%E7%95%A2%E6%A5%AD%E5%B0%B1%E6%B6%89%E6%B4%A9%E5%AF%86-%E7%AB%B9%E6%AA%A2%E5%81%B5%E7%B5%90%E8%B5%B7%E8%A8%B4-093911161.html。 兩篇均指新竹新湖分局兩警洩漏路檢資訊給機車改裝業者，同次遭起訴。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-18n1sje|twnews-1l4u9dk",
+              "evidence": "https://news.ltn.com.tw/news/society/paper/1770799；https://news.ltn.com.tw/news/society/breakingnews/5574229。 兩篇引同一 165 統計月份與 505 件紀錄，報導同一釣魚詐騙趨勢。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-1rppu1m|twnews-fu0r3",
+              "evidence": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBVZXpha21QOW1xTV9mYzdpazlnUEtLMlBEeTgtUDF6azZfczI2RkJIbTJKYXhHY3RLdzBXN3RPN2M0QV9ZMHV0djd4bUxsUEU?oc=5；https://news.google.com/rss/articles/CBMibkFVX3lxTE9Rb2lqVWdveGdpVUoySnFEV3Fzb3lsaVh0NHVJSG1ld0xwelQ2T0xVTUN3bzVOVGhTS21hYXFRMm5qa082QkZ2cW9SLWE5NFdiSnJ0cndBMUE5VHlTX0RvcE5jdlpZRnBXNkk2cTlB0gFuQVVfeXFMT1FvaWpVZ294Z2lVSjJKcURXcXNveWxpWHQ0dUlIbWV3THB6VDZPTFVNQ3dvNU5UaFNLbWFhcVEybmprTzZCRnZxb1ItYTk0V2JKcnRyd0ExQTlUeVNfRG9wTmN2WllGcFc2STZxOUE?oc=5。 兩篇均報警政署專員被控違規查詢及洩密，檢方求刑均為六年。",
+              "candidateSource": "auto-cluster"
+            }
+          ]
+        }
+      },
+      "holdout": {
+        "evaluated": 133,
+        "uncertain": 0,
+        "uncertainRate": 0,
+        "sameEvent": {
+          "tp": 25,
+          "fp": 29,
+          "fn": 9,
+          "tn": 70,
+          "precision": 0.46296296296296297,
+          "recall": 0.7352941176470589
+        },
+        "falseMerge": {
+          "count": 29,
+          "total": 99,
+          "rate": 0.29292929292929293
+        },
+        "missedRelation": {
+          "count": 13,
+          "total": 68,
+          "rate": 0.19117647058823528
+        },
+        "examples": {
+          "falseMerges": [
+            "twnews-1toi76n|twnews-h30bve",
+            "twnews-1qu46rr|twnews-ekc5kf",
+            "twnews-141b05r|twnews-1plhd49",
+            "twnews-naiok0|twnews-r1u3g2",
+            "twnews-14lk7jh|twnews-1lcjybv",
+            "twnews-1666q8h|twnews-19bg09z",
+            "twnews-13byh9a|twnews-fbb8o9",
+            "twnews-1dn0u44|twnews-1i2y9ev",
+            "twnews-1toi76n|twnews-opkz0i",
+            "twnews-1dyj5yv|twnews-1mqvafp",
+            "twnews-14zhcae|twnews-8a0gr5",
+            "twnews-1x09ydi|twnews-r1u3g2",
+            "twnews-1v19oqu|twnews-h30bve",
+            "twnews-1949peq|twnews-r165p9",
+            "twnews-1a1arsy|twnews-1nmpojx",
+            "twnews-r165p9|twnews-w9kqwi",
+            "twnews-8lygnc|twnews-pv4o6w",
+            "twnews-14lk6r2|twnews-1dyj5yv",
+            "twnews-1a1arsy|twnews-1rkrw2b",
+            "twnews-1br5z7z|twnews-1kf9o16",
+            "twnews-1vs8j60|twnews-opkz0i",
+            "twnews-mxppdf|twnews-t42n99",
+            "twnews-15suwzf|twnews-7ztdmn",
+            "twnews-1mzp46z|twnews-yv2n5b",
+            "twnews-15suwzf|twnews-18mzhf7",
+            "twnews-1p66810|twnews-392wdd",
+            "twnews-10p2szg|twnews-ekc5kf",
+            "twnews-1666q8h|twnews-1i2y9ev",
+            "twnews-1gkmwx9|twnews-opkz0i"
+          ],
+          "sameEventFalseNegatives": [
+            "twnews-e6lrrl|twnews-hmvsvl",
+            "twnews-3fugci|twnews-csqavi",
+            "twnews-16r20ea|twnews-1ioy1lz",
+            "twnews-1bzgxuw|twnews-i8pslf",
+            "twnews-1xksitw|twnews-csqavi",
+            "twnews-2mc2pu|twnews-yq8995",
+            "twnews-18n2lxy|twnews-1sn26f5",
+            "twnews-1owtan1|twnews-cpydbe",
+            "twnews-1g9r1z9|twnews-1myw9dy"
+          ],
+          "missedRelations": [
+            "twnews-e6lrrl|twnews-hmvsvl",
+            "twnews-18n16v3|twnews-o3ufcp",
+            "twnews-1nr25d5|twnews-8a0gp9",
+            "twnews-3fugci|twnews-csqavi",
+            "twnews-16r20ea|twnews-1ioy1lz",
+            "twnews-1gwyu1i|twnews-1i2y9ev",
+            "twnews-1bzgxuw|twnews-i8pslf",
+            "twnews-1xksitw|twnews-csqavi",
+            "twnews-15vxsxc|twnews-1j3ljg1",
+            "bench-cna-202611130163|twnews-1r3qjmj",
+            "twnews-2mc2pu|twnews-yq8995",
+            "twnews-1owtan1|twnews-cpydbe",
+            "twnews-1g9r1z9|twnews-1myw9dy"
+          ],
+          "falseMergeSources": [
+            {
+              "pair": "twnews-1toi76n|twnews-h30bve",
+              "evidence": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBjNHJwQ2ZVZVFRTmRmeW5JYXBpTHpWaDhrd2xidGxNR2t6UFpOMHcyMkphOHhVZVd2T0VWdENiT2RvTjNkSEFseVdXY0VLWU51TEItMnkzOEF6cWlH?oc=5；https://news.google.com/rss/articles/CBMirAFBVV95cUxPUjBuY0J5Z2RYd013SU9YeUFNY0x2SGtqdE15TkRqS0JUeG9iVG03V0lxWnBCVW9RbmRaZ04yU0d4NUx4cUJRYmdIcm5NR292ODhQSm0zM1Bac1JfMDUzYkEzcEZjbko4VVBmeEZYbTRDTDhPazY3N3hNaU96WGJPNmRQSFJFSkpGSWxYTXFZb1FVU1d3c2ZTSzFlNmx0WDg0MmYwQ0pTX2UtUlho?oc=5。 警方初報水源路女子中彈、尚在追查；另一篇追加丈夫涉案被捕。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-1qu46rr|twnews-ekc5kf",
+              "evidence": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9KS1Y0OFkwNmtxY09SbHBSMktVMi1mVkpqLUFQeDdHZllBN1p4TU95TGRmYjI1ODdtNFhibFEyN2N1MnR6ak55ZmpGd0N5U2pkdmtVZ01R0gFWQVVfeXFMT0pLVjQ4WTA2a3FjT1JscFIyS1UyLWZWSmotQVB4N0dmWUE3WnhNT3lMZGZiMjU4N200WGJsUTI3Y3UydHpqTnlmakZ3Q3lTamR2a1VnTVE?oc=5；https://news.google.com/rss/articles/CBMiYkFVX3lxTE5FaFA0dGhfSFdDM3N3Y2FpRVE1OFRvOG1UNmtObk1qdTZSYlc0VG43WGVpQjJOR3hJWGtWYlJIb3Jnb2RLOFBQY0xSQ215MFR0cDBpaGxtOVhLX2RHdnVSU0x30gFiQVVfeXFMTkVoUDR0aF9IV0Mzc3djYWlFUTU4VG84bVQ2a05uTWp1NlJiVzRUbjdYZWlCMk5HeElYa1ZiUkhvcmdvZEs4UFBjTFJDbXkwVHRwMGlobG05WEtfZEd2dVJTTHc?oc=5。 同一國中旁槍擊，先報女槍手被捕，另一篇另報教育局的校安應對。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-141b05r|twnews-1plhd49",
+              "evidence": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5GTDRzeHdMVGVmbHVweVBicjRQRzg5Wkc2VUV6amk1Y1FFeUFDaTJSUnBwSDlCck5CcVgxYUdVRlVmeDh4U3JHam0ybFowQi1NSE1IazVBaE54T2Fsa051aEVNUWVIZXJI0gFuQVVfeXFMTjBhb0N3MGYtQWk5SWJHRU9lLTZwc2kxV1o5M01UV3p6LVhqcWhZZ3hJMGxVbmlDYVVYYUoxZktIcXlDVERRU0hhQlp2MHpzc0VMb2pTRjhDQmc0MXBDZXpJTEsyS3hzcU93aVA0cHc?oc=5；https://news.google.com/rss/articles/CBMijgNBVV95cUxOSVdfQlFxeWpPVlNBV1VaYUNqVjVsdHhTYVJKa0hxY2FiXzlBOGJSTUp4V1hqVmpya0s1OFoweGhOZG1fcVRhRnFLb1FUempEWkY3emJjVDhXRkQzeVoydUxlY2c3dGlaTjQ1OE1reDB1X08zQ3lleEQ1MjVUU2JRTkNoaEdIZnB5dTh6bDhQaEhWeW9xRWVIdzdtYlhCZkdHM2Y1bW5veEdnUjY4RGp0Y2tqNjdMTFMyZXhqaHNRd0RRUGNtZnhIcElxY0Z1MHgtcF9XcFJsakxOY2RlQlhQSXliUk44azY1c2hmMXZGejdjM3BNS3NmclpYNTdmQ3Z0TVVvcFRNMjFrWXk5WTdXV1VsMUo3LWI1YWpnWHZ1cjFMZlhUZzhBVkhHRjdNMWtLWjdSLXByUG9TSjlZR2p2aW1ES3hmQXdGMXcwcWRJQkJjeENCeHVqOU5aY010S2ZScVhDbzVIRkZHSjVFVVZEVkcwemVnNENZUlp3bUp4bXQ3SUNLVTB3SFpaTW1fZw?oc=5。 嘉義查獲同一車手與收水手，報導重點分別為拒檢後被捕和後續法院羈押。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-naiok0|twnews-r1u3g2",
+              "evidence": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE5vU1JFeWUzajhjcUM4TEpNM0VjS1dxLXk3SktONWQ2VnNOSkVBYmpIeDAyU1AtVDNLemxiQ1dyUTJFX1d4LVYxLdIBTEFVX3lxTE9HYzhDaDBBSWlxcGplZ3V2Y1NJNHdfVXJaQVp5aDNmSEJ4RXU2OTJLdlNmbTR2YnFmSi1VWnVzSXlNeGdUcjBWR1RkUGY?oc=5；https://www.cna.com.tw/news/asoc/202609120205.aspx。 同為陽明山棄屍案，檢方聲請與法院准予收押是先後程序。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-14lk7jh|twnews-1lcjybv",
+              "evidence": "https://newtalk.tw/news/view/2026-09-13/1059532；https://news.google.com/rss/articles/CBMib0FVX3lxTE5NYUtrT2VWV0VDazY5VjIyNXhqdlZJcDNEcU53TWVmYks3YnQ0TDNxLTNvUHNaNXN0cmJNeDd4ZG53empjZ1ZRdlNTSHpjVThDUW9lejFzQnlibEluYXBNb0V0X3dhTmI3Qmh2aUxhbw?oc=5。 同一桃機實習生挾持案，桃檢聲押與桃園地院裁定是兩個程序節點。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-1666q8h|twnews-19bg09z",
+              "evidence": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9tZEI4MjltVDFwMWRaTjB4eTV5b0h6RThqRG5rUnlLMGJZbTNIVUVmZnRKOUFIcEtaVGlhdWJYejRLWXl0Q25RNkVWSdIBS0FVX3lxTE9tZEI4MjltVDFwMWRaTjB4eTV5b0h6RThqRG5rUnlLMGJZbTNIVUVmZnRKOUFIcEtaVGlhdWJYejRLWXl0Q25RNkVWSQ?oc=5；https://news.google.com/rss/articles/CBMijwNBVV95cUxNVjNqd3NUT0ZUbVE0YTczblNCelluSEM5QkdGTFAxcnV1UEl0NzdHbEJUdHBmMERmQ2JGajM2OGdVU1JhaVBVa25YU1lhM0xpalRXM0VNcEh5ZjQ5YmJDNjIxVzFwUV9xNDEzcnVzSEJ3RUpsU3hyWldxbHplRmpGUFA5ZWZVUlBTdjRZaHRBTExDQnpyZ0NHX3pkT3VaSWV1dVZzX0dHOTF1aTBuVVNLVndtMlYzUmlLUWw2V0NucEVNdmtkQ05keWJWcUFncXdTczBmaDdFR2RydEs4NTVwM3Bmc25wUXVHX0pNQlQxQ19TcERVU0tEd0lJOFZ0elZGYjhnOFdpbjFvWGhUUUMwSWFlM0NiX01rSzdidklwRm52bnRSYnFTczRNRnNid1VmUnF1UlNiaTE0N2E0X3VOcnpuWlY2UW56TDF6ME9BWDAtQXo4UU1taE91T0tvUldIbTZoLXB3Y2VqZGxrT29zc3ViZ1ZzRXVaQzBKeEZfVG5iOW54ZFpTVEZWNmZvaWc?oc=5。 同一臺北槍案，女嫌移送複訊與警方回應鄰校維安爭議各是後續進度。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-13byh9a|twnews-fbb8o9",
+              "evidence": "https://news.google.com/rss/articles/CBMibkFVX3lxTE4zMUZUdzVrcDI5a2tSYkNXaUdOOGwtd19uaHhWdjVJUmF2M0FhSWFCRW5McTRDT1VDTEFUUnM4N3ZjcDV4c3BXbUVlc2UwalJzQ0pwd0pzRnllX1J6SFYtY0c5ZlJLTWN0RS1ZdXlR0gFuQVVfeXFMTjMxRlR3NWtwMjlra1JiQ1dpR044bC13X25oeFZ2NUlSYXYzQWFJYUJFbkxxNENPVUNMQVRSczg3dmNwNXhzcFdtRWVzZTBqUnNDSnB3SnNGeWVfUnpIVi1jRzlmUktNY3RFLVl1eVE?oc=5；https://news.google.com/rss/articles/CBMiowJBVV95cUxPWTI1dUpfb2pFRHIxbGFjRDJuWWpuQ1pVaTRmbHVXRnNDcVd5clY4VmJyUHpURlAtMEhJREx5S3RoeXVLTXZlN2hmRFdvNXJIalZ4UjNxTXlTWk1OTzlTWFg5WXJvX1JjcDllWmFMQVBrMlZGUFVFRTRCSnUtV29SMHk0dDNmX1JSRlM5eVVPMHoxOHpNWEVCU1FhOVYwa25iOUNDX25JMkdsODU2SkRWWHNGSmk4WU5aZlctZGVQT2tqV2V1RF9TbFpMejBQZm9rVnZEUTdlYU8tQ2d1U3lDZGlEYzN3SS1RYWM5ZDNMVVN5TmdZbTdSbWRPQmJicjg4RFRMVnBHM0Itb1h2VWtubmlScHhxQ3VaNkc3N2JGaGhCaXM?oc=5。 同案中一篇關注丈夫已被捕、女嫌待追，另一篇關注警方事後說明通知校方。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-1dn0u44|twnews-1i2y9ev",
+              "evidence": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNNTljT1FtS19OaTFSTjhvM2hQXzBtUUtmd1NpcWdNUDN4cHhFLW9pMk5sbjlpZzNVdkUxTExWbm1SbmtiSVBTS1NOTEp3SWJ5eHNQa1dhOXZnaDZlbXQ4Ty05dmJLaDhvQ0pZa2lSMDlaYm93b2ZMUC1lOVJyRW83SnlWNzRsZVB4b0E?oc=5；https://news.google.com/rss/articles/CBMi1gNBVV95cUxQc0ZOZFdwdThuUGZOMC1Lam5uaHE2b3RxQ0JXSUJnSDA3MF9NOVpRTDBSUXoyMXgyOVdQa0RYcXVCZlBkQ2VJbHpEd1E1YVdTdzVqc0ZBMUVpeUxKcDZXaldUbFQzOEFNVWdXRGFjUVR0ZG5fX3E4eFpVbmtaYWJ3MEFNM3REQVJBUU8xbHhlN3dPT19YOGlVSGQwM0JHVHdnMzhGQmpHeGw3Vlo2ZFJoeWZnUUppbjlmZTU3OV9hQzAyS0IwcnEtcWc0bEk1eGdoSUJJcVlBa3UwaFhXeFpMdDVHU0c1azBXUGstV0RGOHRZNU9OTWtfNm1leDBsZ2Z1Q1ljV1NkWU1RYzM3SHNXdm9aX2hqYnA3VlREcjlENFUwelR6ZWtDU1I4UG5hVmRqbHlQQ18xOEFyWnFPREw3SUpwXzZ3M2JVOWExTHN5T0dWQjBBb1dJYTdINGFYZFpzVlBFOEttanFaTkxfbHNvTUgzMUg0dmxqczZWanN0b0VPVkdTUFZ4dVdJUWl4bDBYS29iS2ZwV1cyYkdjUVhRc1FLMXRpSUIzalRkbzJ2R2FfeHc4b1VvVGVjemUxTFFwTVlKYldlOXN4dHllSE5kM0g3V1BCQQ?oc=5。 同宗螢橋國中旁槍擊，一篇焦點是警方澄清逃逸路線，另一篇是兩名涉案人落網。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-1toi76n|twnews-opkz0i",
+              "evidence": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5iNERCMHBOQkNoNzFCS2JuV1M2MzRvM1g0WFpZSVZUS0JMZ0o3N1oxMTd3YnAxNHpzRDN3U29vX1hNS0FPY0lBRkdnV200NE1LTHJJ?oc=5；https://news.google.com/rss/articles/CBMirAFBVV95cUxPUjBuY0J5Z2RYd013SU9YeUFNY0x2SGtqdE15TkRqS0JUeG9iVG03V0lxWnBCVW9RbmRaZ04yU0d4NUx4cUJRYmdIcm5NR292ODhQSm0zM1Bac1JfMDUzYkEzcEZjbko4VVBmeEZYbTRDTDhPazY3N3hNaU96WGJPNmRQSFJFSkpGSWxYTXFZb1FVU1d3c2ZTSzFlNmx0WDg0MmYwQ0pTX2UtUlho?oc=5。 警方初報水源路槍擊；另一篇更新涉案兩人遭羈押禁見。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-1dyj5yv|twnews-1mqvafp",
+              "evidence": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBKZXlPZVNqMnpUVUhkMWVFWExUeWhwVXhpMkctM1hhbTVqWkdHT2xmUlRBQU9xYXdOcHE1b3RXdEdDWUdWX1JoOUtEVi1xZ0nSAVRBVV95cUxPamdERUtWWHJHQ2Rac0k5T1NaSzdmY2RYRHc4MUpCLVJPRXRhbHppVEEyRFQxNDJSYWlqa3E3TndtY282V2FNN3p0MHk4QkFCVm9uT04?oc=5；https://www.cna.com.tw/news/asoc/202609120181.aspx。 同一槍案中丈夫在泰安休息站被捕，另篇報後續聲請羈押。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-14zhcae|twnews-8a0gr5",
+              "evidence": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBIRFJOWDdfV3h6ZmFYNkJscUgwN2xPYVpRZW16QlJJcUdXT0RKRnVJY185R2h3Q29HeEgxRmRrMHZWUnBHOVdiLTU0eXJtZWxxVnU5a2FMNGhvUUVMNmhv?oc=5；https://newtalk.tw/news/view/2026-09-12/1059348。 同宗槍擊，一篇重建接應逃跑過程，另一篇續報丈夫羈押與女嫌移送。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-1x09ydi|twnews-r1u3g2",
+              "evidence": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE81enk3b1hPYjhlM2x4V2dCR0w3OG5JTzVtQWExZVUxbUgxWXptY21mWktzZlhCYVZrNFFSdmJUWG1waXpiUW1jZ3J3Snk1c3lsRkpzUUszV2dDa2U1Mm9lZ01n0gFiQVVfeXFMTzV6eTdvWE9iOGUzbHhXZ0JHTDc4bklPNW1BYTFlVTFtSDFZem1jbWZaS3NmWEJhVms0UVJ2YlRYbXBpemJRbWNncndKeTVzeWxGSnNRSzNXZ0NrZTUyb2VnTWc?oc=5；https://www.cna.com.tw/news/asoc/202609120205.aspx。 同一陽明山棄屍案，檢方先聲押，另一篇報法院收押。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-1v19oqu|twnews-h30bve",
+              "evidence": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5BSGJyN2N0eHI3VUd6NlBxaEJJZ1R1VkZBWnFrWDFMVlRsaXRHM2tQbVFaVGJpZlBZc3lPYW16eVptdzFFUTFJcktEeUhUQUJPY2poREZ4WWgyWlNsOHfSAUtBVV95cUxPUzVYRjhucDl3Y29DZWQzWWZ3eUZZSFM2SkRxMUtjaXhCLTJyZEl1Rzc2VlR2Vl9zd2UxNFlGXzlpa2tFTzdDcmJSV2M?oc=5；https://news.google.com/rss/articles/CBMiXEFVX3lxTFBjNHJwQ2ZVZVFRTmRmeW5JYXBpTHpWaDhrd2xidGxNR2t6UFpOMHcyMkphOHhVZVd2T0VWdENiT2RvTjNkSEFseVdXY0VLWU51TEItMnkzOEF6cWlH?oc=5。 同宗水源路槍擊，一篇仍追女嫌，另一篇報女嫌已被移送複訊。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-1949peq|twnews-r165p9",
+              "evidence": "https://news.google.com/rss/articles/CBMib0FVX3lxTE8wbk9VdmZHYXBDV2RZREsxaXg4WlI3STVKMUF2WFl2dXpOY1hUOW1zbXdfblVwZ2twTHFTajU3Qy1FRDN2Qk1FTGNtVE9Cc3E0YUphaHN6czNycTBmVkFSZGJRVk1aTUhsRkJXMVBYNA?oc=5；https://news.google.com/rss/articles/CBMiUEFVX3lxTFBWdEZHOERIUlZERWhhOGJFN2dzWndWZDJIWWpiaDNYOFRSXzRaWGZYRXkyTmVxNEgxVl9yWGlaY2xndnAwb2xjbkhrSzVXQ1FR?oc=5。 兩篇同報中正區女子遭槍擊，初報僅懷疑丈夫為槍手，另一篇更新丈夫涉買兇落網。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-1a1arsy|twnews-1nmpojx",
+              "evidence": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5tU1h1eDlXRThSaG9TSlVteHZjNm1PRG9RcmpfeFNSdThZbDZDS3N0aGxCLXNHX3V5eGJGS1NIUXI1Rkwtb01nOWpuQkYybEpIZUxWXzlxTHpxaVdVOFhjTTFkaW03WGxHcWdhaGVBdmZkdkdJUzJyVjdVbnh6RDA?oc=5；https://news.google.com/rss/articles/CBMi6gJBVV95cUxOMFlSWTVxaDJsZEIwTFd1azk5YTEwM0t3alRBVlRZZzcwVnEyOVNqMi1EZU5OcFprbjlCdzA5VUNnODVJTTMzNVdwQ0hJQ3hYS05rOGJtYnlNbUJRVXR2UjlwdWdQVWNjMkI5RmJVN1hJUzJwZy1sV1luZTJJMnIzNG54QlN2M25qcnItM3R5TS1JNERKZUFqcDRZcUxsV0luRURnRExBYUVSZHRmbnhJampHSFVCMFpoWmtOaC05aHoyTnZyMWpaT0Y5MW1weEtJdU5NSWpkRkRvZjNCSVpHaEhIYnl2Tm9MWkNvcjdVWktOR18zWGFnaDVnUlhlVVVtVXUxMXp4SFNWWHhYM3BKMG1BVVlKNnc5OWtTV3BUOUlRR2NNZVhfRVh0ZUUwV2xTOGtRbHlKQVdjamZqZFNiY0g2eFNMZzdNVDBjbk5TWmpNUHVqQ0wxeXJwa3J3UDhScU42bzhpQWtlZw?oc=5。 同案一篇報警方通知學校及破案，另一篇報檢方聲押女嫌後法院裁准。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-r165p9|twnews-w9kqwi",
+              "evidence": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBWdEZHOERIUlZERWhhOGJFN2dzWndWZDJIWWpiaDNYOFRSXzRaWGZYRXkyTmVxNEgxVl9yWGlaY2xndnAwb2xjbkhrSzVXQ1FR?oc=5；https://www.cna.com.tw/news/asoc/202609110341.aspx。 中正區槍擊初報女子近距離中彈，另一篇續報逮捕丈夫並追槍手。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-8lygnc|twnews-pv4o6w",
+              "evidence": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE91S2NvaFJkVldZZ25jZlhZMnphRUdyNVl5ZlRUSFE0bjNPQTJ0Mk44a2ppVFlBUkU5RnJidlpUaEl5Q201Q1FRUkp0WVjSAUxBVV95cUxPdUtjb2hSZFZXWWduY2ZYWTJ6YUVHcjVZeWZUVEhRNG4zT0EydDJOOGtqaVRZQVJFOUZyYnZaVGhJeUNtNUNRUVJKdFlY?oc=5；https://www.cna.com.tw/news/asoc/202609130066.aspx。 同一槍案，一篇報教育局針對鄰校所作回應，另一篇報聲押女嫌裁准。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-14lk6r2|twnews-1dyj5yv",
+              "evidence": "https://newtalk.tw/news/view/2026-09-13/1059452；https://news.google.com/rss/articles/CBMiT0FVX3lxTFBKZXlPZVNqMnpUVUhkMWVFWExUeWhwVXhpMkctM1hhbTVqWkdHT2xmUlRBQU9xYXdOcHE1b3RXdEdDWUdWX1JoOUtEVi1xZ0nSAVRBVV95cUxPamdERUtWWHJHQ2Rac0k5T1NaSzdmY2RYRHc4MUpCLVJPRXRhbHppVEEyRFQxNDJSYWlqa3E3TndtY282V2FNN3p0MHk4QkFCVm9uT04?oc=5。 一篇報丈夫在泰安落網，一篇接著報同案女槍手被聲押。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-1a1arsy|twnews-1rkrw2b",
+              "evidence": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5tU1h1eDlXRThSaG9TSlVteHZjNm1PRG9RcmpfeFNSdThZbDZDS3N0aGxCLXNHX3V5eGJGS1NIUXI1Rkwtb01nOWpuQkYybEpIZUxWXzlxTHpxaVdVOFhjTTFkaW03WGxHcWdhaGVBdmZkdkdJUzJyVjdVbnh6RDA?oc=5；https://www.cna.com.tw/news/asoc/202609120080.aspx。 臺北槍案同一逮捕進度，另一篇另報警方通知鄰近學校的後續說明。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-1br5z7z|twnews-1kf9o16",
+              "evidence": "https://www.cna.com.tw/news/aloc/202609140252.aspx；https://tw.news.yahoo.com/%E5%8C%97%E5%B8%82%E8%A1%97%E9%A0%AD%E5%85%AC%E7%84%B6%E9%96%8B%E6%A7%8D-%E4%B8%88%E5%A4%AB%E8%B2%B7%E5%87%B6%E7%8B%99%E6%93%8A%E9%99%B8%E9%85%8D-%E5%A5%B3%E6%A7%8D%E6%89%8B%E4%BB%8A%E6%97%A5%E4%B8%8A%E5%8D%88%E8%90%BD%E7%B6%B2-042419581.html。 同宗鄰校槍擊，一篇續報女槍手落網，另一篇報市府回應校安質疑。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-1vs8j60|twnews-opkz0i",
+              "evidence": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBZNzZ1MGM2UWJDWDJmQ01LS3FwOVBMaTVBc0VFMmlxellqOXhHRHB3eXotWVJ5Mkh0Nm0xRDNzTWRpdUEydlR4ZzJuRzNnY0htVGNyNWhMbFTSAV5BVV95cUxNMmdiS2lDTGg5VHV2SmJxV1Z0U3B5aWZFTDM0ZHRSaUx6ZEdWM2ZwUTUtcWJYYnIwYm81X3c4WUJ0YUxRRDhnbDNiRWx3V1lEQ2dTUVNyT2dERkQwQU1n?oc=5；https://news.google.com/rss/articles/CBMiU0FVX3lxTE5iNERCMHBOQkNoNzFCS2JuV1M2MzRvM1g0WFpZSVZUS0JMZ0o3N1oxMTd3YnAxNHpzRDN3U29vX1hNS0FPY0lBRkdnV200NE1LTHJJ?oc=5。 同宗槍案，一篇報丈夫與女嫌被查獲，另一篇更新法院羈押兩人。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-mxppdf|twnews-t42n99",
+              "evidence": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE42MmR5UFNMNmV4NTk3aHRoMTFJQjI0b2FZaGVfUXQyUmtSaU9KUUppTVZFMlJ6NHhENUg3NkhMejVibzc2a0drU3ZoVEZ2a3VUS3dtWXVqdw?oc=5；https://news.google.com/rss/articles/CBMiV0FVX3lxTE1FYjlNYzBXMllRSU5rMHFzaVdKOVlZekkzSGl3akZlXzhyVUZTWVNYVm9qQk8tYnNFRXExamR5bTRFanktZDF3TnlDdXJlTlBXOVdqcDdwMA?oc=5。 一篇報丈夫被捕且女槍手在逃，另一篇報女槍手被捕及查得槍彈。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-15suwzf|twnews-7ztdmn",
+              "evidence": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBKQ0Z1RjJPZzRMbnlfZHdEVWZ2VnU0ZTd0WFBCZVlGSDZCMG9mdkZKQlpmU1hQVVVsTWpZNkh5bUl1Y2RodXFqSUZHaFNtYVA2MFFsV002MDZrRE5lUHRWcjNrY3lrTVYwVWlr?oc=5；https://news.google.com/rss/articles/CBMi9wJBVV95cUxPXy1zZ0JzZjhLbklPRWdoVUpLS2w4MWgweXVPLXB0VmZOeVlONGRTdnpWRlBMWmdKRmlHNklFUzcyM3ZTQ0hDaDdFNGI3T3VTaFFnS1lINUhad1Y0a0I2eGlYcS0xcG1HQkh3NjJxWk9uNzhnd1BDUlJ5c0ZqNW5CYUpMSVF1Sks0N1IyTFBCUnNHekd6N05adV9HQ2V5cnNTUzBkay1DUURHNjZFWmZuaUlzY050b2NLVkhKcTFTMlVmNDJ2NDdmMGFCdnVwYWJ5TDE2YUxOODJpX054WmpZWXprQzFmUlY3U2o2YXlYVEw0QjQyS2MxNnhnT0tkLUM3dHRNZ2YwUmV3bHFFUXNyMmR6bkpCVzAyellaelFHQ2Jqd0RmN0syajZiYjI5aFV2bVlDTTYxQXNpVHRpR0o0dUxWUVNxRWd3MnJJTW5XaEVCTjVQWThzSUNkSnVJS2k4VlJRVnZxcHhoZFl2S0JDU2tVNGF2YjQ?oc=5。 各報同案不同人與進度，丈夫在泰安落網，女嫌其後被裁定羈押。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-1mzp46z|twnews-yv2n5b",
+              "evidence": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBRc0FFTjZ5Y2lidkE2d2NpNmdzUVhHQzkxZDh2VmdIdDdEbU9OREZvYXY1eWFOZXJkSFluUVpUMzZLaDFENnp0VldLbUpkMmZh?oc=5；https://news.google.com/rss/articles/CBMiSEFVX3lxTE1ZYzhMR0hVQ0NTdUlaVTRUZWVHTnF2eHo2czdnOUhnU2I5dk5LZkI3YlNFamxkbHhYckdiU2NsWi1TeHZfbktROQ?oc=5。 同一雨衣槍手案，監視器報導與市府後續回應周邊校園安全分屬不同進度。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-15suwzf|twnews-18mzhf7",
+              "evidence": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBKQ0Z1RjJPZzRMbnlfZHdEVWZ2VnU0ZTd0WFBCZVlGSDZCMG9mdkZKQlpmU1hQVVVsTWpZNkh5bUl1Y2RodXFqSUZHaFNtYVA2MFFsV002MDZrRE5lUHRWcjNrY3lrTVYwVWlr?oc=5；https://news.ltn.com.tw/news/society/breakingnews/5571252。 由丈夫先在休息站落網、追緝女嫌，更新至同案女嫌遭羈押。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-1p66810|twnews-392wdd",
+              "evidence": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1jY2lkSU9VNDhoWVRwSHhWTHBTcGhVVmNmZVZYTFA1enFOUmlodDZMQ0VVRFpuV0FBR25TRFdReUJXZ210elRXMURQV0tKRFdXTTBsTGptY0dETGQycDVFbDhWOV9zT3RHbjJuQUpB?oc=5；https://news.google.com/rss/articles/CBMifEFVX3lxTE5YdzNjMlB0cXBDSl9QNXVMaTVZM29pbDhUNzNwSUM4c09YX3lIT1BSRWdYRzN2NFVEYzRiVUtBRVFiakx5M0NnTjhzV2NkZGg0TzBYUjJtQ1M1bkNNSmNvbjMxUW9RdVZiaFphTXhLaHBPM0JGTmtvUzlIMEY?oc=5。 同案報女槍手被拘提，另一篇另述警方事後解釋掌握逃逸路線與通報校方。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-10p2szg|twnews-ekc5kf",
+              "evidence": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1SRWFqUjNoMUwyb1dLSVJhdXhBeE9CUDZBZHZQR3FkTy1MdlBHSF85d3lYbzZnVGswRm1oaHFjWDFteUtpb3BESlY5eUNOajl5c243SUU0X1F6blppX0R5eGp5SEI?oc=5；https://news.google.com/rss/articles/CBMiYkFVX3lxTE5FaFA0dGhfSFdDM3N3Y2FpRVE1OFRvOG1UNmtObk1qdTZSYlc0VG43WGVpQjJOR3hJWGtWYlJIb3Jnb2RLOFBQY0xSQ215MFR0cDBpaGxtOVhLX2RHdnVSU0x30gFiQVVfeXFMTkVoUDR0aF9IV0Mzc3djYWlFUTU4VG84bVQ2a05uTWp1NlJiVzRUbjdYZWlCMk5HeElYa1ZiUkhvcmdvZEs4UFBjTFJDbXkwVHRwMGlobG05WEtfZEd2dVJTTHc?oc=5。 一篇是中正區女子中彈急送醫的初報，另一篇是教育局事後對鄰校狀況的回應。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-1666q8h|twnews-1i2y9ev",
+              "evidence": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9tZEI4MjltVDFwMWRaTjB4eTV5b0h6RThqRG5rUnlLMGJZbTNIVUVmZnRKOUFIcEtaVGlhdWJYejRLWXl0Q25RNkVWSdIBS0FVX3lxTE9tZEI4MjltVDFwMWRaTjB4eTV5b0h6RThqRG5rUnlLMGJZbTNIVUVmZnRKOUFIcEtaVGlhdWJYejRLWXl0Q25RNkVWSQ?oc=5；https://news.google.com/rss/articles/CBMi1gNBVV95cUxQc0ZOZFdwdThuUGZOMC1Lam5uaHE2b3RxQ0JXSUJnSDA3MF9NOVpRTDBSUXoyMXgyOVdQa0RYcXVCZlBkQ2VJbHpEd1E1YVdTdzVqc0ZBMUVpeUxKcDZXaldUbFQzOEFNVWdXRGFjUVR0ZG5fX3E4eFpVbmtaYWJ3MEFNM3REQVJBUU8xbHhlN3dPT19YOGlVSGQwM0JHVHdnMzhGQmpHeGw3Vlo2ZFJoeWZnUUppbjlmZTU3OV9hQzAyS0IwcnEtcWc0bEk1eGdoSUJJcVlBa3UwaFhXeFpMdDVHU0c1azBXUGstV0RGOHRZNU9OTWtfNm1leDBsZ2Z1Q1ljV1NkWU1RYzM3SHNXdm9aX2hqYnA3VlREcjlENFUwelR6ZWtDU1I4UG5hVmRqbHlQQ18xOEFyWnFPREw3SUpwXzZ3M2JVOWExTHN5T0dWQjBBb1dJYTdINGFYZFpzVlBFOEttanFaTkxfbHNvTUgzMUg0dmxqczZWanN0b0VPVkdTUFZ4dVdJUWl4bDBYS29iS2ZwV1cyYkdjUVhRc1FLMXRpSUIzalRkbzJ2R2FfeHc4b1VvVGVjemUxTFFwTVlKYldlOXN4dHllSE5kM0g3V1BCQQ?oc=5。 同一槍案，三重及泰安查獲兩名涉案人後，出現丈夫羈押、女嫌移送的更新。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-1gkmwx9|twnews-opkz0i",
+              "evidence": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNWWhabWRMc3ZIdDhYX2tlMnRJWFVDUjhLVXQ4Q1VHMTdwT2hWTEV1X251bmJUWEJvYjI4dVc5eG1JWWpWNExQTkNxakxoYjJRRXVoaXg1YkdZaFpQdDVLYkEtRjJwZ20xQlBEaUJkQWtWdk5KU3BQSFVQMXdKNWlxb083WDlRUUxCWldV?oc=5；https://news.google.com/rss/articles/CBMiU0FVX3lxTE5iNERCMHBOQkNoNzFCS2JuV1M2MzRvM1g0WFpZSVZUS0JMZ0o3N1oxMTd3YnAxNHpzRDN3U29vX1hNS0FPY0lBRkdnV200NE1LTHJJ?oc=5；https://ctinews.com/news/items/gGaMkwPznK；https://news.ttv.com.tw/news/11509130013900N。 早刊只寫丈夫已獲法院裁定羈押，晚刊更新兩人同遭羈押，屬同件水源路槍擊的不同程序階段。",
+              "candidateSource": "source-supplement-two-hop"
+            }
+          ],
+          "sameEventFalseNegativeSources": [
+            {
+              "pair": "twnews-e6lrrl|twnews-hmvsvl",
+              "evidence": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBJeUh3RFRYM1plRU5rX19SMkdYckt1UEdDbG01eFpNRVF3NHM2Z1ZTMndVTGlJQjdWYmZtTmdfSXpkTnRtV3N2bVZXQnRHMC1KbktObC1oenR2SWlvRUR2U0FTclFnV2VxV2g1VnpfUFlCQ08yU0w3YVBoUmJrZlE?oc=5；https://news.google.com/rss/articles/CBMiggNBVV95cUxNY2Z6Wmh3SERCQ29CVUhEcWNhYjJfbHdHS2NDMm0xbUtqeW5PMkkzUUZIQUc3eGw0eDNibzFMWHhFT2JDQnVSTGMycG9qdEFhQ2tjUnprR180NnRIUFg5VWJ6Y0FjbXFxbUMwa3RjczVNLWtvelFMbXFZMlpacWNoRUlVYVQ2X2ZKT1gxM0NfVnlCVWZial92cVNCbTdNS1FhTU94WXBDalQzS0VXNjQ5OTItbWx2SHlQazVWWUxoOExha3Y4UFZnUjQxb3lILWVGazNXVGN5YUJhS3A3dmRQQnhhVFZmM1RoQ2EtRzMtZ0pLMy1QTjlzc3MyRmJTc0hJcmFCVnZGaHdqaXRHdWs0UW04cnF2UEZtWkRSVmhUaUdqSG0yTEZNUWZiX09FTUxQc0Rab0ZZUmRxLVJXZzk2dF9XWmstUkJQOW9FZktCb0lyblJja2k3VDB3WS1RcHVYTG41a2RFZTR6ZGJWZDBmOFQ4Vm8wcS01ckd5VGNVMjlyQQ?oc=5。 兩篇均描述女子失蹤後在陽明山被發現，親密伴侶涉勒斃棄屍。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-3fugci|twnews-csqavi",
+              "evidence": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBUS0dCYjF3WGQ1MDV3QjlhZkoyRnFKaXdwdzRmRUJkSjJKaC1yMlpXR3NlYkFmMkhia2hjeVdrLWo2T1M1Q1JnbGlRX0pWaFY20gFWQVVfeXFMUDV3UWV3bkx0VTNXTXM3LWFNTUdtSEtQdm1MYWFybHlMVTJpSjhiV183N1FWd2VMRFNmRHJ2SUhsbUFyUEptSXZwSThQWTF3OHlHdjhpZFE?oc=5；https://news.google.com/rss/articles/CBMiUEFVX3lxTFBUS0dCYjF3WGQ1MDV3QjlhZkoyRnFKaXdwdzRmRUJkSjJKaC1yMlpXR3NlYkFmMkhia2hjeVdrLWo2T1M1Q1JnbGlRX0pWaFY2?oc=5。 同一誠新綠能詐貸偵辦，均報新光國際投資董事長被羈押。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-16r20ea|twnews-1ioy1lz",
+              "evidence": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBZakJ0cnZWY3JGc1Qta0dDaTlGX3dCMW05emszSkZ1TzE5VHRWWWdJemNUb0R1d3BtcVpwLTc0Q09lakVYV09nMi0xN3d5ZmlTY1JTUjNVNnkyRENRWWRNdkZac1g1d9IBZkFVX3lxTFBZakJ0cnZWY3JGc1Qta0dDaTlGX3dCMW05emszSkZ1TzE5VHRWWWdJemNUb0R1d3BtcVpwLTc0Q09lakVYV09nMi0xN3d5ZmlTY1JTUjNVNnkyRENRWWRNdkZac1g1dw?oc=5；https://news.google.com/rss/articles/CBMiakFVX3lxTFBXT0hJbFMzdG1mOGQ5N2JIZm9wdHlzYWxkR3J3cUNYdmtkMXlTSWx5UndPV096SF94S3N4bzFmdWZWLVFTVE5IR2kyRlQ4dEdzSE5NSl9ibzVfNEpVTHhuTTNCRnptbkRyaVHSAW9BVV95cUxNN0ZkY1BQOHctcmpQXzZOOE1McGx2Mmd5YVdmUUUxOHlhWm1YeV9uSWFmeVgyQmoxWnRYRUI5S1V4V2J2NlN0cXNzZC1kMnRncGpOM3FPbG85RzB2d3E0RWNnTF8tRWxNQTM4VmpBNms?oc=5；https://news.ltn.com.tw/news/politics/paper/1770914；https://news.ltn.com.tw/news/politics/breakingnews/5574235。 同一議長回應基隆信義區教保員的不當對待，兩篇皆記同一停權期及罰款。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-1bzgxuw|twnews-i8pslf",
+              "evidence": "https://news.pts.org.tw/article/826826；https://news.ttv.com.tw/news/11509120002200W。 同報男子在桃機國泰休息室挾持實習生，一篇記受傷、一篇交代動機。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-1xksitw|twnews-csqavi",
+              "evidence": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBqZXpHUlFmY0hOVm5wSzdVNW1HbVY2dHVTakR4VzQ4NmRDRm1HdnhYU2dmX0wySnpBMzlCNXNtNHQ1ZmwxUnlwTzdVdkRyTjFjdHlJS01UWFJMaE44?oc=5；https://news.google.com/rss/articles/CBMiUEFVX3lxTFBUS0dCYjF3WGQ1MDV3QjlhZkoyRnFKaXdwdzRmRUJkSjJKaC1yMlpXR3NlYkFmMkhia2hjeVdrLWo2T1M1Q1JnbGlRX0pWaFY2?oc=5。 兩篇均報誠新綠能與新光國際投資涉同起 47 億元詐貸及董事長被羈押。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-2mc2pu|twnews-yq8995",
+              "evidence": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5EME9neThTb3NOaElQQVY4T05fRWJTeUd2N0M4b2R2UENWb1pXV1hiUlFKdzRQVjJ2clB2RDJhbE4tRFRTZmVxdGpyYi1QVURuSERwcGRscTB6Q0NrQUhwT3o3YS0tamh5RHpySGo4TlVwb2hJSHNZbjZTUGI?oc=5；https://news.google.com/rss/articles/CBMirANBVV95cUxPd1lmTkd0UWZ4a0hXYmEzcHlWUzd5N0YyazNhRFRqZEpKejRoZ3NpaEd6YkRKNWhsdUdtTExwTnNEQ2tqWlBERm43a3RURWhNaU5xajFHUWhITElkVGZTWXNhNEl0VC1hZGEwTkNReXRFT1hKMFoydnkzcTlSbnE2YzczbFRtaWZGQkJBeUkxTk9HLWpwUk5fVDN6WEJuR2k4YUlYUFFBWW42a1MxMEoyNU1JYjlKcVNzYklMdGIxMTFRWFprMUdZckNlTno2ZXF1WTdmY1o3M2tjeGZJWl9nUDVEaGdzVUZJVjhMN1FwcUZ1ZUhTNGpubkx6NzZ2b1F1Xy1RaUFUQVVOR0VQazBKQmo3U2JxVmE1Wi1MWTZxRTBqNGlONVN1dmxwcUFrZG9KeE1FR0VFQzNoaVNqZ2dQdTFyb0k0XzlDV0FmMURXbDVFTHVyTG1iWXJjMGJCZjQ0TmVwM1R0V2xqRTVHNXhtTmpJUnRLZk5OQ2ZXcUVJcGlucEE4MzhubElMVWtGT0hlZVpYLUZ1LXFzcmJVclFWMC10QjFvRWJNTzNzRA?oc=5。 兩篇同報廣州大學城商場女子遭持刀襲擊，標題指同一人眼部受傷。",
+              "candidateSource": "source-supplement-unlinked"
+            },
+            {
+              "pair": "twnews-18n2lxy|twnews-1sn26f5",
+              "evidence": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE91ZUZmTjI3clFWR2RvczBWWEpuM21RQWQ1bE04cWpoWTZ3VDNEenRyWWxZQ0NLN2RaTE0yMVBVNnp4NVQzcnNuNEprelUxQQ?oc=5；https://news.ltn.com.tw/news/society/breakingnews/5575422。 兩篇均報 9 月 16 日高雄大寮 76 歲女性乘坐女兒機車，遭同起曳引車車禍波及身亡。",
+              "candidateSource": "source-supplement-same-incident"
+            },
+            {
+              "pair": "twnews-1owtan1|twnews-cpydbe",
+              "evidence": "https://tw.news.yahoo.com/%E8%B2%B7%E9%BB%9E%E6%95%B8-%E6%8A%95%E8%B3%87%E5%8F%A4%E8%91%A3%E9%82%84%E6%8A%B5%E6%8A%BC%E8%B2%B8%E6%AC%BE-65%E6%AD%B2%E5%87%BA%E5%AE%B6%E4%BA%BA%E5%B1%A2%E9%81%AD%E8%A9%90%E4%BB%8D%E6%83%B3%E5%8C%AF36%E8%90%AC-091000506.html；https://news.google.com/rss/articles/CBMirAFBVV95cUxNQXVmd3cwanplR3RkUlN3ejZOdHlJZTYwNjk5bER3ajJkbEFCMmJMV0dOYnd1S0xBM0pDNkhGN2dRNEhfSU9ST1JDRktReTZVYThVUVV3aVQ4YktjdUc1YU92VXF1T0Y4cWZiOWZrQ0djWWtjNDNHNUJ0eldyemMtQmZkU0ZJeXFmV3UybjZtM2JkMzFwNkNVeVVwWUdGcHg0QmlPQjRqYlVfRk5V?oc=5；https://www.setn.com/news/1907544；https://www.pbs.npa.gov.tw/ch/app/data/view?module=wg183&id=18740&serno=5ac3161b-0d02-4f57-8d17-c717c3c1c0f1。 新聞與警廣均報臺南阻止當事人為核貸再匯 36 萬元顧問費這一節點，警方為第四分局華平派出所。",
+              "candidateSource": "source-supplement-unlinked"
+            },
+            {
+              "pair": "twnews-1g9r1z9|twnews-1myw9dy",
+              "evidence": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5ZeTdxZGV6N2JpN2RtVDRCNVUtMVhZUkhUV2d5aHlRTnhjN3VjajZDSGtFaUdPWEgybzExNGdxZkJBbnRrbHd1UnNLS0swSmNoNlE?oc=5；https://tw.news.yahoo.com/%E9%AB%98%E4%B8%AD%E6%A0%A1%E9%95%B7%E8%A3%9D%E9%87%9D%E5%AD%94-%E7%9B%B4%E6%92%AD%E7%9C%8B%E5%A5%B3%E5%AD%B8%E7%94%9F%E8%84%AB%E8%A1%A3-%E6%83%A1%E7%8B%BC%E8%BA%AB%E5%88%86%E6%9B%9D-043007475.html；https://www.mirrormedia.mg/external/mirrordaily_85299。 兩篇同報美國西維吉尼亞州高中校長涉嫌在女更衣室等處裝四台攝影機，被學生提告。",
+              "candidateSource": "source-supplement-story-alias"
+            }
+          ],
+          "missedRelationSources": [
+            {
+              "pair": "twnews-e6lrrl|twnews-hmvsvl",
+              "evidence": "https://news.google.com/rss/articles/CBMif0FVX3lxTFBJeUh3RFRYM1plRU5rX19SMkdYckt1UEdDbG01eFpNRVF3NHM2Z1ZTMndVTGlJQjdWYmZtTmdfSXpkTnRtV3N2bVZXQnRHMC1KbktObC1oenR2SWlvRUR2U0FTclFnV2VxV2g1VnpfUFlCQ08yU0w3YVBoUmJrZlE?oc=5；https://news.google.com/rss/articles/CBMiggNBVV95cUxNY2Z6Wmh3SERCQ29CVUhEcWNhYjJfbHdHS2NDMm0xbUtqeW5PMkkzUUZIQUc3eGw0eDNibzFMWHhFT2JDQnVSTGMycG9qdEFhQ2tjUnprR180NnRIUFg5VWJ6Y0FjbXFxbUMwa3RjczVNLWtvelFMbXFZMlpacWNoRUlVYVQ2X2ZKT1gxM0NfVnlCVWZial92cVNCbTdNS1FhTU94WXBDalQzS0VXNjQ5OTItbWx2SHlQazVWWUxoOExha3Y4UFZnUjQxb3lILWVGazNXVGN5YUJhS3A3dmRQQnhhVFZmM1RoQ2EtRzMtZ0pLMy1QTjlzc3MyRmJTc0hJcmFCVnZGaHdqaXRHdWs0UW04cnF2UEZtWkRSVmhUaUdqSG0yTEZNUWZiX09FTUxQc0Rab0ZZUmRxLVJXZzk2dF9XWmstUkJQOW9FZktCb0lyblJja2k3VDB3WS1RcHVYTG41a2RFZTR6ZGJWZDBmOFQ4Vm8wcS01ckd5VGNVMjlyQQ?oc=5。 兩篇均描述女子失蹤後在陽明山被發現，親密伴侶涉勒斃棄屍。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-18n16v3|twnews-o3ufcp",
+              "evidence": "https://www.cna.com.tw/news/asoc/202609150236.aspx；https://news.ltn.com.tw/news/society/breakingnews/5573991。 同一逃匿案，刑事局公布懸賞與檢方聲押涉破壞電子監控的關係人是不同進度。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-1nr25d5|twnews-8a0gp9",
+              "evidence": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5xczd3aDNKelhKa3pDQXNFd3gzWWtFSERMVE1nb2ZuT1FHcHc2VXp0V0VRMlkzWTBMWW5ndlZyX2N3RzJWWXdFWFJJS29MUWIyNENJY0QyYnnSAV5BVV95cUxNWE96eUR4emxPdDBqbG9TQ2ExMWpMUTJuNFgxWWhHdVFEN2FSWWV2VDNyTmRZR3pJZEpUVnRWWFVQdFJTenJWM3hiTHlIN3FaaDgtZ3ZKUkpCZ2p1TFRB?oc=5；https://newtalk.tw/news/view/2026-09-12/1059326。 陽明山同件棄屍案，警方逮捕與媒體後續追查分局分工爭議為不同進度。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-3fugci|twnews-csqavi",
+              "evidence": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBUS0dCYjF3WGQ1MDV3QjlhZkoyRnFKaXdwdzRmRUJkSjJKaC1yMlpXR3NlYkFmMkhia2hjeVdrLWo2T1M1Q1JnbGlRX0pWaFY20gFWQVVfeXFMUDV3UWV3bkx0VTNXTXM3LWFNTUdtSEtQdm1MYWFybHlMVTJpSjhiV183N1FWd2VMRFNmRHJ2SUhsbUFyUEptSXZwSThQWTF3OHlHdjhpZFE?oc=5；https://news.google.com/rss/articles/CBMiUEFVX3lxTFBUS0dCYjF3WGQ1MDV3QjlhZkoyRnFKaXdwdzRmRUJkSjJKaC1yMlpXR3NlYkFmMkhia2hjeVdrLWo2T1M1Q1JnbGlRX0pWaFY2?oc=5。 同一誠新綠能詐貸偵辦，均報新光國際投資董事長被羈押。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-16r20ea|twnews-1ioy1lz",
+              "evidence": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBZakJ0cnZWY3JGc1Qta0dDaTlGX3dCMW05emszSkZ1TzE5VHRWWWdJemNUb0R1d3BtcVpwLTc0Q09lakVYV09nMi0xN3d5ZmlTY1JTUjNVNnkyRENRWWRNdkZac1g1d9IBZkFVX3lxTFBZakJ0cnZWY3JGc1Qta0dDaTlGX3dCMW05emszSkZ1TzE5VHRWWWdJemNUb0R1d3BtcVpwLTc0Q09lakVYV09nMi0xN3d5ZmlTY1JTUjNVNnkyRENRWWRNdkZac1g1dw?oc=5；https://news.google.com/rss/articles/CBMiakFVX3lxTFBXT0hJbFMzdG1mOGQ5N2JIZm9wdHlzYWxkR3J3cUNYdmtkMXlTSWx5UndPV096SF94S3N4bzFmdWZWLVFTVE5IR2kyRlQ4dEdzSE5NSl9ibzVfNEpVTHhuTTNCRnptbkRyaVHSAW9BVV95cUxNN0ZkY1BQOHctcmpQXzZOOE1McGx2Mmd5YVdmUUUxOHlhWm1YeV9uSWFmeVgyQmoxWnRYRUI5S1V4V2J2NlN0cXNzZC1kMnRncGpOM3FPbG85RzB2d3E0RWNnTF8tRWxNQTM4VmpBNms?oc=5；https://news.ltn.com.tw/news/politics/paper/1770914；https://news.ltn.com.tw/news/politics/breakingnews/5574235。 同一議長回應基隆信義區教保員的不當對待，兩篇皆記同一停權期及罰款。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-1gwyu1i|twnews-1i2y9ev",
+              "evidence": "https://news.google.com/rss/articles/CBMiyAJBVV95cUxOdkhKS3V6YnBZSklMNllYci1zU1dheVJ6U1pHbTI1ZGNjQlB3empmQktqel9BNjZmNktGQ3lEd2NGa2JWNUltaVBNdWVQTnR4WFozXzNnQVpMbjdIRTFjb0pzTGJQd1V4ajdFV2tVMWc3T3FFU1Fwc2ZldUd0bUtubnJpczdHSnQ4SFNnZVpyVWhHVGpzdkNKNEgxQlNud05sRGN3bUxlSkNHeGxBRHNFMHVzdFg3dGY2Z0lJU3hvQllDZldsOG9zdDVKSU9TcEhOem94djF5YVJHZC0xck8tYi0xWlFBWTVPQndCdVBsWUFDNXlNRTVic2tkNVltbmhac1VEQ2RxQThCVEhBLUNJNFB0c2xuaDdzQjRVZm9BWFhqYS1hc2hiTEVsX3d2YlhvemNTcHYzRTVWeENGcjdPc3VtT0dHUzd6?oc=5；https://news.google.com/rss/articles/CBMi1gNBVV95cUxQc0ZOZFdwdThuUGZOMC1Lam5uaHE2b3RxQ0JXSUJnSDA3MF9NOVpRTDBSUXoyMXgyOVdQa0RYcXVCZlBkQ2VJbHpEd1E1YVdTdzVqc0ZBMUVpeUxKcDZXaldUbFQzOEFNVWdXRGFjUVR0ZG5fX3E4eFpVbmtaYWJ3MEFNM3REQVJBUU8xbHhlN3dPT19YOGlVSGQwM0JHVHdnMzhGQmpHeGw3Vlo2ZFJoeWZnUUppbjlmZTU3OV9hQzAyS0IwcnEtcWc0bEk1eGdoSUJJcVlBa3UwaFhXeFpMdDVHU0c1azBXUGstV0RGOHRZNU9OTWtfNm1leDBsZ2Z1Q1ljV1NkWU1RYzM3SHNXdm9aX2hqYnA3VlREcjlENFUwelR6ZWtDU1I4UG5hVmRqbHlQQ18xOEFyWnFPREw3SUpwXzZ3M2JVOWExTHN5T0dWQjBBb1dJYTdINGFYZFpzVlBFOEttanFaTkxfbHNvTUgzMUg0dmxqczZWanN0b0VPVkdTUFZ4dVdJUWl4bDBYS29iS2ZwV1cyYkdjUVhRc1FLMXRpSUIzalRkbzJ2R2FfeHc4b1VvVGVjemUxTFFwTVlKYldlOXN4dHllSE5kM0g3V1BCQQ?oc=5。 同一埋伏槍案，一篇報三重逮人，另一篇續報羈押及事前練槍證詞。",
+              "candidateSource": "auto-edge"
+            },
+            {
+              "pair": "twnews-1bzgxuw|twnews-i8pslf",
+              "evidence": "https://news.pts.org.tw/article/826826；https://news.ttv.com.tw/news/11509120002200W。 同報男子在桃機國泰休息室挾持實習生，一篇記受傷、一篇交代動機。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-1xksitw|twnews-csqavi",
+              "evidence": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBqZXpHUlFmY0hOVm5wSzdVNW1HbVY2dHVTakR4VzQ4NmRDRm1HdnhYU2dmX0wySnpBMzlCNXNtNHQ1ZmwxUnlwTzdVdkRyTjFjdHlJS01UWFJMaE44?oc=5；https://news.google.com/rss/articles/CBMiUEFVX3lxTFBUS0dCYjF3WGQ1MDV3QjlhZkoyRnFKaXdwdzRmRUJkSjJKaC1yMlpXR3NlYkFmMkhia2hjeVdrLWo2T1M1Q1JnbGlRX0pWaFY2?oc=5。 兩篇均報誠新綠能與新光國際投資涉同起 47 億元詐貸及董事長被羈押。",
+              "candidateSource": "auto-cluster"
+            },
+            {
+              "pair": "twnews-15vxsxc|twnews-1j3ljg1",
+              "evidence": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE53Wkx0OHR6RWhabU9wN29wQ0RNZHZnZkRZaGxjS3lsa0VFTGQzQU9aTGlZZmNOZ21ORGs3b045LW5Ob3hRWi1Zd0ZPb0xOalVFLVNvUndQNW8yUHZL0gFiQVVfeXFMTTU1c3laa1c4bkJHY3lZRmx1dkh1SmpKcUQ1QzlTaHYtZUV4S1gzcjNyRFFLNVJvbk9ZOVotLVEyYmU5a1hqd2t1ZmR3Wk1GT25uS2pERjBueTQxTUlFN2Z3VEE?oc=5；https://news.ltn.com.tw/news/Taipei/breakingnews/5572019。 同一陽明山命案，聲請羈押後另一篇報法院裁准，並補述嫌犯曾報失蹤。",
+              "candidateSource": "same-region-unlinked"
+            },
+            {
+              "pair": "bench-cna-202611130163|twnews-1r3qjmj",
+              "evidence": "https://www.cna.com.tw/news/asoc/202609130186.aspx；https://www.cna.com.tw/news/asoc/202611130163.aspx。 中央社 9 月報法院就 9 月 12 日桃機挾持案裁定羈押，11 月報桃檢就同一國泰休息室挾持實習生案偵結起訴。",
+              "candidateSource": "source-supplement-cross-month"
+            },
+            {
+              "pair": "twnews-2mc2pu|twnews-yq8995",
+              "evidence": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5EME9neThTb3NOaElQQVY4T05fRWJTeUd2N0M4b2R2UENWb1pXV1hiUlFKdzRQVjJ2clB2RDJhbE4tRFRTZmVxdGpyYi1QVURuSERwcGRscTB6Q0NrQUhwT3o3YS0tamh5RHpySGo4TlVwb2hJSHNZbjZTUGI?oc=5；https://news.google.com/rss/articles/CBMirANBVV95cUxPd1lmTkd0UWZ4a0hXYmEzcHlWUzd5N0YyazNhRFRqZEpKejRoZ3NpaEd6YkRKNWhsdUdtTExwTnNEQ2tqWlBERm43a3RURWhNaU5xajFHUWhITElkVGZTWXNhNEl0VC1hZGEwTkNReXRFT1hKMFoydnkzcTlSbnE2YzczbFRtaWZGQkJBeUkxTk9HLWpwUk5fVDN6WEJuR2k4YUlYUFFBWW42a1MxMEoyNU1JYjlKcVNzYklMdGIxMTFRWFprMUdZckNlTno2ZXF1WTdmY1o3M2tjeGZJWl9nUDVEaGdzVUZJVjhMN1FwcUZ1ZUhTNGpubkx6NzZ2b1F1Xy1RaUFUQVVOR0VQazBKQmo3U2JxVmE1Wi1MWTZxRTBqNGlONVN1dmxwcUFrZG9KeE1FR0VFQzNoaVNqZ2dQdTFyb0k0XzlDV0FmMURXbDVFTHVyTG1iWXJjMGJCZjQ0TmVwM1R0V2xqRTVHNXhtTmpJUnRLZk5OQ2ZXcUVJcGlucEE4MzhubElMVWtGT0hlZVpYLUZ1LXFzcmJVclFWMC10QjFvRWJNTzNzRA?oc=5。 兩篇同報廣州大學城商場女子遭持刀襲擊，標題指同一人眼部受傷。",
+              "candidateSource": "source-supplement-unlinked"
+            },
+            {
+              "pair": "twnews-1owtan1|twnews-cpydbe",
+              "evidence": "https://tw.news.yahoo.com/%E8%B2%B7%E9%BB%9E%E6%95%B8-%E6%8A%95%E8%B3%87%E5%8F%A4%E8%91%A3%E9%82%84%E6%8A%B5%E6%8A%BC%E8%B2%B8%E6%AC%BE-65%E6%AD%B2%E5%87%BA%E5%AE%B6%E4%BA%BA%E5%B1%A2%E9%81%AD%E8%A9%90%E4%BB%8D%E6%83%B3%E5%8C%AF36%E8%90%AC-091000506.html；https://news.google.com/rss/articles/CBMirAFBVV95cUxNQXVmd3cwanplR3RkUlN3ejZOdHlJZTYwNjk5bER3ajJkbEFCMmJMV0dOYnd1S0xBM0pDNkhGN2dRNEhfSU9ST1JDRktReTZVYThVUVV3aVQ4YktjdUc1YU92VXF1T0Y4cWZiOWZrQ0djWWtjNDNHNUJ0eldyemMtQmZkU0ZJeXFmV3UybjZtM2JkMzFwNkNVeVVwWUdGcHg0QmlPQjRqYlVfRk5V?oc=5；https://www.setn.com/news/1907544；https://www.pbs.npa.gov.tw/ch/app/data/view?module=wg183&id=18740&serno=5ac3161b-0d02-4f57-8d17-c717c3c1c0f1。 新聞與警廣均報臺南阻止當事人為核貸再匯 36 萬元顧問費這一節點，警方為第四分局華平派出所。",
+              "candidateSource": "source-supplement-unlinked"
+            },
+            {
+              "pair": "twnews-1g9r1z9|twnews-1myw9dy",
+              "evidence": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5ZeTdxZGV6N2JpN2RtVDRCNVUtMVhZUkhUV2d5aHlRTnhjN3VjajZDSGtFaUdPWEgybzExNGdxZkJBbnRrbHd1UnNLS0swSmNoNlE?oc=5；https://tw.news.yahoo.com/%E9%AB%98%E4%B8%AD%E6%A0%A1%E9%95%B7%E8%A3%9D%E9%87%9D%E5%AD%94-%E7%9B%B4%E6%92%AD%E7%9C%8B%E5%A5%B3%E5%AD%B8%E7%94%9F%E8%84%AB%E8%A1%A3-%E6%83%A1%E7%8B%BC%E8%BA%AB%E5%88%86%E6%9B%9D-043007475.html；https://www.mirrormedia.mg/external/mirrordaily_85299。 兩篇同報美國西維吉尼亞州高中校長涉嫌在女更衣室等處裝四台攝影機，被學生提告。",
+              "candidateSource": "source-supplement-story-alias"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "errors": {
+    "pairs": [],
+    "locations": []
+  },
+  "location": {
+    "labeled": 40,
+    "excludedNonHuman": 0,
+    "missingEvent": 0,
+    "role": {
+      "correct": 0,
+      "total": 0,
+      "accuracy": null
+    },
+    "precision": {
+      "correct": 1,
+      "total": 9,
+      "accuracy": 0.1111111111111111
+    },
+    "region": {
+      "correct": 8,
+      "total": 9,
+      "accuracy": 0.8888888888888888
+    },
+    "unknownRate": 1,
+    "examples": {
+      "roleErrors": [],
+      "precisionErrors": [
+        {
+          "event": "twnews-1sn26f5",
+          "expected": "district",
+          "actual": "city",
+          "evidence": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE91ZUZmTjI3clFWR2RvczBWWEpuM21RQWQ1bE04cWpoWTZ3VDNEenRyWWxZQ0NLN2RaTE0yMVBVNnp4NVQzcnNuNEprelUxQQ?oc=5；https://news.ltn.com.tw/news/society/breakingnews/5575422。 同一事件的市道 188、母女共乘、76 歲女乘客等細節指向高雄大寮區，來源摘要只足以確定道路及區名。"
+        },
+        {
+          "event": "twnews-18n2lxy",
+          "expected": "district",
+          "actual": "city",
+          "evidence": "https://news.ltn.com.tw/news/society/breakingnews/5575422。 內文定位車禍於高雄市大寮區市道 188，沒有門牌或兩條相交道路。"
+        },
+        {
+          "event": "twnews-16r20ea",
+          "expected": "district",
+          "actual": "city",
+          "evidence": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBZakJ0cnZWY3JGc1Qta0dDaTlGX3dCMW05emszSkZ1TzE5VHRWWWdJemNUb0R1d3BtcVpwLTc0Q09lakVYV09nMi0xN3d5ZmlTY1JTUjNVNnkyRENRWWRNdkZac1g1d9IBZkFVX3lxTFBZakJ0cnZWY3JGc1Qta0dDaTlGX3dCMW05emszSkZ1TzE5VHRWWWdJemNUb0R1d3BtcVpwLTc0Q09lakVYV09nMi0xN3d5ZmlTY1JTUjNVNnkyRENRWWRNdkZac1g1dw?oc=5；https://udn.com/vote2026/story/6885/9756702；https://news.ltn.com.tw/news/politics/paper/1770914。 自由時報紙本指出此次不當對待發生在基隆市信義區一家準公共幼兒園，未公布地址。"
+        },
+        {
+          "event": "twnews-1l4ua52",
+          "expected": "district",
+          "actual": "city",
+          "evidence": "https://news.ltn.com.tw/news/society/paper/1770869。 公務車與油卡屬彰化縣竹塘鄉公所；臺北和高雄在文中是旅遊目的地。"
+        },
+        {
+          "event": "twnews-gvn441",
+          "expected": "district",
+          "actual": "city",
+          "evidence": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9VYXhIVElfdGNvUkladEk5Mm1wZ09mMzZRXzlWWFNJXzdacVFCZTdNMklIM2JhWkxFSGp4SDNuOS1BdGU5bldTSVZMZVVkYjlNMktMQjE2SmNYcU9uWkFwcVd30gFiQVVfeXFMT1VheEhUSV90Y29SSVp0STkybXBnT2YzNlFfOVZYU0lfN1pxUUJlN00ySUgzYmFaTEVIanhIM245LUF0ZTluV1NJVkxlVWRiOU0yS0xCMTZKY1hxT25aQXBxV3c?oc=5；https://news.ltn.com.tw/news/society/breakingnews/5574661。 可核對的是松山區龍田里及受理補助的區公所；來源談多次浮報，活動地點不可當成單一案發地址。"
+        },
+        {
+          "event": "twnews-ndyd6e",
+          "expected": "exact",
+          "actual": "city",
+          "evidence": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBROUJHRTZHY3Y0ZFNyMldmaGFGdGtuLXhQTC1yWmkxdTJDeGhHTGNXLTBoQ2VBWkNrY3FKdGR2ckJqb3ZvMzAwZENmMWxhVVnSAVRBVV95cUxPaXZhUXB1V2tuVTduZWMzM2Q4N2lVcUwyVUhjX2Z3djlRRU5oRXNvenB4SzZMVDlnRzQ2SlB0Vk96OXdyLXR5QTdwTHJidHBTTm5tZTg?oc=5；https://www.ctwant.com/article/498089/；https://udn.com/news/story/7320/9755361。 同案原刊及另一媒體報導花蓮市和平路與福建街口，計程車與女騎士均在該處。"
+        },
+        {
+          "event": "twnews-6khxhc",
+          "expected": "exact",
+          "actual": "city",
+          "evidence": "https://news.google.com/rss/articles/CBMi0gJBVV95cUxPaFVQQmRyTEQwLTMydHo0ZjNSZHhPRFhabWthcDNUOGtCMUUyb0JlYWxuenVXRVRYWEJHTC04aVNEX0ttMzhncnFuZWl2LXRKN08yQ05oOG9Ec1dXWlZBaU9hQndJdTlQTk44YklTeVEwbUJwVXk1cWl4NWhHRjY0SFdVT3FUSHVKRE5GTmtrYWJyUWhqQnNIdlNwSjROd3NtN190aXV1ZUxzSV9KQXpKNmxoNUNmeTNPSnRoZ2M3NHRRbXIxdmIydnNjTGUwTkl0aENXSWZXdGJWQ1RmZDI3dU9MdjNEbnpSTHFlQlhsR1BFZWZxZUszdW5CZVVKMm11SzFhcXl5dG5ZUVNKU0diNlM1UFFTRk8xNVZlaXFxV3VDMzlHZEJqNkFxaDBiZ3BRTGVqOF82bms5c01Nc0JMVWhJT1FXSWZfTVQxRXB0dnpJdw?oc=5；https://www.ctwant.com/article/498089/；https://udn.com/news/story/7320/9755361。 相同標題及計程車迴轉情節的原刊可定位和平路與福建街口。"
+        },
+        {
+          "event": "twnews-1ioy1lz",
+          "expected": "district",
+          "actual": "city",
+          "evidence": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBXT0hJbFMzdG1mOGQ5N2JIZm9wdHlzYWxkR3J3cUNYdmtkMXlTSWx5UndPV096SF94S3N4bzFmdWZWLVFTVE5IR2kyRlQ4dEdzSE5NSl9ibzVfNEpVTHhuTTNCRnptbkRyaVHSAW9BVV95cUxNN0ZkY1BQOHctcmpQXzZOOE1McGx2Mmd5YVdmUUUxOHlhWm1YeV9uSWFmeVgyQmoxWnRYRUI5S1V4V2J2NlN0cXNzZC1kMnRncGpOM3FPbG85RzB2d3E0RWNnTF8tRWxNQTM4VmpBNms?oc=5；https://udn.com/vote2026/story/6885/9756702。 同日議長談話明指新的不當對待案例在信義區，七堵是先前個案。"
+        }
+      ],
+      "regionErrors": [
+        {
+          "event": "twnews-1l4ua52",
+          "expected": "彰化縣",
+          "actual": "臺北市",
+          "evidence": "https://news.ltn.com.tw/news/society/paper/1770869。 公務車與油卡屬彰化縣竹塘鄉公所；臺北和高雄在文中是旅遊目的地。"
+        }
+      ]
+    },
+    "splits": {
+      "tuning": {
+        "labeled": 15,
+        "excludedNonHuman": 0,
+        "missingEvent": 0,
+        "role": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "precision": {
+          "correct": 0,
+          "total": 3,
+          "accuracy": 0
+        },
+        "region": {
+          "correct": 3,
+          "total": 3,
+          "accuracy": 1
+        },
+        "unknownRate": 1,
+        "examples": {
+          "roleErrors": [],
+          "precisionErrors": [
+            {
+              "event": "twnews-gvn441",
+              "expected": "district",
+              "actual": "city",
+              "evidence": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9VYXhIVElfdGNvUkladEk5Mm1wZ09mMzZRXzlWWFNJXzdacVFCZTdNMklIM2JhWkxFSGp4SDNuOS1BdGU5bldTSVZMZVVkYjlNMktMQjE2SmNYcU9uWkFwcVd30gFiQVVfeXFMT1VheEhUSV90Y29SSVp0STkybXBnT2YzNlFfOVZYU0lfN1pxUUJlN00ySUgzYmFaTEVIanhIM245LUF0ZTluV1NJVkxlVWRiOU0yS0xCMTZKY1hxT25aQXBxV3c?oc=5；https://news.ltn.com.tw/news/society/breakingnews/5574661。 可核對的是松山區龍田里及受理補助的區公所；來源談多次浮報，活動地點不可當成單一案發地址。"
+            },
+            {
+              "event": "twnews-ndyd6e",
+              "expected": "exact",
+              "actual": "city",
+              "evidence": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBROUJHRTZHY3Y0ZFNyMldmaGFGdGtuLXhQTC1yWmkxdTJDeGhHTGNXLTBoQ2VBWkNrY3FKdGR2ckJqb3ZvMzAwZENmMWxhVVnSAVRBVV95cUxPaXZhUXB1V2tuVTduZWMzM2Q4N2lVcUwyVUhjX2Z3djlRRU5oRXNvenB4SzZMVDlnRzQ2SlB0Vk96OXdyLXR5QTdwTHJidHBTTm5tZTg?oc=5；https://www.ctwant.com/article/498089/；https://udn.com/news/story/7320/9755361。 同案原刊及另一媒體報導花蓮市和平路與福建街口，計程車與女騎士均在該處。"
+            },
+            {
+              "event": "twnews-6khxhc",
+              "expected": "exact",
+              "actual": "city",
+              "evidence": "https://news.google.com/rss/articles/CBMi0gJBVV95cUxPaFVQQmRyTEQwLTMydHo0ZjNSZHhPRFhabWthcDNUOGtCMUUyb0JlYWxuenVXRVRYWEJHTC04aVNEX0ttMzhncnFuZWl2LXRKN08yQ05oOG9Ec1dXWlZBaU9hQndJdTlQTk44YklTeVEwbUJwVXk1cWl4NWhHRjY0SFdVT3FUSHVKRE5GTmtrYWJyUWhqQnNIdlNwSjROd3NtN190aXV1ZUxzSV9KQXpKNmxoNUNmeTNPSnRoZ2M3NHRRbXIxdmIydnNjTGUwTkl0aENXSWZXdGJWQ1RmZDI3dU9MdjNEbnpSTHFlQlhsR1BFZWZxZUszdW5CZVVKMm11SzFhcXl5dG5ZUVNKU0diNlM1UFFTRk8xNVZlaXFxV3VDMzlHZEJqNkFxaDBiZ3BRTGVqOF82bms5c01Nc0JMVWhJT1FXSWZfTVQxRXB0dnpJdw?oc=5；https://www.ctwant.com/article/498089/；https://udn.com/news/story/7320/9755361。 相同標題及計程車迴轉情節的原刊可定位和平路與福建街口。"
+            }
+          ],
+          "regionErrors": []
+        }
+      },
+      "holdout": {
+        "labeled": 25,
+        "excludedNonHuman": 0,
+        "missingEvent": 0,
+        "role": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "precision": {
+          "correct": 1,
+          "total": 6,
+          "accuracy": 0.16666666666666666
+        },
+        "region": {
+          "correct": 5,
+          "total": 6,
+          "accuracy": 0.8333333333333334
+        },
+        "unknownRate": 1,
+        "examples": {
+          "roleErrors": [],
+          "precisionErrors": [
+            {
+              "event": "twnews-1sn26f5",
+              "expected": "district",
+              "actual": "city",
+              "evidence": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE91ZUZmTjI3clFWR2RvczBWWEpuM21RQWQ1bE04cWpoWTZ3VDNEenRyWWxZQ0NLN2RaTE0yMVBVNnp4NVQzcnNuNEprelUxQQ?oc=5；https://news.ltn.com.tw/news/society/breakingnews/5575422。 同一事件的市道 188、母女共乘、76 歲女乘客等細節指向高雄大寮區，來源摘要只足以確定道路及區名。"
+            },
+            {
+              "event": "twnews-18n2lxy",
+              "expected": "district",
+              "actual": "city",
+              "evidence": "https://news.ltn.com.tw/news/society/breakingnews/5575422。 內文定位車禍於高雄市大寮區市道 188，沒有門牌或兩條相交道路。"
+            },
+            {
+              "event": "twnews-16r20ea",
+              "expected": "district",
+              "actual": "city",
+              "evidence": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBZakJ0cnZWY3JGc1Qta0dDaTlGX3dCMW05emszSkZ1TzE5VHRWWWdJemNUb0R1d3BtcVpwLTc0Q09lakVYV09nMi0xN3d5ZmlTY1JTUjNVNnkyRENRWWRNdkZac1g1d9IBZkFVX3lxTFBZakJ0cnZWY3JGc1Qta0dDaTlGX3dCMW05emszSkZ1TzE5VHRWWWdJemNUb0R1d3BtcVpwLTc0Q09lakVYV09nMi0xN3d5ZmlTY1JTUjNVNnkyRENRWWRNdkZac1g1dw?oc=5；https://udn.com/vote2026/story/6885/9756702；https://news.ltn.com.tw/news/politics/paper/1770914。 自由時報紙本指出此次不當對待發生在基隆市信義區一家準公共幼兒園，未公布地址。"
+            },
+            {
+              "event": "twnews-1l4ua52",
+              "expected": "district",
+              "actual": "city",
+              "evidence": "https://news.ltn.com.tw/news/society/paper/1770869。 公務車與油卡屬彰化縣竹塘鄉公所；臺北和高雄在文中是旅遊目的地。"
+            },
+            {
+              "event": "twnews-1ioy1lz",
+              "expected": "district",
+              "actual": "city",
+              "evidence": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBXT0hJbFMzdG1mOGQ5N2JIZm9wdHlzYWxkR3J3cUNYdmtkMXlTSWx5UndPV096SF94S3N4bzFmdWZWLVFTVE5IR2kyRlQ4dEdzSE5NSl9ibzVfNEpVTHhuTTNCRnptbkRyaVHSAW9BVV95cUxNN0ZkY1BQOHctcmpQXzZOOE1McGx2Mmd5YVdmUUUxOHlhWm1YeV9uSWFmeVgyQmoxWnRYRUI5S1V4V2J2NlN0cXNzZC1kMnRncGpOM3FPbG85RzB2d3E0RWNnTF8tRWxNQTM4VmpBNms?oc=5；https://udn.com/vote2026/story/6885/9756702。 同日議長談話明指新的不當對待案例在信義區，七堵是先前個案。"
+            }
+          ],
+          "regionErrors": [
+            {
+              "event": "twnews-1l4ua52",
+              "expected": "彰化縣",
+              "actual": "臺北市",
+              "evidence": "https://news.ltn.com.tw/news/society/paper/1770869。 公務車與油卡屬彰化縣竹塘鄉公所；臺北和高雄在文中是旅遊目的地。"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "status": "baseline"
+}

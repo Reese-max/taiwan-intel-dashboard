@@ -434,6 +434,13 @@ export function computeRelationMetrics(rows, net) {
   };
 }
 
+const known = (value) => typeof value === "string" && value.trim() && !["unknown", "未知"].includes(value);
+
+export function hasKnownRegion(event) {
+  // Bulk domestic news uses 全國 when county detection abstains.
+  return !!known(event?.region) && (event.region !== "全國" || event.locationPrecision === "country");
+}
+
 function locationMetricsFor(rows, events) {
   const byId = new Map((events || []).filter((e) => e && e.id).map((e) => [e.id, e]));
   const acc = () => ({ correct: 0, total: 0 });
@@ -454,7 +461,6 @@ function locationMetricsFor(rows, events) {
       continue;
     }
     labeled += 1;
-    const known = (value) => typeof value === "string" && value.trim() && !["unknown", "未知"].includes(value);
     const isUnknown = !known(row.locationRole) || !known(row.locationPrecision) || !known(event.locationRole) || !known(event.locationPrecision);
     if (isUnknown) unknown += 1;
     // unknown 標籤表示「人工無法判定」——不計成錯誤也不計成成功
@@ -468,7 +474,7 @@ function locationMetricsFor(rows, events) {
       if (event.locationPrecision === row.locationPrecision) precision.correct += 1;
       else examples.precisionErrors.push({ event: row.event, expected: row.locationPrecision, actual: event.locationPrecision, evidence: row.evidence });
     }
-    if (known(row.region) && known(event.region)) {
+    if (hasKnownRegion(row) && hasKnownRegion(event)) {
       region.total += 1;
       if (event.region === row.region) region.correct += 1;
       else examples.regionErrors.push({ event: row.event, expected: row.region, actual: event.region, evidence: row.evidence });
