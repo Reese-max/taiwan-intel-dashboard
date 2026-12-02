@@ -198,6 +198,11 @@ describe("versioned relation/location benchmark", () => {
     expect(runBenchmark([...args, `--baseline=${root}/baseline-v1.json`]).errorChanges).toHaveProperty("missedRelations");
   });
 
+  it("replays the fixed-persona evidence with the published v1 baseline", () => {
+    const run = spawnSync(process.execPath, ["docs/research/issue-41-replay.mjs"], { encoding: "utf8" });
+    expect(run.status, run.stderr).toBe(0);
+  });
+
   it("samples using the current ledger API and ignores unapproved benchmark records", async () => {
     const f = fixture();
     const ledger = join(f.dir, "ledger.jsonl");

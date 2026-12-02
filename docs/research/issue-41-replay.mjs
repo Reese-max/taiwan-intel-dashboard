@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { runBenchmark } from "../../scripts/ground-truth-benchmark.mjs";
@@ -21,6 +21,7 @@ for (const file of auditFiles) {
 }
 
 const data = "docs/ground-truth/relations";
+const publishedBaseline = `${data}/baseline-v1.json`;
 const benchmarkArgs = (suffix = "") => [
   `--events=${data}/events-v1.json`,
   `--pairs=${data}/pairs-v1${suffix}.jsonl`,
@@ -32,10 +33,16 @@ for (const suffix of ["", "-candidates"]) {
   const first = runBenchmark(args);
   const second = runBenchmark(args);
   assert.deepEqual(first, second);
-  assert.equal(first.status, "needs_review");
-  assert.equal(first.relation.evaluated, 0);
-  assert.equal(first.location.role.total, 0);
-  assert.equal(first.location.precision.total, 0);
+  if (suffix === "" && existsSync(publishedBaseline)) {
+    const baseline = JSON.parse(readFileSync(publishedBaseline, "utf8"));
+    assert.equal(first.status, "baseline");
+    assert.deepEqual(first.inputHashes, baseline.inputHashes);
+  } else {
+    assert.equal(first.status, "needs_review");
+    assert.equal(first.relation.evaluated, 0);
+    assert.equal(first.location.role.total, 0);
+    assert.equal(first.location.precision.total, 0);
+  }
   console.log(JSON.stringify({ identicalReplay: true, ...first }));
 }
 
