@@ -159,7 +159,7 @@ function card(
       <span class="kpi-label">${esc(label)}</span>
       ${sparkline(spark)}
     </div>
-    <div class="kpi-body"><span class="kpi-num"${titleAttr}>${esc(num)}</span>${suffixHtml}</div>
+    <div class="kpi-body"><span class="kpi-num"${titleAttr}>${esc(num)}</span> ${suffixHtml}</div>
   </article>`;
 }
 
