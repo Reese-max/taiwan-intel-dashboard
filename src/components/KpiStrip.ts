@@ -1,4 +1,5 @@
 import type { IntelEvent, Scope } from "../types/event";
+import { isReferenceDatasetEvent } from "../data/reference-datasets";
 import { esc } from "../utils/escape";
 
 const DAY_MS = 86400000;
@@ -88,6 +89,8 @@ export function computeKpiMetrics(
 
   for (let idx = 0; idx < events.length; idx++) {
     const e = events[idx];
+    // 參考層資料集（統計卡/點位清單）不是事件，不計入近 24h 與每日計數
+    if (isReferenceDatasetEvent(e)) continue;
     const elevated = isElevated(e);
     if (elevated) riskCount++;
 

@@ -1,6 +1,7 @@
 import type { IntelEvent } from "../types/event";
 import { esc } from "../utils/escape";
 import { eventDay } from "../data/loader";
+import { isReferenceDatasetEvent } from "../data/reference-datasets";
 import { getState, setState } from "../store";
 
 export function renderTimeline(container: HTMLElement, events: IntelEvent[]): void {
@@ -22,6 +23,8 @@ export function renderTimeline(container: HTMLElement, events: IntelEvent[]): vo
   let latest = 0;
   for (let idx = 0; idx < events.length; idx++) {
     const e = events[idx];
+    // 參考層資料集（統計卡/點位清單）不是事件，不計入每日計數
+    if (isReferenceDatasetEvent(e)) continue;
     const t = new Date(e.timestamp);
     const ms = t.getTime();
     if (Number.isFinite(ms) && ms > latest) latest = ms;
