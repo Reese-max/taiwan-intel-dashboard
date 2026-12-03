@@ -428,7 +428,7 @@ describe("trimPoliceHourlyRecent", () => {
     expect(retainedDates.has("2026-10-22")).toBe(true);
     expect(retainedDates.has("2026-10-29")).toBe(true);
 
-    // runs 應為新至舊排序（相容 intel.html runs[0] 最新慣例）
+    // runs 應為新至舊排序（runs[0] 最新慣例；原 intel.html 消費者已退役）
     expect(trimmed.runs[0].hourLocal).toBe("2026-10-29 23:00");
     expect(trimmed.runs.at(-1)?.hourLocal).toBe("2026-10-22 00:00");
   });

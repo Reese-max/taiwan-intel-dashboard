@@ -37,7 +37,7 @@ describe("source plan", () => {
     ]));
   });
 
-  it("unschedules the 10 reference statistics sources but keeps them in the manual registry", () => {
+  it("unschedules the reference statistics and geo-blocked sources but keeps them in the manual registry", () => {
     const descheduled = [
       "parkingHsinchu",
       "parkingTaoyuan",
@@ -49,16 +49,21 @@ describe("source plan", () => {
       "education",
       "financeDerivatives",
       "laborStats",
+      "taipower",
+      "wra",
+      "wraRiver",
     ];
     expect(DEFAULT_SOURCE_KEYS).not.toEqual(expect.arrayContaining(descheduled));
     for (const key of descheduled) expect(DIRECT_OFFICIAL_SOURCES[key]).toBeTruthy();
     const plan = createSourcePlan({
-      argv: ["node", "fetch-live.mjs", "--sources=parkingHsinchu,laborStats"],
+      argv: ["node", "fetch-live.mjs", "--sources=parkingHsinchu,laborStats,taipower"],
       env: {},
     });
     expect(plan.wants("parkingHsinchu")).toBe(true);
     expect(plan.wants("laborStats")).toBe(true);
+    expect(plan.wants("taipower")).toBe(true);
     expect(plan.wants("economy")).toBe(false);
+    expect(plan.wants("wra")).toBe(false);
   });
 
   it("keeps npm refresh on the complete default source plan", () => {
@@ -76,7 +81,7 @@ describe("source plan", () => {
 
   it("keeps pipeline attachments independent from hourly source selection", () => {
     const plan = createSourcePlan({
-      argv: ["node", "fetch-live.mjs", "--sources=cwa,police,missing,twnews,rss,mofa,ncdr,mnd,cga,twcert,taipower,wra,wraRiver"],
+      argv: ["node", "fetch-live.mjs", "--sources=cwa,police,missing,twnews,rss,mofa,ncdr,mnd,cga,twcert"],
       env: {},
     });
     const report = buildDomainCoverage({ enabledSourceKeys: plan.attachedSourceKeys });

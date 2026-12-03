@@ -13,7 +13,7 @@
     "fetch:police": "node --env-file=.env scripts/fetch-live.mjs --sources=police",
     "refresh": "node --env-file=.env scripts/fetch-live.mjs --exclusive",
     "refresh:news": "node --env-file=.env scripts/fetch-live.mjs --sources=police,twnews,missing",
-    "refresh:ci:hourly": "node --env-file=.env scripts/fetch-live.mjs --sources=cwa,police,missing,twnews,rss,mofa,ncdr,mnd,cga,twcert,taipower,wra,wraRiver",
+    "refresh:ci:hourly": "node --env-file=.env scripts/fetch-live.mjs --sources=cwa,police,missing,twnews,rss,mofa,ncdr,mnd,cga,twcert",
     "refresh:ci:daily": "node --env-file=.env scripts/fetch-live.mjs --exclusive",
     "validate:ci-mode": "npm test -- tests/ci-fetch-mode.test.ts tests/assert-pipeline-sources.test.ts && node scripts/validate-ci-mode.mjs",
     "verify:recovery-prerequisites": "node scripts/verify-recovery-prerequisites.mjs --dry-run",

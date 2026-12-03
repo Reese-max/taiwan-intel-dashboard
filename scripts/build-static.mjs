@@ -69,7 +69,7 @@ mkdirSync(`${OUT}/data`, { recursive: true });
 // 前端 payload 剝肥：除 aiEntities/aiTopic（僅供 build-network）外，
 //  - source.query：每事件重複存的 GN 查詢字串（per-source 相同、佔 ~13%），來源級資訊已在 provenance/SourcePanel。
 //  - source.url：99.7% 與 recordRef 相同（佔 ~20%），相同則省略，前端 fallback 至 recordRef；少數 gov（url≠ref）才保留。
-// 兩刀約省 domestic 三分之一體積。前端（EventCard）與 globe（intel.html）皆已對缺欄位 fallback。
+// 兩刀約省 domestic 三分之一體積。前端（EventCard）已對缺欄位 fallback。
 function trimEvent(e) {
   const { aiEntities, aiTopic, ...rest } = e;
   if (rest.source && typeof rest.source === "object") {
@@ -205,21 +205,18 @@ writeFileSync(
   '<!doctype html><html lang="zh-Hant"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>找不到頁面</title><body><main><h1>404</h1><p>找不到此頁面。</p><a href="/">返回儀表板</a></main></body></html>\n',
 );
 
-// 全球情報中心（globe.gl）移到 globe.html；intel.html 保留為別名。
-copyFileSync("static/intel.html", `${OUT}/globe.html`);
-copyFileSync("static/intel.html", `${OUT}/intel.html`);
 // Pages 進階模式沿用既有靜態檔複製流程，僅攔截搜尋端點。
 for (const name of ["_worker.js", "_routes.json"]) copyFileSync(`static/${name}`, `${OUT}/${name}`);
 
-// Cloudflare Pages 安全標頭（_headers）。單一寬鬆但有意義的 CSP：全頁適用（含用 unpkg
-// globe.gl + inline script 的 globe.html），仍鎖 frame-ancestors/object-src/base-uri/default-src。
+// Cloudflare Pages 安全標頭（_headers）。單一寬鬆但有意義的 CSP：全頁適用，
+// 仍鎖 frame-ancestors/object-src/base-uri/default-src。
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://unpkg.com blob:",
+  "script-src 'self' 'unsafe-inline' blob:",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: https:",
-  "connect-src 'self' https://unpkg.com",
+  "connect-src 'self'",
   "worker-src 'self' blob:",
   "frame-ancestors 'none'",
   "base-uri 'self'",

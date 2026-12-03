@@ -803,6 +803,49 @@ describe("fetch-live bounded carry-over provenance", () => {
     expect(provenance.pipeline.parkingHsinchu.skipped).toBe(true);
     expect(unexpected.every((entry) => entry.status === 500)).toBe(true);
   }, 60_000);
+
+  it("exclusive refresh drops events and provenance rows of geo-blocked sources", async () => {
+    const dataDir = setupEnv();
+    process.env.SOURCES = "cwa";
+    process.env.EXCLUSIVE = "1";
+    const quake = makeCarryOverQuake();
+    const lastSuccessAt = new Date(Date.now() - 7 * 24 * 3600_000).toISOString();
+    const blockedIds = ["taipower-supply-demand", "wra-reservoir-levels", "wra-river-levels"];
+    const blockedNames: Record<string, string> = {
+      "taipower-supply-demand": "台灣電力公司 今日系統供需狀況",
+      "wra-reservoir-levels": "經濟部水利署 水庫水情一覽表",
+      "wra-river-levels": "經濟部水利署 即時河川水位",
+    };
+    const blocked = blockedIds.map((datasetId) => ({
+      ...quake,
+      id: `blocked-${datasetId}`,
+      source: { ...quake.source, name: blockedNames[datasetId], type: "gov-open-data", datasetId },
+    }));
+    writeFileSync(join(dataDir, "domestic.json"), JSON.stringify([quake, ...blocked]));
+    writeFileSync(join(dataDir, "provenance.json"), JSON.stringify({
+      sources: blockedIds.map((datasetId) => ({ datasetId, name: blockedNames[datasetId], lastSuccessAt, fetchedAt: lastSuccessAt, configured: true })),
+    }));
+    const { unexpected } = makeMockFetch();
+    const run = await importRun();
+
+    await run();
+
+    const domestic = readJson(join(dataDir, "domestic.json"));
+    // 擋境外 IP 的三個來源已停排下架，exclusive 重建後不再沿用舊事件
+    for (const datasetId of blockedIds) {
+      expect(domestic.some((event: any) => event.source?.datasetId === datasetId)).toBe(false);
+    }
+    expect(domestic.some((event: any) => event.source?.datasetId === "E-A0015-001")).toBe(true);
+    const provenance = readJson(join(dataDir, "provenance.json"));
+    // 已下架：exclusive 重建後來源列一併移除，來源面板不會顯示成「尚未設定」
+    for (const datasetId of blockedIds) {
+      expect(provenance.sources.some((source: any) => source.datasetId === datasetId)).toBe(false);
+    }
+    for (const key of ["taipower", "wra", "wraRiver"]) {
+      expect(provenance.pipeline[key]).toMatchObject({ skipped: true, configured: false });
+    }
+    expect(unexpected.every((entry) => entry.status === 500)).toBe(true);
+  }, 60_000);
 });
 
 describe("fetch-live pipeline integration (missing)", () => {

@@ -7,7 +7,7 @@ const REQUIRED_REFERENCE_DOMAINS = new Map([
   ["勞動／職災", "reference"],
   ["電信／網路服務", "gap"],
 ]);
-const REMOVED_ROUTES = ["api/health", "query.html"];
+const REMOVED_ROUTES = ["api/health", "query.html", "globe.html", "intel.html"];
 
 function asObject(value) {
   return value && typeof value === "object" ? value : null;

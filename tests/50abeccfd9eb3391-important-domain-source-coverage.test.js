@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildDomainCoverage } from "../scripts/domain-coverage.mjs";
 
-const DOMAIN = "能源／電力";
+// 核心領域案例改用仍在排程的領域（能源／電力因來源下架已非核心，不適用覆蓋量反例）
+const DOMAIN = "衛生／食安";
 
 describe("重要領域來源覆蓋反例", () => {
   it("設定存在但未掛接執行管線時拒絕計入覆蓋量", () => {

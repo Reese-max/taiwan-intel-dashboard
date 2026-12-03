@@ -9,7 +9,7 @@ describe("領域完整性清單", () => {
     const report = buildDomainCoverage();
 
     expect(report.validation).toMatchObject({ ok: true, failures: [] });
-    expect(report.rows.filter((row) => row.configuredSourceCount > 0)).toHaveLength(7);
+    expect(report.rows.filter((row) => row.configuredSourceCount > 0)).toHaveLength(5);
     expect(report.rows.find((row) => row.key === "治安／警政")).toMatchObject({
       configuredSourceCount: 2,
       enabledSourceCount: 2,
@@ -56,13 +56,13 @@ describe("領域完整性清單", () => {
   it("拒絕已知來源的無效標籤與未知官方來源未歸類", () => {
     const report = buildDomainCoverage({
       sources: [
-        { scope: "domestic", type: "gov-open-data", datasetId: "taipower-supply-demand", category: "錯誤標籤", name: "台電" },
+        { scope: "domestic", type: "gov-open-data", datasetId: "tfda-noncompliant-food", category: "錯誤標籤", name: "食藥署" },
         { scope: "domestic", type: "gov-open-data", datasetId: "unknown-dataset", category: "未知標籤", name: "未知來源" },
       ],
     });
 
     expect(report.validation.failures).toEqual(expect.arrayContaining([
-      expect.objectContaining({ code: "invalid-source-tag", source: "taipower-supply-demand" }),
+      expect.objectContaining({ code: "invalid-source-tag", source: "tfda-noncompliant-food" }),
       expect.objectContaining({ code: "source-unclassified", source: "unknown-dataset" }),
     ]));
   });
@@ -82,7 +82,7 @@ describe("領域完整性清單", () => {
       ],
     });
 
-    expect(report.counts).toMatchObject({ integrated: 8, reference: 9, "query-only": 2, gap: 3 });
+    expect(report.counts).toMatchObject({ integrated: 6, reference: 9, "query-only": 2, gap: 5 });
     expect(report.rows.find((row) => row.key === "農業")).toMatchObject({
       status: "reference",
       sourceCount: 1,

@@ -12,9 +12,6 @@ export const DEFAULT_SOURCE_KEYS = Object.freeze([
   "tfda",
   "cga",
   "twcert",
-  "taipower",
-  "wra",
-  "wraRiver",
 ]);
 
 function parseSourceKeys(value) {

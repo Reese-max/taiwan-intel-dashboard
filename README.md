@@ -25,12 +25,10 @@
 | `tfda` | 食藥署邊境查驗不符合食品 | 官方開放資料；近 30 天 |
 | `cga` | 海巡署海巡新聞 | 海域執法、救援、走私與偷渡事件 |
 | `twcert` | TWCERT/CC 漏洞公告 | 官方 TVN RSS |
-| `taipower` | 台電系統供需 | 每 10 分鐘更新 |
-| `wra` | 水利署水庫水情 | 收錄蓄水率低於或等於 70% 的水庫 |
-| `wraRiver` | 水利署即時河川水位 | 測站警戒值彙整至縣市 |
+| `taipower` `wra` `wraRiver` | 台電系統供需、水利署水庫水情、即時河川水位 | 擋境外 IP（GitHub runner 連不上）已停止排程下架；fetcher 保留，可用 `--sources=` 手動抓取 |
 | `parkingHsinchu` `parkingTaoyuan` `economy` `agriPrices` `healthFacilities` `fireStats` `socialPopulation` `education` `financeDerivatives` `laborStats` | 停車、經濟指標、農產價格、健保院所、消防、人口、教育、期交所、失業率 | 官方開放資料直連保留、已停止排程（僅產生單張統計卡、不進事件統計）；仍可用 `--sources=` 手動抓取 |
 
-失敗容錯：單源失敗沿用上一版快照（carry-over），不以空資料覆蓋；台電、海巡、外交部遇連線重設／逾時會等 2 秒重試一次。官方來源超過自身更新上限（至少 6 小時）仍未成功時，由正式站巡檢報警；已確認暫時無法修復的停更登記在 [`ops/known-source-outages.json`](ops/known-source-outages.json)，複查日前只列警告、過期重新報警。2026-11-27 起台電與水利署（水庫水情、河川水位）對 GitHub runner 與其他境外主機拒絕連線，站上沿用當日快照並在資料來源面板標示「抓取失敗」。
+失敗容錯：單源失敗沿用上一版快照（carry-over），不以空資料覆蓋；台電、海巡、外交部遇連線重設／逾時會等 2 秒重試一次。官方來源超過自身更新上限（至少 6 小時）仍未成功時，由正式站巡檢報警；已確認暫時無法修復的停更登記在 [`ops/known-source-outages.json`](ops/known-source-outages.json)，複查日前只列警告、過期重新報警。台電與水利署（水庫水情、河川水位）自 2026-11-27 起對 GitHub runner 與其他境外主機拒絕連線，2026-12-03 起停止排程下架（provenance 標 `configured: false`，巡檢不再報警）；資料已停止更新，下一次 exclusive 重建會移除舊事件。
 
 新聞正規化：預設 `NEWS_NORMALIZE_MODE=rules`（規則映射，不呼叫 LLM；provenance 標 `normalizeMode: "rules"`）。設 `llm` 才啟用舊的批次 LLM 精修。AI 摘要不受影響。
 
@@ -38,7 +36,7 @@
 
 官方警察／檢調案件新聞亦由 `twnews` 收錄：新北、嘉義市警局與桃園地檢署採 Google News site 查詢（地檢署子站與桃園警局擋境外 IP，GitHub runner 連不上；其他地檢署 GN 標題多為頁名或清冊，未加入）；高雄警局直接解析官方新聞列表。行政公告、公益勸募、職缺與純宣導由共用相關性閘門排除。2026-11-05 候選清單見 [`docs/reports/2026-11-05-police-source-candidates.json`](docs/reports/2026-11-05-police-source-candidates.json)（可用 `node scripts/_audit-candidates.mjs <該檔>` 重跑稽核）；尚未全面涵蓋全國案件。
 
-完整性界線：主畫面是「可驗證、可排序的新鮮事件層」，不是把所有政府資料集灌成事件。每輪另產生 `public/data/domain-coverage.json`，將領域分成「已整合、參考層、僅查詢、缺口」。停車、經濟、農業、消防等參考層資料集保留官方直連但已停止排程（見上表）；採購、司法、空品仍是缺口。
+完整性界線：主畫面是「可驗證、可排序的新鮮事件層」，不是把所有政府資料集灌成事件。每輪另產生 `public/data/domain-coverage.json`，將領域分成「已整合、參考層、僅查詢、缺口」。停車、經濟、農業、消防等參考層資料集保留官方直連但已停止排程（見上表）；採購、司法、空品仍是缺口，水情與電力因來源擋境外 IP 下架歸入缺口。
 
 情報網人工更正：維護者確認過的錯誤關聯／地點角色／後續關係記於 [`docs/curation/correlation-overrides.jsonl`](docs/curation/correlation-overrides.jsonl)（JSONL、隨程式碼 review）；每次 rebuild 自動重放，來源內容或規則版本變動時記錄自動轉 `needs_review`（fail closed），矛盾記錄全部標 `conflict` 不套用。格式與流程見 [`docs/curation/README.md`](docs/curation/README.md)。
 
@@ -56,7 +54,7 @@
 
 > 目前 workflow 依 [ops/operating-state.json](ops/operating-state.json) 規範運作；2026-11-17 已補齊受控復原收據並轉為 ACTIVE。
 
-- 每 30 分（:17/:47）：cwa+police+missing+twnews+rss+gdelt+mofa+ncdr+mnd+cga+twcert+taipower+wra+wraRiver 增量；另有獨立備援檢查在正式資料逾 75 分鐘且無近期執行時補觸發
+- 每 30 分（:17/:47）：cwa+police+missing+twnews+rss+gdelt+mofa+ncdr+mnd+cga+twcert 增量；另有獨立備援檢查在正式資料逾 75 分鐘且無近期執行時補觸發
 - 每日 18:30 UTC（台北 02:30）：上述來源加上 cdc、tfda 的 exclusive 重建
 - 手動 `workflow_dispatch`：`mode` 選來源組合；`renorm_intl=true` 忽略國際快取全量重評（緊急用；平時靠 `INTL_RECALIBRATE_DAYS` 3 天生命週期自然換血）
 - 每 2 小時（`.github/workflows/production-health.yml`）：唯讀巡檢正式站的資料新鮮度、每日重建、官方來源停更、站外搜尋與轉發密鑰；失敗時發 Telegram 通知（與資料更新共用 `TELEGRAM_BOT_TOKEN`／`TELEGRAM_CHAT_ID`，未設定則只在 Actions 頁顯示失敗）。GitHub 的排程事件常被延遲或丟棄，所以巡檢由每輪資料更新結束時的 `health-dispatch` job 以 `workflow_dispatch` 觸發、每 2 小時輪到一次，cron 只是備援。
