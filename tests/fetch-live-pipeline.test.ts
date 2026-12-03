@@ -772,6 +772,37 @@ describe("fetch-live bounded carry-over provenance", () => {
       vi.doUnmock("../scripts/lib/fetch-police.mjs");
     }
   }, 60_000);
+
+  it("exclusive refresh drops stale events from descheduled reference sources", async () => {
+    const dataDir = setupEnv();
+    process.env.SOURCES = "cwa";
+    process.env.EXCLUSIVE = "1";
+    const quake = makeCarryOverQuake();
+    const parkingEvent = {
+      ...quake,
+      id: "parking-hsinchu-old",
+      category: "交通",
+      source: {
+        ...quake.source,
+        name: "新竹市 路邊停車格位",
+        type: "gov-open-data",
+        datasetId: "129136",
+      },
+    };
+    writeFileSync(join(dataDir, "domestic.json"), JSON.stringify([quake, parkingEvent]));
+    const { unexpected } = makeMockFetch();
+    const run = await importRun();
+
+    await run();
+
+    const domestic = readJson(join(dataDir, "domestic.json"));
+    // 已停排的參考資料集在 exclusive 重建後不再沿用舊事件
+    expect(domestic.some((event: any) => event.source?.datasetId === "129136")).toBe(false);
+    expect(domestic.some((event: any) => event.source?.datasetId === "E-A0015-001")).toBe(true);
+    const provenance = readJson(join(dataDir, "provenance.json"));
+    expect(provenance.pipeline.parkingHsinchu.skipped).toBe(true);
+    expect(unexpected.every((entry) => entry.status === 500)).toBe(true);
+  }, 60_000);
 });
 
 describe("fetch-live pipeline integration (missing)", () => {

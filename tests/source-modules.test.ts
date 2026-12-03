@@ -37,6 +37,30 @@ describe("source plan", () => {
     ]));
   });
 
+  it("unschedules the 10 reference statistics sources but keeps them in the manual registry", () => {
+    const descheduled = [
+      "parkingHsinchu",
+      "parkingTaoyuan",
+      "economy",
+      "agriPrices",
+      "healthFacilities",
+      "fireStats",
+      "socialPopulation",
+      "education",
+      "financeDerivatives",
+      "laborStats",
+    ];
+    expect(DEFAULT_SOURCE_KEYS).not.toEqual(expect.arrayContaining(descheduled));
+    for (const key of descheduled) expect(DIRECT_OFFICIAL_SOURCES[key]).toBeTruthy();
+    const plan = createSourcePlan({
+      argv: ["node", "fetch-live.mjs", "--sources=parkingHsinchu,laborStats"],
+      env: {},
+    });
+    expect(plan.wants("parkingHsinchu")).toBe(true);
+    expect(plan.wants("laborStats")).toBe(true);
+    expect(plan.wants("economy")).toBe(false);
+  });
+
   it("keeps npm refresh on the complete default source plan", () => {
     const manifest = JSON.parse(readFileSync("package.json", "utf8"));
     const refresh = manifest.scripts.refresh;
