@@ -1139,6 +1139,8 @@ export async function run() {
     const events = domesticEvents.filter((event) => datasetIds.includes(event.source?.datasetId));
     const previous = datasetIds.map((datasetId) => previousSourceFor({ datasetId })).find(Boolean);
     if (!events.length && !want(key) && !previous) continue;
+    // 已停排的來源在 exclusive 重建時連來源列一起下架
+    if (!events.length && !want(key) && exclusive && !attachedSourceKeys.includes(key)) continue;
     const eventSource = events[0]?.source;
     const effectiveMeta = eventSource
       ? {

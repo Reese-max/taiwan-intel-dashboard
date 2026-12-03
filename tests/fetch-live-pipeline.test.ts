@@ -804,7 +804,7 @@ describe("fetch-live bounded carry-over provenance", () => {
     expect(unexpected.every((entry) => entry.status === 500)).toBe(true);
   }, 60_000);
 
-  it("exclusive refresh drops events and marks geo-blocked sources unconfigured", async () => {
+  it("exclusive refresh drops events and provenance rows of geo-blocked sources", async () => {
     const dataDir = setupEnv();
     process.env.SOURCES = "cwa";
     process.env.EXCLUSIVE = "1";
@@ -837,14 +837,9 @@ describe("fetch-live bounded carry-over provenance", () => {
     }
     expect(domestic.some((event: any) => event.source?.datasetId === "E-A0015-001")).toBe(true);
     const provenance = readJson(join(dataDir, "provenance.json"));
-    // 來源列保留但標 configured:false，production-health 停更檢查會略過它們
+    // 已下架：exclusive 重建後來源列一併移除，來源面板不會顯示成「尚未設定」
     for (const datasetId of blockedIds) {
-      expect(provenance.sources.find((source: any) => source.datasetId === datasetId)).toMatchObject({
-        configured: false,
-        stale: true,
-        lastSuccessAt,
-        count: 0,
-      });
+      expect(provenance.sources.some((source: any) => source.datasetId === datasetId)).toBe(false);
     }
     for (const key of ["taipower", "wra", "wraRiver"]) {
       expect(provenance.pipeline[key]).toMatchObject({ skipped: true, configured: false });
