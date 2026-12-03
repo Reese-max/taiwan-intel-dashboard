@@ -88,6 +88,14 @@ describe("international feed registry", () => {
     expect(labels(feeds)).toEqual(["BBC World", "NPR World", "Al Jazeera", "The Hacker News", "CNBC Finance"]);
   });
 
+  it("retires the bulk tier: unknown or bulk input falls back to expanded", () => {
+    expect(INTERNATIONAL_FEEDS.every((feed) => feed.tier !== "bulk")).toBe(true);
+    expect(labels(selectInternationalFeeds({ tier: "bulk" }))).toEqual(
+      labels(selectInternationalFeeds({ tier: "expanded" })),
+    );
+    expect(getInternationalRuntimeConfig({ INTERNATIONAL_FEED_TIER: "bulk" }).tier).toBe("expanded");
+  });
+
   it("selects expanded feeds by default", () => {
     const feeds = selectInternationalFeeds({});
     expect(feeds.length).toBeGreaterThan(5);
