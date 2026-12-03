@@ -20,7 +20,7 @@ const BASE_EVENT: IntelEvent = {
   source: {
     name: "警政署",
     type: "gov-open-data",
-    datasetId: "7505",
+    datasetId: "13166",
     recordRef: "cib-2026-001",
     url: "https://www.cib.npa.gov.tw/article/001",
     fetchedAt: "2026-06-25T12:00:00.000Z",

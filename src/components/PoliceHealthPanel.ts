@@ -120,7 +120,7 @@ function isPoliceSource(source: ProvSource): boolean {
 
 function newsChannelSummary(sources: ProvSource[], official: boolean, generatedAt: string) {
   const selected = sources.filter((source) => {
-    const isOfficial = source.datasetId === "7505" || (source.datasetId === "tw-news" && source.authority === "official");
+    const isOfficial = source.datasetId === "tw-news" && source.authority === "official";
     const isMedia = source.datasetId === "tw-news" && source.authority !== "official";
     return official ? isOfficial : isMedia;
   });

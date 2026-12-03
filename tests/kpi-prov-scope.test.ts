@@ -248,6 +248,68 @@ describe("computeKpiKey 與時間桶分組（Round 2 KPI 快取防過期）", ()
   });
 });
 
+describe("KPI 與每日計數排除 reference 資料集", () => {
+  it("computeKpiMetrics 不計入 reference datasetId 事件（近 24h、風險數、每日桶）", () => {
+    const now = Date.now();
+    const recent = new Date(now - 60 * 1000).toISOString();
+    const events: IntelEvent[] = [
+      makeEvent({ id: "normal", timestamp: recent, riskLevel: "high" }),
+      makeEvent({
+        id: "ref-parking",
+        timestamp: recent,
+        riskLevel: "high",
+        source: { name: "新竹市停車場", type: "gov-open-data", datasetId: "129136", fetchedAt: recent },
+      }),
+      makeEvent({
+        id: "ref-health",
+        timestamp: recent,
+        source: { name: "健保院所名單", type: "gov-open-data", datasetId: "39331", fetchedAt: recent },
+      }),
+    ];
+    const metrics = computeKpiMetrics(events, now);
+    expect(metrics.last24h).toBe(1);
+    expect(metrics.riskCount).toBe(1); // reference 事件的高風險標記一併排除
+    expect(metrics.eventsSpark[4]).toBe(1); // 今日桶只剩正常事件
+  });
+
+  it("風險占比的分母同樣排除 reference 事件", () => {
+    const now = Date.now();
+    const recent = new Date(now - 60 * 1000).toISOString();
+    const container = makeFakeContainer();
+    renderKpiStrip(
+      container,
+      [
+        makeEvent({ id: "news", timestamp: recent, riskLevel: "high" }),
+        makeEvent({
+          id: "ref-crime",
+          timestamp: recent,
+          source: { name: "刑案統計", type: "gov-open-data", datasetId: "13166", fetchedAt: recent },
+        }),
+      ],
+      "domestic",
+      undefined,
+      now,
+    );
+    expect(container.innerHTML).toContain("100% 占比");
+  });
+
+  it("TimelineView 每日計數不計入 reference datasetId 事件", async () => {
+    const { renderTimeline } = await import("../src/components/TimelineView");
+    const container = {
+      innerHTML: "",
+      querySelectorAll: () => [],
+    } as unknown as HTMLElement;
+    const recent = new Date().toISOString();
+    renderTimeline(container, [
+      makeEvent({ id: "normal", timestamp: recent }),
+      makeEvent({ id: "ref", timestamp: recent, source: { name: "停車", type: "gov-open-data", datasetId: "129136", fetchedAt: recent } }),
+    ]);
+    // 今日 bar 計數應為 1 而非 2（reference 事件不入計）
+    expect(container.innerHTML).toContain("<b>1</b>");
+    expect(container.innerHTML).not.toContain("<b>2</b>");
+  });
+});
+
 describe("KPI 近 24h 滾動指標動態過期與重繪驗證", () => {
   beforeEach(() => {
     resetProvCacheForTest();

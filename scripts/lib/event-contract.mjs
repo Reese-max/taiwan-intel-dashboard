@@ -47,7 +47,7 @@ export function clampImplausibleTimestamps(events, { now = Date.now(), horizonDa
 
 // 清單型來源（設施點位/歷史批次/統計報表）不是「事件」：timestamp 多為抓取時間或多年前批次，
 // 混進 recent24h/dailyCounts/摘要會灌水失真（實測 52.6% 事件池是此類，路口錄監 500 點每輪冒充當日事件）。
-// 保留於地圖/police-tree（reference layer），僅從事件統計面排除。
+// 保留於事件檔供查詢層使用（reference layer），僅從事件統計面排除。
 const REFERENCE_DATASET_IDS = new Set([
   "13908", // 警政署 測速執法點取締件數
   "13166", // 警政署 犯罪資料統計週報

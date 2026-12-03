@@ -11,6 +11,15 @@ const ev = (id: string, category: string, riskLevel: string, timestamp = "2026-0
   scope: "international",
 });
 
+const srcEv = (id: string, category: string, sourceName: string, timestamp = "2026-07-01T00:00:00Z") => ({
+  id,
+  category,
+  riskLevel: "medium" as const,
+  timestamp,
+  scope: "international",
+  source: { name: sourceName },
+});
+
 describe("intl accumulate", () => {
   it("byRiskThenTime: higher risk first, then newer", () => {
     const a = ev("a", "x", "high", "2026-07-01T00:00:00Z");
@@ -60,6 +69,32 @@ describe("intl accumulate", () => {
   it("selectDiverseByCategory: returns all (risk-sorted) when under cap", () => {
     const events = [ev("a", "x", "medium"), ev("b", "y", "critical")];
     expect(selectDiverseByCategory(events, 10).map((e: { id: string }) => e.id)).toEqual(["b", "a"]);
+  });
+
+  it("selectDiverseByCategory: 同分類內依新聞社輪取，小量來源不被高產量來源洗掉", () => {
+    const big = Array.from({ length: 100 }, (_, i) =>
+      srcEv(`a${i}`, "x", "A社", `2026-07-01T${String(Math.floor(i / 60)).padStart(2, "0")}:${String(i % 60).padStart(2, "0")}:00Z`),
+    );
+    const b = Array.from({ length: 5 }, (_, i) => srcEv(`b${i}`, "x", "B社"));
+    const c = Array.from({ length: 5 }, (_, i) => srcEv(`c${i}`, "x", "C社"));
+    const out = selectDiverseByCategory([...big, ...b, ...c], 20);
+    const bySource = new Map<string, number>();
+    for (const e of out as any[]) bySource.set(e.source.name, (bySource.get(e.source.name) ?? 0) + 1);
+    // B、C 全部入選；A 社即使產量最高也只拿到 B/C 用罄後剩下的份額。
+    expect(bySource.get("B社")).toBe(5);
+    expect(bySource.get("C社")).toBe(5);
+    expect(bySource.get("A社")).toBe(10);
+    // cap 剛好是來源數倍數時，三家各拿一份。
+    const fair = selectDiverseByCategory([...big, ...b, ...c], 15) as any[];
+    expect(fair.filter((e) => e.source.name === "A社")).toHaveLength(5);
+  });
+
+  it("selectDiverseByCategory: 新聞社輪取在各社內部仍保留風險分層順序", () => {
+    // 同一來源內 critical 應先於大量 low 出線。
+    const lows = Array.from({ length: 50 }, (_, i) => ({ ...srcEv(`l${i}`, "x", "A社"), riskLevel: "low" as const }));
+    const critical = { ...srcEv("crit", "x", "A社"), riskLevel: "critical" as const, timestamp: "2026-06-01T00:00:00Z" };
+    const out = selectDiverseByCategory([...lows, critical], 10) as any[];
+    expect(out.some((e) => e.id === "crit")).toBe(true);
   });
 
   it("accumulateInternational: merges fresh+old, dedupes by id (fresh wins), drops stale, caps", () => {

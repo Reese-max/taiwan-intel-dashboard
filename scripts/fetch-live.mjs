@@ -77,7 +77,7 @@ import {
   eventFingerprint,
 } from "./lib/police-hourly-history.mjs";
 import { applyDailyRollup, taiwanLocalDay } from "./lib/daily-rollup.mjs";
-import { buildPoliceSourceTree, taiwanLocalDate } from "./lib/police-tree.mjs";
+import { taiwanLocalDate } from "./lib/police-tree.mjs";
 import { validateEventContract, clampImplausibleTimestamps, isReferenceEvent } from "./lib/event-contract.mjs";
 import { isPlaceholder } from "./lib/summary-quality.mjs";
 import { applyTemporal } from "./lib/temporal.mjs";
@@ -639,7 +639,6 @@ export async function run() {
         lowContributionFeeds: sourceContribution.lowContributionFeeds,
         feeds: twFeedStatus,
       };
-      writeJson("news-relevance-audit.json", relevanceAudit);
       console.log(`台灣新聞：警政 ${twnews.length} 筆（LLM 精修 ${enriched.length}＋輕量 ${bulk.length}；警政相關 ${policeUniq.length}／全量去重 ${rawUnique}）`);
       console.log(`新聞相關性抽樣：近 24 小時通過 ${relevanceAudit.population.accepted}／排除 ${relevanceAudit.population.rejected}`);
       console.log(formatNewsSourceContributionReport(sourceContribution, { limit: 20 }));
@@ -750,7 +749,7 @@ export async function run() {
     });
     policeHourly = applyPoliceHourlyRun({
       generatedAt: nowIso,
-      events: [...newNewsEvents, ...policeEvents.filter((event) => event.source?.datasetId === "7505")],
+      events: newNewsEvents,
       previousHistory,
       previousLedger,
       minimumNewPerHour: policeMinimum.minimumNewPerHour,
@@ -814,20 +813,9 @@ export async function run() {
     domesticEvents = validateEventContract(oldDomestic).valid;
   }
 
-  if (policeEvents.length) {
-    writeJson(
-      "police-tree.json",
-      buildPoliceSourceTree({
-        generatedAt: nowIso,
-        events: policeEvents,
-        minimumPerHour: POLICE_HOURLY_MINIMUM,
-        todayMinimum: POLICE_TODAY_MINIMUM,
-      }),
-    );
-    if (policeHourly) {
-      writeJson("police-hourly-history.json", policeHourly.history);
-      writeJson("police-seen-ledger.json", policeHourly.ledger);
-    }
+  if (policeEvents.length && policeHourly) {
+    writeJson("police-hourly-history.json", policeHourly.history);
+    writeJson("police-seen-ledger.json", policeHourly.ledger);
   }
 
   // --- 國際快照（carry-over：失敗或未抓則沿用舊快照；EXCLUSIVE 且未選則清空）---

@@ -1,4 +1,5 @@
 import type { IntelEvent, Scope } from "../types/event";
+import { isReferenceDatasetEvent } from "../data/reference-datasets";
 import { esc } from "../utils/escape";
 
 const DAY_MS = 86400000;
@@ -74,6 +75,7 @@ export function computeKpiMetrics(
   last24h: number;
   prev24h: number;
   riskCount: number;
+  eventCount: number;
 } {
   const dayBuckets: { y: number; m: number; d: number }[] = [];
   for (let i = 4; i >= 0; i--) {
@@ -85,9 +87,13 @@ export function computeKpiMetrics(
   let last24h = 0;
   let prev24h = 0;
   let riskCount = 0;
+  let eventCount = 0;
 
   for (let idx = 0; idx < events.length; idx++) {
     const e = events[idx];
+    // 參考層資料集（統計卡/點位清單）不是事件，不計入近 24h 與每日計數
+    if (isReferenceDatasetEvent(e)) continue;
+    eventCount++;
     const elevated = isElevated(e);
     if (elevated) riskCount++;
 
@@ -112,7 +118,7 @@ export function computeKpiMetrics(
     }
   }
 
-  return { eventsSpark, riskSpark, last24h, prev24h, riskCount };
+  return { eventsSpark, riskSpark, last24h, prev24h, riskCount, eventCount };
 }
 
 function isElevated(e: IntelEvent): boolean {
@@ -273,9 +279,9 @@ export function renderKpiStrip(
   onRiskClick?: () => void,
   now: number = Date.now(),
 ): void {
-  const { eventsSpark, riskSpark, last24h, prev24h, riskCount } = computeKpiMetrics(events, now);
+  const { eventsSpark, riskSpark, last24h, prev24h, riskCount, eventCount } = computeKpiMetrics(events, now);
   const delta = last24h - prev24h;
-  const riskPct = events.length ? Math.round((riskCount / events.length) * 100) : 0;
+  const riskPct = eventCount ? Math.round((riskCount / eventCount) * 100) : 0;
 
   const todayCard = card(
     "is-accent",

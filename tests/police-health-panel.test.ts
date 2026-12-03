@@ -140,9 +140,10 @@ describe("renderPoliceHealthPanel", () => {
       sources: [
         {
           key: "policeNews",
-          name: "警政署 各警察機關新聞發布",
+          name: "台灣新聞：警政署 各警察機關新聞發布",
           type: "gov-open-data",
-          datasetId: "7505",
+          datasetId: "tw-news",
+          authority: "official",
           count: 120,
           fetchedAt: "2026-06-21T00:00:00+08:00",
         },
