@@ -1,7 +1,7 @@
 import { Buffer } from "node:buffer";
 
 const TAIWAN_OFFSET_MS = 8 * 60 * 60 * 1000;
-const NEWS_DATASET_IDS = new Set(["tw-news", "7505"]);
+const NEWS_DATASET_IDS = new Set(["tw-news"]);
 const DEFAULT_LEDGER_MAX_BYTES = 8 * 1024 * 1024;
 
 export function taiwanLocalHour(isoLike) {

@@ -57,16 +57,12 @@ describe("filterEvents", () => {
 
   it("依官方／媒體警政新聞定義篩選", () => {
     const events: IntelEvent[] = [
-      { ...base, id: "official-api", source: { ...base.source, datasetId: "7505" } },
       { ...base, id: "official-rss", source: { ...base.source, datasetId: "tw-news", authority: "official" } },
       { ...base, id: "media-rss", source: { ...base.source, datasetId: "tw-news" } },
       { ...base, id: "other-official", source: { ...base.source, datasetId: "E-A0015-001" } },
     ];
 
-    expect(filterEvents(events, { newsAuthority: "official" }).map((e) => e.id)).toEqual([
-      "official-api",
-      "official-rss",
-    ]);
+    expect(filterEvents(events, { newsAuthority: "official" }).map((e) => e.id)).toEqual(["official-rss"]);
     expect(filterEvents(events, { newsAuthority: "media" }).map((e) => e.id)).toEqual(["media-rss"]);
   });
 

@@ -44,7 +44,7 @@ describe("police hourly new-record history", () => {
         newsRun(1, 80),
         newsRun(2, 100),
         newsRun(3, 120),
-        newsRun(4, 160, "7505"),
+        newsRun(4, 160),
         newsRun(5, 200),
         newsRun(6, 0),
         newsRun(7, 5, "130105"),

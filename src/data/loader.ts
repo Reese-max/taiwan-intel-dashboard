@@ -43,9 +43,7 @@ export function explainOutOfFilter(e: IntelEvent, opts: FilterOptions): string[]
       reasons.push(`地點非「${opts.region}」`);
     }
   }
-  const isOfficialPoliceNews =
-    e.source.datasetId === "7505" ||
-    (e.source.datasetId === "tw-news" && e.source.authority === "official");
+  const isOfficialPoliceNews = e.source.datasetId === "tw-news" && e.source.authority === "official";
   const isMediaPoliceNews = e.source.datasetId === "tw-news" && e.source.authority !== "official";
   if (opts.newsAuthority === "official" && !isOfficialPoliceNews) {
     reasons.push("來源非官方新聞");
@@ -93,9 +91,7 @@ export function filterEvents(events: IntelEvent[], opts: FilterOptions): IntelEv
         return false;
       }
     }
-    const isOfficialPoliceNews =
-      e.source.datasetId === "7505" ||
-      (e.source.datasetId === "tw-news" && e.source.authority === "official");
+    const isOfficialPoliceNews = e.source.datasetId === "tw-news" && e.source.authority === "official";
     const isMediaPoliceNews = e.source.datasetId === "tw-news" && e.source.authority !== "official";
     if (opts.newsAuthority === "official" && !isOfficialPoliceNews) return false;
     if (opts.newsAuthority === "media" && !isMediaPoliceNews) return false;
