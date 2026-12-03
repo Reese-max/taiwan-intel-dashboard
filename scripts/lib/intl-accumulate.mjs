@@ -40,8 +40,32 @@ function stratifiedByRisk(arr) {
   return keyed.map(([, e]) => e);
 }
 
-// 分主題（category）輪詢挑選至 cap：每個主題輪流貢獻一則（同主題內風險分層比例取樣），
-// 避免單一主題（如地緣政治）洗版，且讓較低風險事件按占比存活。最後再依風險排序輸出。
+// 主題內「新聞社多樣性輪取」排序：先依 source.name 分群（無名來源併入同一群），
+// 各群內部維持 stratifiedByRisk（風險分層比例取樣），再跨群 1:1 輪取。
+// 避免高產量新聞社（實測：Investing.com、Scienmag 等單社百則以上）佔滿整個主題配額，
+// 把 Guardian、CNN、UN News、CISA 等低產量來源洗到一則不剩。
+function stratifiedBySource(arr) {
+  const bySource = new Map();
+  for (const e of arr) {
+    const k = e?.source?.name || "";
+    if (!bySource.has(k)) bySource.set(k, []);
+    bySource.get(k).push(e);
+  }
+  if (bySource.size <= 1) return stratifiedByRisk(arr);
+  const lists = [...bySource.values()].map(stratifiedByRisk);
+  const out = [];
+  let i = 0;
+  while (lists.some((l) => l.length)) {
+    const l = lists[i % lists.length];
+    if (l.length) out.push(l.shift());
+    i++;
+  }
+  return out;
+}
+
+// 分主題（category）輪詢挑選至 cap：每個主題輪流貢獻一則（同主題內依新聞社輪取、
+// 各社內部風險分層比例取樣），避免單一主題（如地緣政治）或單一新聞社洗版，
+// 且讓較低風險事件按占比存活。最後再依風險排序輸出。
 export function selectDiverseByCategory(events, cap) {
   const list = Array.isArray(events) ? events.filter(Boolean) : [];
   if (list.length <= cap) return list.sort(byRiskThenTime);
@@ -51,7 +75,7 @@ export function selectDiverseByCategory(events, cap) {
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(e);
   }
-  const lists = [...groups.values()].map(stratifiedByRisk);
+  const lists = [...groups.values()].map(stratifiedBySource);
   const out = [];
   let i = 0;
   while (out.length < cap && lists.some((l) => l.length)) {
