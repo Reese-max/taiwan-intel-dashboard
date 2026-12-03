@@ -19,13 +19,6 @@ export const CORE_DOMAIN_SOURCES = Object.freeze({
     source("W-C0033-001", "交通部中央氣象署", "https://www.cwa.gov.tw/V8/C/W/warning_real.html", "W-C0033-001", "cwa"),
     source("ncdr-cap-alert", "國家災害防救科技中心", "https://alerts.ncdr.nat.gov.tw/JSONAtomFeed.ashx", "ncdr-cap-alert", "ncdr"),
   ],
-  "水情／環境": [
-    source("wra-reservoir-levels", "經濟部水利署", "https://www.wra.gov.tw/ReservoirWarningTable.aspx?n=46046", "wra-reservoir-levels", "wra"),
-    source("wra-river-levels", "經濟部水利署", "https://opendata.wra.gov.tw/api/v2/73c4c3de-4045-4765-abeb-89f9f9cd5ff0?format=JSON", "wra-river-levels", "wraRiver"),
-  ],
-  "能源／電力": [
-    source("taipower-supply-demand", "台灣電力公司", "https://service.taipower.com.tw/data/opendata/apply/file/d006020/001.json", "taipower-supply-demand", "taipower"),
-  ],
   "衛生／食安": [
     source("cdc-rods-influenza", "衛生福利部疾病管制署", "https://od.cdc.gov.tw/eic/RODS_Influenza_like_illness.json", "cdc-rods-influenza", "cdc"),
     source("tfda-noncompliant-food", "衛生福利部食品藥物管理署", "https://data.fda.gov.tw/data/opendata/export/52/json", "tfda-noncompliant-food", "tfda"),
@@ -43,8 +36,8 @@ export const DOMAIN_COVERAGE = [
   { key: "治安／警政", scope: "domestic", status: "integrated", categories: ["治安", "反詐", "協尋"], note: "警政署犯罪週報、失蹤人口與台灣新聞事件" },
   { key: "災防／氣象", scope: "domestic", status: "integrated", categories: ["災防"], note: "地震、警特報、NCDR 示警與災防新聞" },
   { key: "交通／停車", scope: "domestic", status: "integrated", categories: ["交通"], note: "交通新聞事件；官方事故點位、停車供給與全台即時路況仍是缺口" },
-  { key: "水情／環境", scope: "domestic", status: "integrated", categories: ["水情", "環境"], note: "水庫與河川水位；空品來源需 API 金鑰暫未整合" },
-  { key: "能源／電力", scope: "domestic", status: "integrated", categories: ["能源"], note: "台電系統供需" },
+  { key: "水情／環境", scope: "domestic", status: "gap", categories: ["水情", "環境"], note: "水利署水庫與河川水位擋境外 IP，已停止排程下架（保留 --sources= 手動抓取）；空品來源需 API 金鑰暫未整合" },
+  { key: "能源／電力", scope: "domestic", status: "gap", categories: ["能源"], note: "台電系統供需擋境外 IP，已停止排程下架（保留 --sources= 手動抓取）" },
   { key: "衛生／食安", scope: "domestic", status: "integrated", categories: ["衛生", "食安"], note: "CDC、TFDA 官方直連；健保院所名單可查詢但已停止排程" },
   { key: "資安", scope: "domestic", status: "integrated", categories: ["資安"], note: "TWCERT/CC TVN 與資安新聞" },
   { key: "國防／海事／外交", scope: "domestic", status: "integrated", categories: ["國防", "海事"], note: "國防部、海巡署；外交旅遊警示在國際層" },

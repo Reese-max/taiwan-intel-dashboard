@@ -519,6 +519,11 @@ export async function run() {
     labelsByKey: officialLabels,
   } = await fetchDirectOfficialSources({ wants: want });
   Object.assign(status, officialStatus);
+  // 已停排來源（不在預設排程、仍可 --sources= 手動抓）標為未設定：provenance.sources 記
+  // configured:false，正式站巡檢與新鮮度稽核不再因它們缺資料報警。
+  for (const key of DIRECT_OFFICIAL_SOURCE_KEYS) {
+    if (!attachedSourceKeys.includes(key)) status[key] = { ...status[key], configured: false };
+  }
 
   // --- 台灣警政新聞：全量收錄（解耦）---
   //  抓取層 perFeed 拉滿、全量去重 → LLM 精修最近一批（地理定位上地球儀）＋其餘輕量收錄（免 LLM）。
@@ -1221,7 +1226,7 @@ export async function run() {
     note:
       "Live 抓取。座標：採購依機關所在縣市/區中心推估、國內新聞依縣市中心定位；國際精修事件由 LLM 推估，國際輕量事件不填座標；地震為真實震央。風險等級為衍生指標，非原始欄位。" +
       buildNewsProcessingNote([...domesticEvents, ...intlEvents], normalizedSources, llmModel()) +
-      "MND、CDC、TFDA、海巡署、TWCERT/CC、台電、水利署與 MOFA/NCDR 皆為官方資料的規則映射，不經 LLM。新聞 pipeline.count 為本輪映射候選量（含快取與官方備援，未經累積、保留窗、上限與契約篩選）；新聞 pipeline.snapshotCount 與 sources.count 為最終快照量（含沿用事件）。",
+      "MND、CDC、TFDA、海巡署、TWCERT/CC 與 MOFA/NCDR 皆為官方資料的規則映射，不經 LLM。新聞 pipeline.count 為本輪映射候選量（含快取與官方備援，未經累積、保留窗、上限與契約篩選）；新聞 pipeline.snapshotCount 與 sources.count 為最終快照量（含沿用事件）。",
     pipeline: status,
     sources,
   });

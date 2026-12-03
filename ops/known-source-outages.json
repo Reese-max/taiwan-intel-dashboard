@@ -1,24 +1,5 @@
 {
   "schemaVersion": 1,
   "note": "已確認、暫時無法從 GitHub runner 修復的官方來源停更。正式站巡檢（scripts/production-health.mjs）在 reviewBy 當日結束（台北時間）前只列警告，過期重新報警；來源恢復後請移除該筆。",
-  "outages": [
-    {
-      "datasetId": "taipower-supply-demand",
-      "since": "2026-11-27",
-      "reviewBy": "2026-12-06",
-      "reason": "service.taipower.com.tw 對 GitHub runner 連線逾時；2026-11-29 從另一台境外主機測試同樣逾時，研判擋境外 IP，需台灣出口才能抓取"
-    },
-    {
-      "datasetId": "wra-reservoir-levels",
-      "since": "2026-11-27",
-      "reviewBy": "2026-12-06",
-      "reason": "www.wra.gov.tw 對 GitHub runner 回 HTTP 403；2026-11-29 從另一台境外主機測試同樣被拒，研判擋境外 IP，需台灣出口才能抓取"
-    },
-    {
-      "datasetId": "wra-river-levels",
-      "since": "2026-11-27",
-      "reviewBy": "2026-12-06",
-      "reason": "opendata.wra.gov.tw 對 GitHub runner 回防火牆拒絕頁；2026-11-29 從另一台境外主機測試整站同樣被拒，研判擋境外 IP，需台灣出口才能抓取"
-    }
-  ]
+  "outages": []
 }
