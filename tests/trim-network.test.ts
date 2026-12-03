@@ -1,6 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
-import { runInNewContext } from "node:vm";
 import { createHash } from "node:crypto";
 import { trimNetwork } from "../scripts/lib/trim-network.mjs";
 import { loadNetwork, NetworkIndex, type ScopeNetwork } from "../src/data/network";
@@ -43,17 +41,6 @@ function fixture() {
 function freeze(value: object): void {
   Object.values(value).forEach((child) => { if (child && typeof child === "object") freeze(child); });
   Object.freeze(value);
-}
-
-function globe(net: unknown) {
-  const html = readFileSync("static/intel.html", "utf8");
-  const functions = ["hashJit", "buildNetworkIndex", "buildNetworkArcs"].map((name) =>
-    html.match(new RegExp(`function ${name}\\([^]*?\\n\\}`))![0]).join("\n");
-  return runInNewContext(`${functions}; buildNetworkIndex(net); buildNetworkArcs(net);
-    JSON.stringify({ adj: [...NET_ADJ], clusters: NET_CLUSTERS, arcs: NET_ARCS, stats: netStats });`, {
-    net, window: {}, NET_ADJ: null, NET_CLUSTERS: [], NET_CLUSTER_BY_ID: null, NET_ARCS: [], netStats: {},
-    ALL: ["a", "b"].map((id) => ({ id: "d-" + id, lat: 25, lng: 121 })), NET_ARC_MAX: 100, NET_WEAK_ARC_MAX: 100,
-  });
 }
 
 afterEach(() => vi.restoreAllMocks());
@@ -132,10 +119,10 @@ describe("deployment network projection", () => {
     expect(after.clusters()).toEqual(before.clusters());
   });
 
-  it("renders identical relation chips, relation graphs, top clusters, globe neighbors and arcs", () => {
+  // （globe/intel.html 已退役：原本同時驗證 intel.html 的 buildNetworkIndex/buildNetworkArcs 讀取 trim 後資料，現僅剩 dashboard）
+  it("renders identical relation chips, relation graphs and top clusters", () => {
     const original = fixture();
     const trimmed = trimNetwork(original, DICT);
-    expect(globe(trimmed.domestic)).toBe(globe(original.domestic));
     const events = original.domestic.nodes.map((node) => ({ ...node, timestamp: original.generatedAt,
       source: { name: "甲", type: "manual", fetchedAt: original.generatedAt } } as IntelEvent));
     const byId = new Map(events.map((event) => [event.id, event]));

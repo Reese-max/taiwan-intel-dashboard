@@ -65,7 +65,7 @@ describe("static build asset cache busting", () => {
   });
 
   it("拒絕將 BUILD_STATIC_OUT 指向來源目錄，且不清空既有檔案", () => {
-    const sourceFile = "static/intel.html";
+    const sourceFile = "static/_worker.js";
     const before = readFileSync(sourceFile, "utf8");
     const result = spawnSync(process.execPath, ["scripts/build-static.mjs"], {
       encoding: "utf8",

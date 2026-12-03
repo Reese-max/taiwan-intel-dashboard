@@ -20,18 +20,18 @@ describe("部署後線上 smoke", () => {
     expect(validateSearchResponse(200, { items: {}, upstream: "ok" })).toBe(false);
   });
 
-  it("部署檢查同時涵蓋搜尋端點與兩條已移除路由", async () => {
+  it("部署檢查同時涵蓋搜尋端點與四條已移除路由", async () => {
     const fetcher = vi.fn(async (input: string) => {
       const url = new URL(input);
-      if (["/api/health", "/query.html"].includes(url.pathname)) return new Response("找不到頁面", { status: 404 });
+      if (["/api/health", "/query.html", "/globe.html", "/intel.html"].includes(url.pathname)) return new Response("找不到頁面", { status: 404 });
       if (url.pathname === "/api/search") return Response.json({ items: [], upstream: "error" });
       if (url.pathname.endsWith("provenance.json")) return Response.json({ generatedAt: "2026-11-17T00:00:00Z", sources: [{ count: 1 }] });
       return Response.json({ generatedAt: "2026-11-17T00:00:00Z", rows: domains });
     });
     vi.stubGlobal("fetch", fetcher);
-    expect(await smokeDeployed({ baseUrl: "https://site.test", runId: "test" })).toMatchObject({ ok: true, removedRouteCount: 2, searchOk: true });
+    expect(await smokeDeployed({ baseUrl: "https://site.test", runId: "test" })).toMatchObject({ ok: true, removedRouteCount: 4, searchOk: true });
     expect(fetcher).toHaveBeenCalledWith("https://site.test/api/search?q=%E9%9B%BB%E4%BF%A1&days=7", expect.anything());
-    expect(fetcher).toHaveBeenCalledTimes(5);
+    expect(fetcher).toHaveBeenCalledTimes(7);
   });
   it("只接受已移除舊路由的 404", () => {
     expect(validateRemovedRouteResponse(404)).toBe(true);
