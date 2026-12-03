@@ -1,4 +1,4 @@
 {
-  "sha": "3c010908ae91827c255b4e9a76d921749028e575",
-  "note": "Owner approved on 2026-12-03. main 3c01090 = #189 首頁改版（design-loop 20261202-taiwan-intel-full-redesign：unslop 整套重做＋10 輪盲比精修，純前端樣式與 markup）. Includes previously approved baf7a77 (#187 問 AI) and earlier."
+  "sha": "b41278b84ed94bcc2118b51b0ea38ea8d4c8b566",
+  "note": "Owner approved on 2026-12-04. main b41278b = #193 退役地球儀頁（globe.html／intel.html 移除、CSP 拿掉 unpkg、停排台電與水利署）＋ #192 資料源瘦身（KPI 近 24 小時、風險占比與時間軸排除參考資料集、7505 死碼清除）. Includes previously approved 3c01090 (#189 首頁改版) and earlier."
 }
