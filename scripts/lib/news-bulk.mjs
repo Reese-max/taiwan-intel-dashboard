@@ -707,9 +707,9 @@ export function buildNewsRelevanceAudit(items, { generatedAt = new Date().toISOS
 }
 
 function toIso(pubDate) {
-  if (!pubDate) return new Date().toISOString();
-  const d = new Date(pubDate);
-  return isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+  const now = new Date();
+  const parsed = pubDate ? new Date(pubDate) : now;
+  return parsed.getTime() <= now.getTime() + 10 * 60 * 1000 ? parsed.toISOString() : now.toISOString();
 }
 
 function hash(s) {
