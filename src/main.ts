@@ -26,7 +26,7 @@ import { applySearchSubnet } from "./search";
 import { createExternalNews } from "./components/ExternalNews";
 import { createAskAi } from "./components/AskAi";
 import { icon } from "./components/icons";
-import { filterTriageEvents, loadTriageAcked, saveTriageAcked, type TriageSortMode } from "./utils/triage";
+import { filterTriageEvents, isTriageEvent, loadTriageAcked, saveTriageAcked, type TriageSortMode } from "./utils/triage";
 import { corroborationOf } from "./utils/corroboration";
 import { collapseSameIncident } from "./utils/collapse";
 import { stalenessNotice } from "./utils/staleness";
@@ -612,7 +612,7 @@ function renderFilterSummary(displayCount: number, totalCount: number, focusLabe
   if (s.newsAuthority)
     chips.push(`<button type="button" class="filter-chip" data-clear-filter="newsAuthority">來源：${s.newsAuthority === "official" ? "官方警政新聞" : "媒體警政新聞"} ✕</button>`);
   if (s.minRisk)
-    chips.push(`<button type="button" class="filter-chip" data-clear-filter="risk">風險：${esc(riskFilterLabel(s.minRisk))} ✕</button>`);
+    chips.push(`<button type="button" class="filter-chip" data-clear-filter="risk">${s.scope === "domestic" ? "官方風險" : "風險"}：${esc(riskFilterLabel(s.minRisk))} ✕</button>`);
   if (s.sinceDays)
     chips.push(`<button type="button" class="filter-chip" data-clear-filter="since">時間：近 ${s.sinceDays} 天（${s.sinceDays * 24}h） ✕</button>`);
   if (s.day) chips.push(`<button type="button" class="filter-chip" data-clear-filter="day">日期：${esc(s.day)} ✕</button>`);
@@ -664,7 +664,7 @@ function renderHeadFirstPaint(scope: Scope, headEvents: IntelEvent[]): void {
   renderEventList(eventListEl, display, {
     relatedCount: () => 0,
   });
-  renderKpiStrip(document.getElementById("kpistrip")!, headEvents, scope, toggleElevatedRisk);
+  renderKpiStrip(document.getElementById("kpistrip")!, headEvents, scope, toggleElevatedRisk, Date.now(), true);
   renderTimeline(document.getElementById("timeline")!, display);
   const countEl = document.getElementById("count");
   if (countEl) {
@@ -952,6 +952,7 @@ async function refresh(): Promise<void> {
   const triageEvents = filterTriageEvents(all, s, net);
   const renderInbox = (): void => {
     renderTriageInbox(document.getElementById("triageinbox")!, triageEvents, {
+      scope: s.scope,
       acked: triageAcked,
       sinceDays: s.sinceDays,
       sortMode: triageSortMode,
@@ -969,7 +970,7 @@ async function refresh(): Promise<void> {
       },
       onAckAll: () => {
         triageEvents.forEach((e) => {
-          if (e.riskLevel === "critical" || e.riskLevel === "high") triageAcked.add(e.id);
+          if (isTriageEvent(e)) triageAcked.add(e.id);
         });
         const res = saveTriageAcked(triageAcked);
         if (!res.ok) triageStorageOk = false;
@@ -1398,12 +1399,15 @@ applyHash();
   const firstPaintScope = getState().scope;
   void loadFirstPaintMapEvents(firstPaintScope, { fetchManifest: fetchManifestOnce }).then((res) => {
     if (!res || getState().scope !== firstPaintScope || cache[firstPaintScope]) return;
+    const state = getState();
+    // 國內地圖精簡檔未保留來源型態及 authority，有官方風險篩選時等完整事件檔。
+    if (firstPaintScope === "domestic" && state.minRisk) return;
     if (!cohortManifest) cohortManifest = res.manifest;
     if (cohortManifest.snapshotId !== res.manifest.snapshotId) return;
     // Record the view already shown by first-paint: full data arriving for this
     // same list is a background update and must preserve an open popup.
-    lastMapViewKey = JSON.stringify(getState()) + "list";
-    void mapView.render(filterEvents(res.events, getState()), firstPaintScope);
+    lastMapViewKey = JSON.stringify(state) + "list";
+    void mapView.render(filterEvents(res.events, state), firstPaintScope);
   });
   // 清單與指標 first-paint：先鎖定 cohort manifest，精簡 head 事件通過 SHA-256 驗證才早繪；
   // 隨後由 refresh() 在背景置換完整快照。

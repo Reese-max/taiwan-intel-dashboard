@@ -21,7 +21,7 @@ const event = (id: string, riskLevel: RiskLevel, timestamp: string): IntelEvent 
   summary: "摘要",
   source: {
     name: "測試來源",
-    type: "manual",
+    type: "gov-open-data",
     fetchedAt: "2026-07-05T00:00:00.000Z",
   },
 });
@@ -186,7 +186,7 @@ describe("Issue #31 — 本地儲存與邊界提示契約", () => {
     } as unknown as HTMLElement;
   }
 
-  it("renderTriageInbox 呈現此瀏覽器儲存提示、已讀不等於處置提示，以及高風險待閱標題", () => {
+  it("renderTriageInbox 呈現此瀏覽器儲存提示、已讀不等於處置提示，以及官方警示標題", () => {
     const container = mockContainer();
     renderTriageInbox(container, [event("h1", "high", "2026-07-05T01:00:00.000Z")], {
       acked: new Set(),
@@ -195,7 +195,7 @@ describe("Issue #31 — 本地儲存與邊界提示契約", () => {
       onAckAll: () => {},
     });
 
-    expect(container.innerHTML).toContain("高風險待閱");
+    expect(container.innerHTML).toContain("官方警示");
     expect(container.innerHTML).toContain("已讀記錄僅儲存在此瀏覽器");
     expect(container.innerHTML).toContain("不跨裝置同步");
     expect(container.innerHTML).toContain("已讀不代表已查證、已處置或完成交班");
@@ -290,6 +290,6 @@ describe("Issue #32 — 未讀優先與篩選實驗契約", () => {
       onAck: () => {},
       onAckAll: () => {},
     });
-    expect(containerAllAcked.innerHTML).toContain("目前無未讀的高風險事件（可切換「標準」檢視已讀）");
+    expect(containerAllAcked.innerHTML).toContain("目前無未讀的官方警示（可切換「標準」檢視已讀）");
   });
 });

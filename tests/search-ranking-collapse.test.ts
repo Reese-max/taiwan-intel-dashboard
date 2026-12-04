@@ -94,24 +94,24 @@ describe("搜尋排序與標題重複收合", () => {
       event("member", "工廠火災"), event("title", "住宅火警")];
     const network = net({ member: [{ id: "related", type: "same-incident", weight: 1.5, why: "同案" }] });
     const groups = collapseSameIncident(applySearchSubnet(events, network, "火災"), network);
-    expect(groups.map(g => g.representative.id)).toEqual(["title", "summary", "related"]);
+    expect(groups.map(g => g.representative.id)).toEqual(["member", "title", "summary"]);
     const el = document.createElement("div");
     renderEventList(el, groups);
     expect([...el.querySelectorAll<HTMLElement>(".event-card")].map(card => card.dataset.id))
-      .toEqual(["title", "summary", "related"]);
+      .toEqual(["member", "title", "summary"]);
   });
 
   it.each([1, 2])("sourceCount=%i 只顯示代表卡片，原生按鈕可聚焦並切換成員", sourceCount => {
     const a = event("a", "代表標題"), b = event("b", "成員標題");
     const el = document.createElement("div"); document.body.append(el);
-    const groups = [{ representative: a, members: [a, b], sourceCount }];
+    const groups = [{ representative: a, members: [a, b], sourceCount, mediaCount: sourceCount }];
     renderEventList(el, groups);
     expect(el.querySelectorAll(".event-card")).toHaveLength(1);
     expect(el.querySelector("h3")?.textContent).toBe(a.title);
     const button = el.querySelector<HTMLButtonElement>("button.collapse-toggle")!;
     expect(button).not.toBeNull();
     expect(button.type).toBe("button");
-    expect(button.textContent).toBe(sourceCount === 1 ? "收合 2 則" : "收合 2 源");
+    expect(button.textContent).toBe(sourceCount === 1 ? "收合 2 則" : "2 家報導");
     const members = el.querySelector<HTMLElement>(".collapse-members")!;
     expect(members.hidden).toBe(true);
     expect(button.getAttribute("aria-expanded")).toBe("false");

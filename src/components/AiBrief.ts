@@ -3,6 +3,7 @@ import { icon } from "./icons";
 import type { IntelEvent, Scope } from "../types/event";
 import { RISK_ORDER } from "../types/event";
 import { getActionDecision } from "../utils/actionDecision";
+import { hasEventRisk } from "../utils/eventRisk";
 import type { NetCluster } from "../data/network";
 
 export interface LastSuccessfulSummary {
@@ -141,7 +142,7 @@ export async function loadSummary(): Promise<AiSummary | null> {
 }
 
 export function actionDecisionBrief(events: IntelEvent[]): string {
-  const notable = events.filter((e) => RISK_ORDER[e.riskLevel] >= RISK_ORDER.medium);
+  const notable = events.filter((e) => hasEventRisk(e) && RISK_ORDER[e.riskLevel] >= RISK_ORDER.medium);
   if (!notable.length) return "";
   const withTime = notable.map((e) => ({
     event: e,

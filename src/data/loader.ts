@@ -1,6 +1,7 @@
 import type { IntelEvent, Scope, RiskLevel, NewsAuthority } from "../types/event";
 import { RISK_ORDER } from "../types/event";
 import { parseSearchQuery, searchMismatch } from "../search-query";
+import { hasEventRisk } from "../utils/eventRisk";
 
 export interface FilterOptions {
   scope?: Scope;
@@ -34,8 +35,9 @@ export function explainOutOfFilter(e: IntelEvent, opts: FilterOptions): string[]
   if (opts.category && e.category !== opts.category) {
     reasons.push(`分類非「${opts.category}」`);
   }
-  if (opts.minRisk && RISK_ORDER[e.riskLevel] < RISK_ORDER[opts.minRisk]) {
-    reasons.push(`風險未達「${opts.minRisk}」`);
+  if (opts.minRisk) {
+    if (!hasEventRisk(e)) reasons.push("風險篩選限官方來源");
+    else if (RISK_ORDER[e.riskLevel] < RISK_ORDER[opts.minRisk]) reasons.push(`風險未達「${opts.minRisk}」`);
   }
   if (targetRegion) {
     const eReg = (e.region || "").trim().replace(/^台(?=[北中南東])/, "臺");
@@ -82,7 +84,7 @@ export function filterEvents(events: IntelEvent[], opts: FilterOptions): IntelEv
     if (opts.day && eventDay(e.timestamp) !== opts.day) return false;
     if (opts.scope && e.scope !== opts.scope) return false;
     if (opts.category && e.category !== opts.category) return false;
-    if (opts.minRisk && RISK_ORDER[e.riskLevel] < RISK_ORDER[opts.minRisk]) return false;
+    if (opts.minRisk && (!hasEventRisk(e) || RISK_ORDER[e.riskLevel] < RISK_ORDER[opts.minRisk])) return false;
     if (opts.source && e.source.name !== opts.source) return false;
     if (targetRegion) {
       const eReg = (e.region || "").trim().replace(/^台(?=[北中南東])/, "臺");

@@ -121,7 +121,7 @@ export function createRelationGraphController({
           }</button>`
         : "";
     preview.innerHTML = `
-    <div class="rg-pv-head">${riskBadge(d("risk") as RiskLevel)}<span class="rg-pv-title">${esc(d("title"))}</span></div>
+    <div class="rg-pv-head">${d("risk") ? riskBadge(d("risk") as RiskLevel) : ""}<span class="rg-pv-title">${esc(d("title"))}</span></div>
     <div class="rg-pv-meta"><span>${esc(d("time"))}</span><span>${esc(d("region"))}・${esc(d("cat"))}</span></div>
     <div class="rg-pv-rel"><b>${esc(d("rtype"))}</b>${why ? `：${esc(why)}` : ""}</div>
     <div class="rg-pv-actions">

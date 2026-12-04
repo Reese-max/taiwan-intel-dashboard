@@ -4,11 +4,13 @@ import { RISK_ORDER } from "../types/event";
 import { extractPublisherKey, extractChannelKey, extractRawReportKey } from "./corroboration";
 import { fold } from "../search-query";
 import { titleBigrams, titleSimilarity } from "./title";
+import { hasEventRisk } from "./eventRisk";
 
 export interface CollapsedGroup {
   representative: IntelEvent;
   members: IntelEvent[];
   sourceCount: number;
+  mediaCount?: number;
   channelCount?: number;
   rawReportCount?: number;
   isMultiChannel?: boolean;
@@ -20,8 +22,10 @@ function timeValue(e: IntelEvent): number {
 }
 
 function betterRepresentative(a: IntelEvent, b: IntelEvent, originalIndex: Map<string, number>): IntelEvent {
-  const riskDelta = RISK_ORDER[a.riskLevel] - RISK_ORDER[b.riskLevel];
-  if (riskDelta !== 0) return riskDelta > 0 ? a : b;
+  if (a.scope === "international" && b.scope === "international") {
+    const riskDelta = RISK_ORDER[a.riskLevel] - RISK_ORDER[b.riskLevel];
+    if (riskDelta !== 0) return riskDelta > 0 ? a : b;
+  }
   const timeDelta = timeValue(a) - timeValue(b);
   if (timeDelta !== 0) return timeDelta > 0 ? a : b;
   return (originalIndex.get(a.id) ?? 0) <= (originalIndex.get(b.id) ?? 0) ? a : b;
@@ -206,6 +210,8 @@ export function collapseSameIncident(events: IntelEvent[], net: NetworkIndex): C
       });
 
     const publishers = new Set<string>();
+    const mediaPublishers = new Set<string>();
+    const mediaReports = new Set<string>();
     const channels = new Set<string>();
     const rawReports = new Set<string>();
 
@@ -216,6 +222,13 @@ export function collapseSameIncident(events: IntelEvent[], net: NetworkIndex): C
       if (ch) channels.add(ch);
       const raw = rawKey(ev);
       if (raw) rawReports.add(raw);
+      const { aggregatorName, publisherName, publisherUrl } = ev.source;
+      const aggregatorOnly = aggregatorName && !publisherName && !publisherUrl
+        && (pub === aggregatorName || pub === `${aggregatorName} 聚合`);
+      if (pub && !aggregatorOnly && isNewsLike(ev) && !hasEventRisk(ev) && !mediaReports.has(raw)) {
+        mediaPublishers.add(pub);
+        mediaReports.add(raw);
+      }
     }
 
     let effectiveSources = publishers.size;
@@ -234,6 +247,7 @@ export function collapseSameIncident(events: IntelEvent[], net: NetworkIndex): C
       representative,
       members: [representative, ...rest],
       sourceCount,
+      ...(representative.scope === "domestic" ? { mediaCount: mediaPublishers.size } : {}),
       channelCount,
       rawReportCount,
       isMultiChannel,

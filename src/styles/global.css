@@ -2604,6 +2604,7 @@ body.layout-compact .col-list {
   stroke-dasharray: 5 3;
 }
 .rg-node {
+  fill: var(--color-accent);
   stroke: rgba(11, 13, 20, 0.85);
   stroke-width: 1.5;
   transition: filter var(--dur-fast) var(--ease);
@@ -3400,13 +3401,12 @@ html {
   animation: cardIn var(--dur) var(--ease);
 }
 
-/* ── 地圖：風險色叢集是全頁唯一的彩色主角；已移除雷達掃描與無限脈衝 ── */
+/* ── 地圖標記 ── */
 .mk {
   transform-box: fill-box;
   transform-origin: center;
 }
-/* 地圖聚合泡泡：同網格多事件聚成一顆計數圓，依群內最高風險上色，點擊放大去聚合。
-   底色與字色配對以達 4.5:1（低／危急白字取深一階底，中／高用深色字）。 */
+/* 國內按類別上色，國際按群內最高風險上色。 */
 .map-cluster-hit {
   align-items: center;
   border-radius: 50%;
@@ -3446,6 +3446,32 @@ html {
 }
 .map-cluster.risk-critical {
   background: #dc2626;
+}
+.map-cluster.by-category:not(.is-mixed) {
+  color: #0b1220;
+}
+.map-legend {
+  margin-block: var(--space-2);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+.map-legend summary {
+  cursor: pointer;
+}
+.map-legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.map-legend i {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-inline-end: 0.35em;
+  border: 1px solid var(--color-muted);
+  border-radius: 50%;
 }
 .leaflet-interactive.source-aggregated {
   stroke-dasharray: 4 3;

@@ -13,7 +13,7 @@ const base: IntelEvent = {
   scope: "domestic",
   riskLevel: "low",
   summary: "s",
-  source: { name: "x", type: "manual", fetchedAt: "2026-06-15T00:00:00+08:00" },
+  source: { name: "x", type: "gov-open-data", fetchedAt: "2026-06-15T00:00:00+08:00" },
 };
 
 const evs: IntelEvent[] = [

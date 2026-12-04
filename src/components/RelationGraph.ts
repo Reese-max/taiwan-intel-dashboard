@@ -3,6 +3,7 @@ import type { RelatedRef } from "../data/network";
 import { edgeTypeLabel } from "../data/network";
 import { esc } from "../utils/escape";
 import { icon } from "./icons";
+import { hasEventRisk } from "../utils/eventRisk";
 
 export interface RelationNode {
   event: IntelEvent;
@@ -72,6 +73,7 @@ function nodeMarkup(
   opts: { sub?: boolean; expanded?: boolean; label?: string; lx?: number; anchor?: "start" | "end" },
 ): string {
   const e = n.event;
+  const risk = hasEventRisk(e) ? e.riskLevel : "";
   const why = cleanWhy(edgeTypeLabel(n.rel.type), n.rel.why ?? "");
   const tip = `${e.title}\n${edgeTypeLabel(n.rel.type)}${why ? `：${why}` : ""}`;
   const cls = `rg-node-g${opts.sub ? " rg-subnode" : ""}${opts.expanded ? " is-expanded" : ""}`;
@@ -80,12 +82,12 @@ function nodeMarkup(
       ? `<text class="rg-label" x="${opts.lx!.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="${opts.anchor}">${esc(opts.label)}</text>`
       : "";
   return `<g class="${cls}" data-rel="${esc(e.id)}" data-rtype-key="${esc(n.rel.type)}"
-    data-title="${esc(e.title)}" data-time="${esc(fmtTime(e.timestamp))}" data-risk="${esc(e.riskLevel)}"
+    data-title="${esc(e.title)}" data-time="${esc(fmtTime(e.timestamp))}" data-risk="${esc(risk)}"
     data-cat="${esc(e.category)}" data-region="${esc(e.region)}" data-rtype="${esc(edgeTypeLabel(n.rel.type))}"
     data-why="${esc(why)}" tabindex="0" role="button" aria-label="${esc(e.title)}">
     <title>${esc(tip)}</title>
     <circle class="rg-hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${opts.sub ? 12 : 15}" fill="transparent" />
-    <circle class="rg-node risk-${e.riskLevel}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${opts.sub ? 5 : 7}" />
+    <circle class="rg-node${risk ? ` risk-${risk}` : ""}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${opts.sub ? 5 : 7}" />
     ${label}
   </g>`;
 }
@@ -150,9 +152,10 @@ export function renderRelationGraph(
     });
   }
 
-  const centerNode = `<g class="rg-center-g" role="button" tabindex="0" aria-label="預覽中心事件：${esc(center.title)}" data-rel="${esc(center.id)}" data-title="${esc(center.title)}" data-risk="${esc(center.riskLevel)}" data-region="${esc(center.region ?? "")}" data-cat="${esc(center.category)}" data-time="${esc(center.timestamp)}" data-rtype="中心事件">
+  const centerRisk = hasEventRisk(center) ? center.riskLevel : "";
+  const centerNode = `<g class="rg-center-g" role="button" tabindex="0" aria-label="預覽中心事件：${esc(center.title)}" data-rel="${esc(center.id)}" data-title="${esc(center.title)}" data-risk="${esc(centerRisk)}" data-region="${esc(center.region ?? "")}" data-cat="${esc(center.category)}" data-time="${esc(center.timestamp)}" data-rtype="中心事件">
     <title>${esc(center.title)}</title>
-    <circle class="rg-node rg-center risk-${center.riskLevel}" cx="${CX}" cy="${CY}" r="12" />
+    <circle class="rg-node rg-center${centerRisk ? ` risk-${centerRisk}` : ""}" cx="${CX}" cy="${CY}" r="12" />
     <text class="rg-center-label" x="${CX}" y="${(CY + 31).toFixed(1)}" text-anchor="middle">${esc(trunc(center.title, 13))}</text>
   </g>`;
 
