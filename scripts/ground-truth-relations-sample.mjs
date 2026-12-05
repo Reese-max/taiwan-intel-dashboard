@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { correlateEvents, isNewsLikeEvent } from "./lib/correlate.mjs";
 import { enumerateCandidatePairs, PAIR_SCHEMA } from "./lib/ground-truth-relations.mjs";
 import { CURATED_LEDGER_REL_PATH, loadCurationLedger, ledgerBenchmarkEvidence, resolveCurationLedger } from "./lib/curation-ledger.mjs";
+import { isMainModule } from "./lib/is-main.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repoPath = (value) => resolve(ROOT, value);
@@ -125,7 +126,7 @@ export async function runSample(argv = process.argv.slice(2)) {
   return { pairs, stats, outPath, eventsPath };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isMainModule(import.meta.url)) {
   try {
     await runSample();
   } catch (error) {

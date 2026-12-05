@@ -1,6 +1,6 @@
-import { fileURLToPath } from "node:url";
 import { fetchRssItems } from "./lib/fetch-rss.mjs";
 import { getInternationalRuntimeConfig, selectInternationalFeeds } from "./lib/international-feeds.mjs";
+import { isMainModule } from "./lib/is-main.mjs";
 
 function argValue(name, argv = process.argv.slice(2)) {
   const prefix = `--${name}=`;
@@ -18,7 +18,7 @@ export function summarizeInternationalFeedAudit(feedStatus, { minOkFeeds = 10, m
   return { ok: errors.length === 0, okFeeds, fallbackFeeds, rawItems, errors };
 }
 
-if (fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMainModule(import.meta.url)) {
   const cfg = getInternationalRuntimeConfig(process.env);
   const feeds = selectInternationalFeeds({ tier: cfg.tier, topic: cfg.topic });
   const minOkFeeds = Number(argValue("min-ok-feeds") || process.env.INTERNATIONAL_MIN_OK_FEEDS || 10);

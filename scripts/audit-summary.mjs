@@ -9,6 +9,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { auditSummary } from "./lib/summary-quality.mjs";
 import { isReferenceEvent } from "./lib/event-contract.mjs";
+import { isMainModule } from "./lib/is-main.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -46,7 +47,7 @@ export function countIncidentsFromFile(file) {
   return list.filter((e) => !isReferenceEvent(e)).length;
 }
 
-if (fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMainModule(import.meta.url)) {
   try {
     const dataDir = argValue("data-dir") || join(ROOT, "public", "data");
     const summary = readJson(join(dataDir, "summary.json"), "summary.json", { optional: true });

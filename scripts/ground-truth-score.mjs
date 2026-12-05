@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { isMainModule } from "./lib/is-main.mjs";
 
 const RISK_ORDER = new Map([
   ["low", 0],
@@ -127,7 +127,7 @@ export function runScoreCli(argv = process.argv.slice(2)) {
   return result;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isMainModule(import.meta.url)) {
   try {
     runScoreCli();
   } catch (error) {

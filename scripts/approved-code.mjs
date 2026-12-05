@@ -1,6 +1,7 @@
 import { readFileSync, appendFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isMainModule } from "./lib/is-main.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = join(root, "ops", "approved-code.json");
@@ -14,7 +15,7 @@ export function approvedCodeSha(file = manifest) {
   return sha;
 }
 
-if (fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMainModule(import.meta.url)) {
   try {
     const sha = approvedCodeSha();
     const output = process.argv.find((arg) => arg.startsWith("--github-output="))?.slice(16);

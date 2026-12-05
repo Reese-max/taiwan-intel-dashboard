@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { prepareCleanCheckoutBuild } from "./prepare-build-data.mjs";
+import { isMainModule } from "./lib/is-main.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BUILD_STEPS = ["build-network.mjs", "build-static.mjs"];
@@ -56,7 +57,7 @@ export function buildSite({ root = ROOT, prepareOptions, spawn = spawnSync, log 
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMainModule(import.meta.url)) {
   try {
     const exitCode = buildSite({ previewSnapshot: process.argv.includes("--preview-snapshot") });
     if (exitCode !== 0) process.exitCode = exitCode;

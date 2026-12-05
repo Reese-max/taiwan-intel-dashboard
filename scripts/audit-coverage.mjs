@@ -1,8 +1,8 @@
 // 每日 coverage 矩陣：把事件與 provenance 來源依 scope/category 對齊，供 CI 與人工盤點盲區。
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { COUNTY_CENTER, countyCoordFromAddr } from "./lib/coords.mjs";
 import { auditDomainCoverage } from "./domain-coverage.mjs";
+import { isMainModule } from "./lib/is-main.mjs";
 
 const OFFICIAL_TYPES = new Set(["gov-open-data", "cwa"]);
 const SOURCE_KINDS = ["official", "news"];
@@ -289,7 +289,7 @@ export function auditCoverageMatrix(matrix, options = {}) {
   return { ok: errors.length === 0, errors };
 }
 
-if (fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMainModule(import.meta.url)) {
   const fileArg = process.argv.find((arg) => arg.startsWith("--file="));
   const file = fileArg?.slice("--file=".length) || "public/data/coverage.json";
   const domainFileArg = process.argv.find((arg) => arg.startsWith("--domain-file="));

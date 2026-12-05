@@ -86,6 +86,7 @@ import { buildCoverageMatrix } from "./audit-coverage.mjs";
 import { buildNewsProcessingNote, carriedInternationalSourceFlags, newsNormalizationDescription, snapshotEventsForSource } from "./lib/provenance.mjs";
 import { buildDomainCoverage } from "./domain-coverage.mjs";
 import { buildCohortManifest, writeCohortManifest, RULES_VERSION } from "./lib/manifest.mjs";
+import { isMainModule } from "./lib/is-main.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -1244,7 +1245,7 @@ export async function run() {
   console.log(JSON.stringify(status, null, 2));
 }
 
-if (process.argv[1] === __filename) {
+if (isMainModule(import.meta.url)) {
   run().catch((e) => {
     console.error("PIPELINE FATAL:", e);
     process.exit(1);

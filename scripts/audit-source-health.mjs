@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { auditSourceHealth, SOURCE_HEALTH_REPORT_SCHEMA_VERSION } from "./lib/source-health.mjs";
+import { isMainModule } from "./lib/is-main.mjs";
 
 export { auditSourceHealth };
 
@@ -62,7 +63,7 @@ function failedReport(error) {
   };
 }
 
-if (fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMainModule(import.meta.url)) {
   try {
     const provenance = readJson(argValue("provenance") || join(ROOT, "public", "data", "provenance.json"), "provenance");
     const domainCoverage = readJson(

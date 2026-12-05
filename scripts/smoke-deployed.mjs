@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { fileURLToPath } from "node:url";
+import { isMainModule } from "./lib/is-main.mjs";
 
 const DEFAULT_BASE_URL = "https://taiwan-intel-dashboard.pages.dev";
 const REQUIRED_REFERENCE_DOMAINS = new Map([
@@ -106,7 +106,7 @@ export async function smokeDeployed({
   return { ...result, removedRouteCount, searchOk };
 }
 
-if (fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMainModule(import.meta.url)) {
   smokeDeployed()
     .then((result) => {
       console.log(`部署後 smoke 通過：${result.sourceCount} 來源列／${result.domainCount} 領域列／${result.removedRouteCount} 個舊路由已移除`);
