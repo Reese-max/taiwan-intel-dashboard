@@ -1,9 +1,10 @@
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
-import { createReadStream, existsSync, realpathSync, statSync } from "node:fs";
+import { createReadStream, existsSync, statSync } from "node:fs";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
+import { isMainModule } from "./lib/is-main.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -130,7 +131,6 @@ export function createControlServer({ root = ROOT, port = PORT, host = HOST, spa
   return server;
 }
 
-// realpath：經 junction／symlink 路徑啟動時 argv[1] 與 import.meta.url（已解析實體路徑）不同，直接比對會靜默不啟動。
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMainModule(import.meta.url)) {
   createControlServer();
 }

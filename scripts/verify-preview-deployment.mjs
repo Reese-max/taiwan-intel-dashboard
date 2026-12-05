@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, lstatSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { auditSummary } from "./lib/summary-quality.mjs";
 import { isReferenceEvent, validateEventContract } from "./lib/event-contract.mjs";
 import { validateRemovedRouteResponse, validateSearchResponse } from "./smoke-deployed.mjs";
+import { isMainModule } from "./lib/is-main.mjs";
 
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
@@ -108,7 +108,7 @@ export async function browserCheck(origin, dist) {
   return results;
 }
 
-if (resolve(process.argv[1] || "") === fileURLToPath(import.meta.url)) {
+if (isMainModule(import.meta.url)) {
   const args = Object.fromEntries(process.argv.slice(2).filter((x) => x.includes("=")).map((x) => x.slice(2).split(/=(.*)/s).slice(0, 2)));
   try {
     const result = await verifyPreviewArtifact({ url: args.url, dist: args.dist || "dist", allowLocal: process.argv.includes("--allow-local") });

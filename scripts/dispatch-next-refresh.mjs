@@ -2,8 +2,7 @@
 // events are delayed. This job runs after the current fetch/deploy attempt and
 // dispatches one successor at the next 30-minute mark, unless one is queued.
 import { setTimeout as sleep } from "node:timers/promises";
-import { fileURLToPath } from "node:url";
-import { resolve } from "node:path";
+import { isMainModule } from "./lib/is-main.mjs";
 
 export const EXPECTED_REPO = "Reese-max/taiwan-intel-dashboard";
 export const WORKFLOW_NAME = "update-and-deploy.yml";
@@ -116,7 +115,7 @@ export async function dispatchNextRefresh({
   return { action: "dispatch", waitMs, ...(mode === "daily" ? { mode } : {}) };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMainModule(import.meta.url)) {
   dispatchNextRefresh()
     .then((result) => console.log(`NEXT_REFRESH ${JSON.stringify(result)}`))
     .catch((error) => {

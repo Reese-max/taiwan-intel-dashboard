@@ -6,6 +6,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isMainModule } from "./lib/is-main.mjs";
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const DEFAULT_STATE_PATH = "ops/operating-state.json";
@@ -219,7 +220,7 @@ function hasFlag(flag, argv = process.argv.slice(2)) {
   return argv.includes(flag);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMainModule(import.meta.url)) {
   const cmd = process.argv[2];
   const statePath = arg("--state") ? resolve(arg("--state")) : undefined;
   const { doc, errors } = loadContract(statePath);

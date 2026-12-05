@@ -15,6 +15,7 @@ import {
 } from "./lib/curation-ledger.mjs";
 import { isNewsLikeEvent } from "./lib/correlate.mjs";
 import { RULES_VERSION } from "./lib/manifest.mjs";
+import { isMainModule } from "./lib/is-main.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_DATA_DIR = join(ROOT, "public", "data");
@@ -104,4 +105,4 @@ function main() {
   process.exitCode = 2;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();
+if (isMainModule(import.meta.url)) main();

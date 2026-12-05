@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { isMainModule } from "./lib/is-main.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA_DIR = join(ROOT, "public", "data");
@@ -30,7 +31,7 @@ export function auditDataSize(entries, { maxBytes = 20 * 1024 * 1024 } = {}) {
   return { ok: offenders.length === 0, offenders, maxBytes };
 }
 
-if (fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMainModule(import.meta.url)) {
   const maxMb = Number(argValue("max-mb") || process.env.DATA_SIZE_MAX_MB || 20);
   const entries = readdirSync(DATA_DIR)
     .filter((f) => f.endsWith(".json"))

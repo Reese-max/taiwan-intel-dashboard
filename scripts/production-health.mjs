@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { DEFAULT_THRESHOLDS } from "./audit-source-freshness.mjs";
 import { EXPECTED_REPO, githubRequest } from "./dispatch-next-refresh.mjs";
+import { isMainModule } from "./lib/is-main.mjs";
 
 export const SITE = "https://taiwan-intel-dashboard.pages.dev";
 export const RELAY = "https://video-mcp-a1.tail930e77.ts.net/gnews";
@@ -154,7 +155,7 @@ async function main() {
   if (!result.ok) process.exitCode = 1;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMainModule(import.meta.url)) {
   const dispatch = process.argv.includes("--dispatch");
   (dispatch ? dispatchHealthCheck().then((result) => console.log(`HEALTH_DISPATCH ${JSON.stringify(result)}`)) : main()).catch((error) => {
     console.error(`PRODUCTION_HEALTH_ERROR ${error instanceof Error ? error.message : String(error)}`);

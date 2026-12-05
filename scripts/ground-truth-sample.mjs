@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { isMainModule } from "./lib/is-main.mjs";
 
 const DEFAULT_PER_CELL = 5;
 const DEFAULT_SEED = 42;
@@ -139,7 +139,7 @@ export function runSampleCli(argv = process.argv.slice(2)) {
   return { outputPath, ...result };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isMainModule(import.meta.url)) {
   try {
     runSampleCli();
   } catch (error) {

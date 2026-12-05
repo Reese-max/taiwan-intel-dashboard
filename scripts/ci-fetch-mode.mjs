@@ -1,5 +1,5 @@
 import { appendFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { isMainModule } from "./lib/is-main.mjs";
 
 // 顯式 CI 清單必須同步列入所有預設來源，否則排程會把未列出的來源標為 skipped。
 export const HOURLY_ARGS = "--sources=cwa,police,missing,twnews,rss,gdelt,mofa,ncdr,mnd,cga,twcert";
@@ -176,7 +176,7 @@ function internationalAssertArgs({ minFeeds, minRawItems }) {
   return `--require=international --min-international-feeds=${minFeeds} --min-international-raw=${minRawItems}`;
 }
 
-if (fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMainModule(import.meta.url)) {
   const result = resolveFetchMode({
     schedule: argValue("schedule"),
     mode: argValue("mode"),

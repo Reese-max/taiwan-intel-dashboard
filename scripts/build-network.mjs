@@ -20,6 +20,7 @@ import {
   CURATED_LEDGER_REL_PATH,
   loadCurationLedger,
 } from "./lib/curation-ledger.mjs";
+import { isMainModule } from "./lib/is-main.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 // Source updates own public/data; static build alone creates a complete dist cohort.
@@ -159,7 +160,7 @@ function main() {
 }
 
 // 僅在直接執行時跑 main（被 import 時不跑）。
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMainModule(import.meta.url)) {
   try {
     main();
   } catch (error) {

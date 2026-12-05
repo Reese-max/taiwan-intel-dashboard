@@ -2,9 +2,8 @@
 // A scheduled invocation checks the canonical published snapshot before it
 // considers dispatching the existing, audited update-and-deploy workflow.
 
-import { fileURLToPath } from "node:url";
-import { resolve } from "node:path";
 import { loadContract } from "./operating-state.mjs";
+import { isMainModule } from "./lib/is-main.mjs";
 
 export const EXPECTED_REPO = "Reese-max/taiwan-intel-dashboard";
 export const PROVENANCE_URL = "https://taiwan-intel-dashboard.pages.dev/data/provenance.json";
@@ -111,7 +110,7 @@ export async function runWatchdog({
   return { ...decision, dispatched: true };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (isMainModule(import.meta.url)) {
   runWatchdog({ dispatch: process.argv.includes("--dispatch") })
     .then((result) => {
       console.log(`REFRESH_WATCHDOG ${JSON.stringify(result)}`);

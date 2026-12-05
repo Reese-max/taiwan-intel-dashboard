@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { selectInternationalFeeds } from "./lib/international-feeds.mjs";
 import { canCarryOverSource, SOURCE_CARRYOVER_POLICIES } from "./lib/police-carryover.mjs";
+import { isMainModule } from "./lib/is-main.mjs";
 
 const CWA_SOURCES = new Set(["cwa", "cwaWarnings"]);
 const POLICE_CATEGORIES = new Set(["治安", "反詐", "協尋"]);
@@ -167,7 +167,7 @@ export function readPipeline(path = "public/data/provenance.json") {
   return file.pipeline || {};
 }
 
-if (fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMainModule(import.meta.url)) {
   const required = argValue("require")
     .split(",")
     .map((s) => s.trim())

@@ -3,9 +3,9 @@
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
 import { auditSummary, deterministicBrief, isDeterministicFallback } from "./lib/summary-quality.mjs";
 import { isReferenceEvent, validateEventContract } from "./lib/event-contract.mjs";
+import { isMainModule } from "./lib/is-main.mjs";
 
 export const PREVIEW_RECEIPT = "preview-summary-derivation.json";
 const REQUIRED = ["domestic.json", "international.json", "network.json", "summary.json"];
@@ -103,7 +103,7 @@ export function previewSnapshotContext(dataDir, env = process.env) {
   return { snapshotId: receipt.source.snapshotId, generatedAt: receipt.source.generatedAt };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMainModule(import.meta.url)) {
   try {
     const arg = (name) => process.argv.find((value) => value.startsWith(`--${name}=`))?.slice(name.length + 3);
     const sourceDir = arg("source"), outputDir = arg("output");

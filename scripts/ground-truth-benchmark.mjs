@@ -33,6 +33,7 @@ import {
 } from "./lib/ground-truth-relations.mjs";
 import { RULES_VERSION } from "./lib/manifest.mjs";
 import { isValidCoordinate } from "./lib/geo-policy.mjs";
+import { isMainModule } from "./lib/is-main.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repoPath = (value) => resolve(ROOT, value);
@@ -192,7 +193,7 @@ function fmt(v) {
   return typeof v === "number" ? v.toFixed(3) : "n/a";
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isMainModule(import.meta.url)) {
   try {
     runBenchmark();
   } catch (error) {
