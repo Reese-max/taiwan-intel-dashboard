@@ -421,6 +421,7 @@ function feedTooLargeError(detail) {
 async function readFeedText(res) {
   const declared = Number(res.headers?.get?.("content-length") ?? "");
   if (Number.isFinite(declared) && declared > MAX_FEED_BYTES) {
+    await res.body?.cancel?.().catch(() => {});
     throw feedTooLargeError(`content-length ${declared}`);
   }
   if (typeof res.body?.getReader !== "function") {

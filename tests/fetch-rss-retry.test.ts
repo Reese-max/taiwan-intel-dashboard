@@ -132,14 +132,15 @@ describe("fetch-rss retry", () => {
   });
 
   it("content-length 超過大小上限時不重試並回報錯誤", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(new Response(xml, { status: 200, headers: { "content-length": String(6 * 1024 * 1024) } }));
+    const response = new Response(xml, { status: 200, headers: { "content-length": String(6 * 1024 * 1024) } });
+    const fetchMock = vi.fn().mockResolvedValue(response);
     vi.stubGlobal("fetch", fetchMock);
 
     const result = await fetchRssItems({ feeds: [feed], perFeed: 5, timeoutMs: 100, retryDelayMs: 0 });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    // 未讀的 body 必須取消，否則 finally 清掉逾時計時器後連線會一直掛著
+    expect(response.bodyUsed || response.body?.locked).toBe(true);
     expect(result.feedStatus[0]).toMatchObject({ label: feed.label, ok: false });
     expect(result.feedStatus[0].error).toMatch(/上限/);
     expect(result.items).toEqual([]);
