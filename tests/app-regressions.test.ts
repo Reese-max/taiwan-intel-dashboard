@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   summary: null as Record<string, unknown> | null,
   failInternational: false, renders: [] as { events: IntelEvent[]; scope: string; closePopup?: boolean }[],
   firstPaint: false, eventsGate: null as Promise<void> | null,
+  headFirstPaint: false, failDomestic: null as Error | null,
 }));
 const removeListeners: (() => void)[] = [];
 vi.mock("../src/components/MapView", () => ({
@@ -26,9 +27,10 @@ vi.mock("../src/data/loader", async (original) => ({
   loadEvents: vi.fn(async (scope: string) => {
     await h.eventsGate;
     if (scope === "international" && h.failInternational) throw Error("測試國際載入失敗");
+    if (scope === "domestic" && h.failDomestic) throw h.failDomestic;
     return scope === "domestic" ? h.events : [];
   }),
-  loadFirstPaintHeadEvents: async () => null,
+  loadFirstPaintHeadEvents: async () => h.headFirstPaint ? { events: h.events.slice(0, 1), manifest: h.manifest } : null,
   loadFirstPaintMapEvents: async () => h.firstPaint ? { events: h.events, manifest: h.manifest } : null,
 }));
 vi.mock("../src/data/network", async (original) => ({
@@ -62,7 +64,7 @@ beforeEach(async () => {
   }
   vi.spyOn(window, "localStorage", "get").mockReturnValue(new Window().localStorage as Storage);
   document.body.innerHTML = '<div id="app"></div>'; window.location.hash = ""; window.localStorage.clear();
-  h.failInternational = false; h.renders = []; h.firstPaint = false; h.eventsGate = null;
+  h.failInternational = false; h.renders = []; h.firstPaint = false; h.eventsGate = null; h.headFirstPaint = false; h.failDomestic = null;
   await snapshot("甲", "2026-11-04T00:00:00Z");
   h.summary = { domestic: "國內摘要", international: "國際摘要", generatedAt: "2026-11-04T00:00:00Z", clusterSummaries: { c0: "甲事件的舊群摘要" }, clusterVersions: { c0: JSON.stringify(["甲", "甲2"]) } };
   vi.stubGlobal("fetch", vi.fn(async (url: unknown) => String(url).includes("summary.json") && h.summary
@@ -71,6 +73,42 @@ beforeEach(async () => {
 afterEach(() => { removeListeners.splice(0).forEach((remove) => remove()); vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); document.body.innerHTML = ""; });
 
 describe("主程式整合回歸", () => {
+  it("完整快照逾時但首屏已繪出：保留首屏內容並提示重試，不整頁換成錯誤卡", async () => {
+    let release!: () => void;
+    h.headFirstPaint = true;
+    h.eventsGate = new Promise<void>((resolve) => { release = resolve; });
+    h.failDomestic = new DOMException("signal timed out", "TimeoutError");
+    await import("../src/main");
+    await vi.waitFor(() => expect(document.querySelector("#eventlist")?.textContent).toContain("甲事件"));
+    release();
+    await vi.waitFor(() => expect(document.querySelector("#eventlist .load-partial")).not.toBeNull());
+    expect(document.querySelector("#eventlist")?.textContent).toContain("甲事件");
+    expect(document.querySelector("#count")?.textContent).toContain("完整資料載入失敗");
+    expect(document.querySelector("#eventlist .load-partial")?.textContent).toContain("連線逾時");
+    h.failDomestic = null;
+    document.querySelector<HTMLButtonElement>("#retry-load")!.click();
+    await vi.waitFor(() => expect(document.querySelector("#eventlist .load-partial")).toBeNull());
+    expect(document.querySelector("#eventlist")?.textContent).toContain("甲事件");
+  });
+  it("首屏保留模式切去國際再切回：地圖與側欄不殘留國際內容", async () => {
+    let release!: () => void;
+    h.headFirstPaint = true;
+    h.eventsGate = new Promise<void>((resolve) => { release = resolve; });
+    h.failDomestic = new DOMException("signal timed out", "TimeoutError");
+    await import("../src/main");
+    await vi.waitFor(() => expect(document.querySelector("#eventlist")?.textContent).toContain("甲事件"));
+    release();
+    await vi.waitFor(() => expect(document.querySelector("#eventlist .load-partial")).not.toBeNull());
+    document.querySelector<HTMLButtonElement>('[data-scope="international"]')!.click();
+    await vi.waitFor(() => expect(h.renders.at(-1)?.scope).toBe("international"));
+    document.querySelector<HTMLButtonElement>('[data-scope="domestic"]')!.click();
+    await vi.waitFor(() => expect(document.querySelector("#eventlist .load-partial")).not.toBeNull());
+    expect(h.renders.at(-1)?.scope).toBe("domestic");
+    expect(h.renders.at(-1)?.events.map((e) => e.id)).toEqual(["甲"]);
+    for (const id of ["topclusters", "aibrief", "triageinbox"]) {
+      expect(document.getElementById(id)?.textContent).toContain("完整資料載入後顯示");
+    }
+  });
   it("U1：封鎖 storage getter 後仍初始化、顯示資料且可關閉使用提示", async () => {
     vi.spyOn(window, "localStorage", "get").mockImplementation(() => { throw new DOMException("拒絕儲存", "SecurityError"); });
     await import("../src/main");
