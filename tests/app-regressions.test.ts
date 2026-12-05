@@ -245,6 +245,24 @@ describe("主程式整合回歸", () => {
     });
     expect(JSON.parse(String(askCall?.[1]?.body)).events).toHaveLength(1);
   });
+  it("畫面有搜尋字時，AI 檢索只在搜尋結果內找", async () => {
+    h.events.push({ ...h.events[0], id: "乙", title: "乙事件" });
+    await import("../src/main");
+    const { setState } = await import("../src/store");
+    setState({ query: "甲事件" });
+    await vi.waitFor(() => expect(document.querySelector("#eventlist")?.textContent).not.toContain("乙事件"));
+    const askFetch = vi.fn(async (url: unknown, _init?: RequestInit) => String(url) === "/api/ask-plan"
+      ? new Response(JSON.stringify({ keywords: ["事件"], region: null, days: null, highRisk: false }))
+      : new Response(JSON.stringify({ answer: "甲事件 [1]", citations: [1] })));
+    vi.stubGlobal("fetch", askFetch);
+    document.querySelector<HTMLButtonElement>("#desktop-ask-trigger")!.click();
+    const panel = document.querySelector<HTMLElement>("#ask-panel")!;
+    panel.querySelector<HTMLTextAreaElement>("textarea")!.value = "這些事件的共通點";
+    panel.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(askFetch.mock.calls.some(([url]) => String(url) === "/api/ask")).toBe(true));
+    const askCall = askFetch.mock.calls.find(([url]) => String(url) === "/api/ask");
+    expect(JSON.parse(String(askCall?.[1]?.body)).events.map((e: { id: string }) => e.id)).toEqual(["甲"]);
+  });
   it("AI 誤判成高風險、篩不到事件時，拿掉高風險條件再找，不落到列表備援", async () => {
     await import("../src/main");
     await vi.waitFor(() => expect(document.querySelector("#eventlist")?.textContent).toContain("甲事件"));

@@ -226,7 +226,8 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
       const stopped = controller.signal.aborted;
       sending = false; controller = undefined;
       // 擬條件時按停止：撤回這一題，問題放回輸入框。
-      if (stopped) { turns.splice(turns.indexOf(turn), 1); textarea.value = clean; render(); return; }
+      // 按「新對話」時這一題已被清掉，不必放回。
+      if (stopped) { const index = turns.indexOf(turn); if (index >= 0) { turns.splice(index, 1); textarea.value = clean; } render(); return; }
     }
     const result = planner ? retrieve(clean, previous?.events, plan) : retrieve(clean, previous?.events), selected = result.reusedPrevious && previous ? previous.events : result.events;
     Object.assign(turn, { events: selected.slice(0, 20), fallback: result.fallback, reusedPrevious: result.reusedPrevious, status: selected.length ? "loading" : "empty" });
@@ -240,7 +241,7 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
     const ref = target.closest<HTMLButtonElement>("button[data-rel]");
     if (ref?.dataset.rel) { onFocus(ref.dataset.rel); if (isMobile()) close(); return; }
     if (target.closest("[data-close]")) { close(); return; }
-    if (target.closest("[data-clear]")) { turns.splice(0); expandedSources.clear(); render(); return; }
+    if (target.closest("[data-clear]")) { controller?.abort(); turns.splice(0); expandedSources.clear(); render(); return; }
     const suggestion = target.closest<HTMLButtonElement>("[data-suggestion]");
     if (suggestion && !sending) void send(suggestion.textContent?.replace(/^依目前搜尋回答：/, "") || "");
     const retry = target.closest<HTMLButtonElement>("[data-retry]");

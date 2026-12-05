@@ -83,4 +83,18 @@ describe("問 AI 先請 AI 擬檢索條件", () => {
     expect(retrieve).not.toHaveBeenCalled();
     expect(answer).not.toHaveBeenCalled();
   });
+
+  it("擬條件時按新對話：放棄這一題，不送回答請求，也不卡住新對話", async () => {
+    const planner = vi.fn((_q: string, _h: unknown, signal: AbortSignal) => new Promise<null>(done => signal.addEventListener("abort", () => done(null))));
+    const answer = vi.fn(); vi.stubGlobal("fetch", answer);
+    const { container, retrieve } = mount(planner);
+    submit(container, "舊對話的問題");
+    container.querySelector<HTMLButtonElement>("[data-clear]")!.click();
+    await tick(); await tick();
+    expect(retrieve).not.toHaveBeenCalled();
+    expect(answer).not.toHaveBeenCalled();
+    expect(container.querySelectorAll(".ask-turn")).toHaveLength(0);
+    expect(container.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("");
+    expect(container.querySelector(".ask-composer button")?.getAttribute("aria-label")).not.toBe("停止回答");
+  });
 });
