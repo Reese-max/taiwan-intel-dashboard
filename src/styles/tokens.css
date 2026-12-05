@@ -72,8 +72,10 @@
   --inset-hairline: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 
   /* ── 字體 ─────────────────────────────────────────────── */
-  --font-sans: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system,
-    "Segoe UI", sans-serif;
+  /* 寬螢幕載入 Noto Sans TC 網頁字型（index.html／build-static 以 media 限定）；手機改用內建中文字型
+     （Android＝Noto Sans CJK、Apple＝PingFang，皆有 500 字重），省下首屏約 1.6 MB。 */
+  --font-sans: "Noto Sans TC", "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", system-ui,
+    -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", "SFMono-Regular", "Cascadia Code", Consolas,
     "Courier New", monospace;
 
