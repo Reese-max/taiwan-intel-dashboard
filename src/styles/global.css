@@ -2541,6 +2541,12 @@ body.layout-compact .col-list {
   align-items: flex-start;
   gap: var(--space);
 }
+.load-partial {
+  margin-bottom: var(--space);
+  padding: var(--space);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
 .retry-load {
   padding: 8px 16px;
   border: 1px solid var(--border-strong);

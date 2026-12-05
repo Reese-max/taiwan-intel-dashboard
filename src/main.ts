@@ -860,6 +860,24 @@ async function refresh(): Promise<void> {
       }
       if (requestId !== refreshRequestId) return;
 
+      const isTimeout = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
+      const msg = isTimeout ? "連線逾時" : err instanceof Error ? err.message : String(err);
+      const bindRetryLoad = () => document.getElementById("retry-load")?.addEventListener("click", () => {
+        cohortManifest = null;
+        manifestAutoRetried[s.scope] = 0;
+        void refresh();
+      });
+      // 首屏 head（已過 SHA-256 驗證）已繪出時保留內容，只提示可重試；慢網路下完整快照逾時不應整頁變成錯誤卡。
+      if (!cache[s.scope] && headCache[s.scope] && isHeadActive[s.scope]) {
+        const countEl = document.getElementById("count");
+        if (countEl) countEl.textContent = `${filterEvents(headCache[s.scope]!, s).length} 則（僅最新，完整資料載入失敗）`;
+        eventList.insertAdjacentHTML(
+          "afterbegin",
+          `<div class="load-error load-partial" role="status">完整資料載入失敗（${esc(msg)}），目前只顯示最新資料。<button type="button" id="retry-load" class="retry-load">重試</button></div>`,
+        );
+        bindRetryLoad();
+        return;
+      }
       // 主資料 fetch 失敗：無既有快取時顯示可重試錯誤卡，不留白、不中斷（不 throw）。
       if (!cache[s.scope]) {
         delete headCache[s.scope];
@@ -884,13 +902,8 @@ async function refresh(): Promise<void> {
         if (countEl) countEl.textContent = "";
         const filterSummaryEl = document.getElementById("filter-summary");
         if (filterSummaryEl) filterSummaryEl.hidden = true;
-        const msg = err instanceof Error ? err.message : String(err);
         eventList.innerHTML = `<div class="empty load-error">情報載入失敗（${esc(msg)}）<button type="button" id="retry-load" class="retry-load">重試</button></div>`;
-        document.getElementById("retry-load")?.addEventListener("click", () => {
-          cohortManifest = null;
-          manifestAutoRetried[s.scope] = 0;
-          void refresh();
-        });
+        bindRetryLoad();
         return;
       }
       // 有舊快取則沿用，靜默續繪
