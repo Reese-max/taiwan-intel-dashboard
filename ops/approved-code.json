@@ -1,4 +1,4 @@
 {
-  "sha": "b41278b84ed94bcc2118b51b0ea38ea8d4c8b566",
-  "note": "Owner approved on 2026-12-04. main b41278b = #193 退役地球儀頁（globe.html／intel.html 移除、CSP 拿掉 unpkg、停排台電與水利署）＋ #192 資料源瘦身（KPI 近 24 小時、風險占比與時間軸排除參考資料集、7505 死碼清除）. Includes previously approved 3c01090 (#189 首頁改版) and earlier."
+  "sha": "32035ae16173e96733d4772d2f1af1a4f34597c9",
+  "note": "Owner approved on 2026-12-05. main 32035ae = #196 國內新聞取消風險分級改用官方警示與報導家數 ＋ #195 未來時間戳改用擷取時間 ＋ #198 腳本主模組判斷改用 realpath ＋ #197 品質審查 7 項修正（預覽伺服器只綁本機、JSON 原子寫入、RSS 大小上限、NCDR 網域檢查等）. Includes previously approved b41278b (#192、#193) and earlier."
 }
