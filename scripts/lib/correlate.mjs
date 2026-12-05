@@ -14,6 +14,8 @@ const DAY = 86400000;
 const INCIDENT_WINDOW_MS = 3 * DAY; // 跨源佐證的時間窗
 const TOPIC_WINDOW_MS = 2 * DAY; // 同題弱連結的時間窗
 const PAIR_WINDOW_MS = Math.max(INCIDENT_WINDOW_MS, TOPIC_WINDOW_MS);
+// Pass 1 同區塊內層配對上限：極端同區塊量級（如全國新聞海）下每個 A 只對時間最近的前 N 個 B 配對，避免 O(n²)。
+const MAX_PAIR_CANDIDATES = 200;
 const INCIDENT_MIN_SCORE = 2; // 關鍵詞+實體+標題bigram 重疊分數門檻
 const ENTITY_GENERIC_CAP = 40; // 某實體出現超過此數視為過於泛用，跳過（避免巨型團）
 // 非地理性的「縣市」值：新聞常無縣市而落在「全國」，這類不可當作「同地」做 same-topic 連結
@@ -292,7 +294,7 @@ export function correlateEvents(events, opts = {}) {
     block.sort((x, y) => x.t - y.t);
     for (let i = 0; i < block.length; i++) {
       const A = block[i];
-      for (let j = i + 1; j < block.length; j++) {
+      for (let j = i + 1; j < block.length && j - i <= MAX_PAIR_CANDIDATES; j++) {
         const B = block[j];
         const dt = B.t - A.t;
         if (dt > PAIR_WINDOW_MS) break; // 已排序，後面只會更遠

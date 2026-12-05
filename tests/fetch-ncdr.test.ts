@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { validateEventContract } from "../scripts/lib/event-contract.mjs";
 import {
   buildNcdrEvents,
+  fetchNcdrAlerts,
   parseCapAlert,
 } from "../scripts/lib/fetch-ncdr.mjs";
 
@@ -406,5 +407,45 @@ describe("fetch-ncdr CAP mapper", () => {
     expect(events[0].locationPrecision).toBe("district");
     expect(events[0].lat).toBeCloseTo(23.9767, 3);
     expect(validateEventContract(events).invalid).toHaveLength(0);
+  });
+});
+
+describe("fetchNcdrAlerts CAP href 驗證", () => {
+  it("同主機 https href 仍抓取明細", async () => {
+    const atomJson = { entry: [atomEntry({ id: "ok", category: "淹水" })] };
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      calls.push(String(url));
+      if (String(url).includes("JSONAtomFeed")) return new Response(JSON.stringify(atomJson), { status: 200 });
+      return new Response(capXml({ identifier: "ok" }), { status: 200 });
+    });
+    try {
+      const { events, status } = await fetchNcdrAlerts({ now: Date.parse(NOW) });
+      expect(events).toHaveLength(1);
+      expect(status.failedDetail).toBe(0);
+      expect(calls.some((u) => u.includes("/Capstorage/"))).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it.each([
+    ["https://evil.example.com/x.cap"],
+    ["http://alerts.ncdr.nat.gov.tw/Capstorage/test/x.cap"],
+  ])("非官方主機或非 https 的 href（%s）不發出請求，計入 failedDetail", async (href) => {
+    const entry = atomEntry({ id: "evil", category: "淹水" }) as any;
+    entry.link = { "@rel": "alternate", "@href": href };
+    const atomJson = { entry: [entry] };
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      calls.push(String(url));
+      return new Response(JSON.stringify(atomJson), { status: 200 });
+    });
+    try {
+      await expect(fetchNcdrAlerts({ now: Date.parse(NOW) })).rejects.toThrow(/failedDetail=1/);
+      expect(calls).toEqual(["https://alerts.ncdr.nat.gov.tw/JSONAtomFeed.ashx"]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

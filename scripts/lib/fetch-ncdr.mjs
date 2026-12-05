@@ -9,6 +9,17 @@ import { nearestCounty } from "./coords.mjs";
 
 export const NCDR_ATOM_URL = "https://alerts.ncdr.nat.gov.tw/JSONAtomFeed.ashx";
 export const NCDR_DATASET_ID = "ncdr-cap-alert";
+const NCDR_CAP_HOST = new URL(NCDR_ATOM_URL).hostname;
+
+// CAP 明細只允許同主機 https 連結：feed 內的任意外連不拿去 fetch，避免 SSRF 式外洩。
+function isAllowedCapHref(href) {
+  try {
+    const url = new URL(href);
+    return url.protocol === "https:" && url.hostname === NCDR_CAP_HOST;
+  } catch {
+    return false;
+  }
+}
 
 const WHITELIST = new Set(["淹水", "淹水感測", "火災", "道路封閉", "鐵路事故", "海洋污染"]);
 const CATEGORY_MAP = {
@@ -363,7 +374,7 @@ export async function fetchNcdrAlerts({ timeoutMs = 15000, maxDetail = Number(pr
   const capByHref = {};
 
   await mapLimit(selected.entries, 3, async ({ href }) => {
-    if (!href) return;
+    if (!href || !isAllowedCapHref(href)) return;
     try {
       capByHref[href] = await fetchText(href, { timeoutMs });
     } catch {

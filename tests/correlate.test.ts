@@ -508,6 +508,29 @@ describe("correlateEvents — 結構保證", () => {
   });
 });
 
+describe("correlateEvents — 配對候選上限", () => {
+  it("同區塊超過上限時只對時間最近的 200 個候選配對，不做全量 O(n²)", () => {
+    const base = Date.parse("2026-06-20T00:00:00+08:00");
+    const events = Array.from({ length: 260 }, (_, i) =>
+      ev({
+        id: `bulk-${i}`,
+        region: "桃園市",
+        category: "治安",
+        title: "桃園查獲毒品",
+        timestamp: new Date(base + i * 60_000).toISOString(),
+        source: { name: "GN 毒品查獲", type: "news-rss", fetchedAt: "" },
+      }),
+    );
+    const net = correlateEvents(events);
+    const pair = (a: string, b: string) =>
+      net.edges.some((e: any) => (e.a === a && e.b === b) || (e.a === b && e.b === a));
+    const degree0 = net.edges.filter((e: any) => e.a === "bulk-0" || e.b === "bulk-0").length;
+    expect(degree0).toBe(200);
+    expect(pair("bulk-0", "bulk-259")).toBe(false);
+    expect(pair("bulk-60", "bulk-259")).toBe(true);
+  });
+});
+
 describe("correlateEvents — 時序演變與地理聚集訊號", () => {
   it("cluster 帶逐日來源/報導數序列、首末觀測時間與地理座標群集", () => {
     const events = [

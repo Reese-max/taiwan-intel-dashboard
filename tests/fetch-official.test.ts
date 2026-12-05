@@ -25,6 +25,7 @@ import {
   mapTwcertEvents,
   mapWraRiverLevelEvents,
   mapWraReservoirEvents,
+  officialDateIso,
   parseCdcWeeklyReports,
   parseCgaNewsLinks,
   parseMndActivityLinks,
@@ -317,6 +318,18 @@ describe("官方來源 mapper", () => {
     expect(validateEventContract(events).invalid).toEqual([]);
   });
 
+});
+
+describe("officialDateIso 民國/西元日期判別", () => {
+  it("西元日期不誤判為民國年（三位數前是數字時不可匹配）", () => {
+    expect(String(officialDateIso("2026-12-05 10:00")).slice(0, 4)).toBe("2026");
+    expect(String(officialDateIso("2026/12/05")).slice(0, 4)).toBe("2026");
+  });
+
+  it("民國日期維持原結果", () => {
+    expect(officialDateIso("115.07.16(四)09:20")).toBe("2026-07-16T01:20:00.000Z");
+    expect(officialDateIso("115/07/14")).toBe("2026-07-13T16:00:00.000Z");
+  });
 });
 
 describe("官方直連來源（原 Twinkle 批次）", () => {

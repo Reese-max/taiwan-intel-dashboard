@@ -378,6 +378,8 @@ function parsePoliceNewsList(html, feed) {
 
 const RSS_RETRY_DELAY_MS = 750;
 const RSS_FETCH_ATTEMPTS = 2;
+// 單一 feed 回應上限：異常巨大的回應（或無 content-length 的串流）直接失敗，不當暫時性錯誤重試。
+const MAX_FEED_BYTES = 5 * 1024 * 1024;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -411,6 +413,42 @@ export function isRetriableFetchError(errorOrStatus) {
   return /fetch failed|network|ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|ECONNREFUSED|socket|aborted/i.test(message);
 }
 
+function feedTooLargeError(detail) {
+  return new Error(`RSS 回應超過大小上限 ${MAX_FEED_BYTES} bytes${detail ? `（${detail}）` : ""}`);
+}
+
+// 有 content-length 時先比對上限；沒有時串流逐塊讀取，超過上限即中止（錯誤非暫時性，不重試）。
+async function readFeedText(res) {
+  const declared = Number(res.headers?.get?.("content-length") ?? "");
+  if (Number.isFinite(declared) && declared > MAX_FEED_BYTES) {
+    await res.body?.cancel?.().catch(() => {});
+    throw feedTooLargeError(`content-length ${declared}`);
+  }
+  if (typeof res.body?.getReader !== "function") {
+    const text = await res.text();
+    if (Buffer.byteLength(text) > MAX_FEED_BYTES) throw feedTooLargeError();
+    return text;
+  }
+  const reader = res.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_FEED_BYTES) throw feedTooLargeError(`streamed ${total}`);
+      chunks.push(value);
+    }
+  } catch (error) {
+    await reader.cancel().catch(() => {});
+    throw error;
+  } finally {
+    reader.releaseLock();
+  }
+  return Buffer.concat(chunks.map((chunk) => Buffer.from(chunk))).toString("utf8");
+}
+
 async function fetchOneAttempt(feed, perFeed, timeoutMs) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -422,7 +460,7 @@ async function fetchOneAttempt(feed, perFeed, timeoutMs) {
       headers: { "User-Agent": "Mozilla/5.0 (taiwan-intel-dashboard pipeline)" },
     });
     if (!res.ok) throw httpError(res.status);
-    const xml = await res.text();
+    const xml = await readFeedText(res);
     const items = (feed.parser ? parsePoliceNewsList(xml, feed) : parseFeed(xml))
       .filter((i) => i.title && i.link)
       .slice(0, perFeed)

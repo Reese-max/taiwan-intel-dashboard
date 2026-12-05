@@ -6,7 +6,7 @@
 //      （若未用 --env-file，會自動讀同層 .env）
 
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { fetchCwa, fetchCwaWarnings } from "./lib/fetch-cwa.mjs";
@@ -33,6 +33,7 @@ import { googleNewsHealth } from "./lib/gn-health.mjs";
 import { getInternationalRuntimeConfig, selectInternationalFeeds } from "./lib/international-feeds.mjs";
 import { accumulateInternational } from "./lib/intl-accumulate.mjs";
 import { carryOver } from "./lib/carry-over.mjs";
+import { readJsonOr, writeJsonAtomic } from "./lib/fs-safe.mjs";
 import {
   isNonEventNoise,
   isPoliceNewsNoise,
@@ -209,23 +210,17 @@ export function buildCategoryBasisDistribution(events = []) {
   return Object.fromEntries(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b, "zh-Hant")));
 }
 
-function writeJson(name, obj) {
+export function writeJson(name, obj) {
   if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
   const json = JSON.stringify(obj, null, 2) + "\n";
-  writeFileSync(join(DATA_DIR, name), json, "utf8");
+  writeJsonAtomic(join(DATA_DIR, name), json);
   // A partial refresh must not mutate an already built cohort. npm run build
   // promotes the complete source snapshot into dist with matching projections.
   console.log(`  ✔ 寫入 ${name}`);
 }
 
-function readOld(name) {
-  const p = join(DATA_DIR, name);
-  if (!existsSync(p)) return [];
-  try {
-    return JSON.parse(readFileSync(p, "utf8"));
-  } catch {
-    return [];
-  }
+export function readOld(name) {
+  return readJsonOr(join(DATA_DIR, name), []);
 }
 
 function readJson(name, fallback) {
