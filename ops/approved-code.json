@@ -1,4 +1,4 @@
 {
-  "sha": "32035ae16173e96733d4772d2f1af1a4f34597c9",
-  "note": "Owner approved on 2026-12-05. main 32035ae = #196 國內新聞取消風險分級改用官方警示與報導家數 ＋ #195 未來時間戳改用擷取時間 ＋ #198 腳本主模組判斷改用 realpath ＋ #197 品質審查 7 項修正（預覽伺服器只綁本機、JSON 原子寫入、RSS 大小上限、NCDR 網域檢查等）. Includes previously approved b41278b (#192、#193) and earlier."
+  "sha": "4ba3923874611700e06d971f82521207376e1723",
+  "note": "Owner approved on 2026-12-06. main 4ba3923 = #200 完整快照載入失敗時保留首屏內容並提示重試（含切換範圍不殘留他範圍側欄） ＋ #201 GitHub Actions 升到 Node 24 版本（正式部署改用 wrangler v4，已實測） ＋ #202 測試不再於 CI 產生假的來源沿用警告. Includes previously approved 32035ae (#195–#198) and earlier."
 }
