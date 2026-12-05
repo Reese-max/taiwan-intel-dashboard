@@ -183,14 +183,16 @@ const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question
   if (!askNetwork) return { events: [], fallback: false };
   if (plan && (plan.keywords.length || plan.region || plan.days || plan.highRisk)) {
     // AI 擬的條件只會縮小目前畫面的篩選，不會放寬。
-    const scoped = filterEvents(allAskEvents, {
+    const byPlan = (highRisk: boolean) => collapseSameIncident(rankByAskPlan(filterEvents(allAskEvents, {
       ...askFilters,
       region: askFilters.region || plan.region || undefined,
       sinceDays: plan.days ? Math.min(plan.days, askFilters.sinceDays || plan.days) : askFilters.sinceDays,
-      minRisk: plan.highRisk && askFilters.minRisk !== "critical" ? "high" : askFilters.minRisk,
-    });
-    const planned = collapseSameIncident(rankByAskPlan(scoped, plan.keywords), askNetwork).map((group) => group.representative).slice(0, 20);
-    if (planned.length) return { events: planned, fallback: false };
+      minRisk: highRisk && askFilters.minRisk !== "critical" ? "high" : askFilters.minRisk,
+    }), plan.keywords), askNetwork!).map((group) => group.representative).slice(0, 20);
+    // 高風險只看官方來源，AI 誤判成高風險時會篩到幾乎沒有，所以找不到就拿掉這個條件再找一次。
+    const planned = byPlan(plan.highRisk);
+    const result = planned.length || !plan.highRisk ? planned : byPlan(false);
+    if (result.length) return { events: result, fallback: false };
   }
   const matched = collapseSameIncident(applySearchSubnet(filterEvents(allAskEvents, { ...askFilters, query: question }), askNetwork, question), askNetwork)
     .map((group) => group.representative).slice(0, 20);
