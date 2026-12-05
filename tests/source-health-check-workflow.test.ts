@@ -4,9 +4,9 @@ import { join } from "node:path";
 
 const workflowPath = join(process.cwd(), ".github/workflows/source-health-check.yml");
 const allowedActions = new Set([
-  "actions/checkout@v4",
-  "actions/setup-node@v4",
-  "actions/upload-artifact@v4",
+  "actions/checkout@v5",
+  "actions/setup-node@v5",
+  "actions/upload-artifact@v6",
 ]);
 const readOnlyScripts = [
   "scripts/audit-source-health.mjs",
@@ -31,7 +31,7 @@ function violations(content: string) {
     problems.push("缺少執行期資料寫入防護");
   }
   if (!content.includes("find dist -type f -print -quit")) problems.push("缺少執行期網站輸出防護");
-  if (!content.includes("actions/upload-artifact@v4") || !content.includes("source-health-reports")) {
+  if (!content.includes("actions/upload-artifact@v6") || !content.includes("source-health-reports")) {
     problems.push("缺少報告 artifact");
   }
   return problems;
@@ -54,7 +54,7 @@ describe("source-health-check.yml（純檢查資料來源健康度 workflow）",
       "\n      - run: npm run refresh",
       "\n      - run: node scripts/fetch-live.mjs",
       "\n      - run: git push origin pipeline-state",
-      "\n      - uses: cloudflare/wrangler-action@v3",
+      "\n      - uses: cloudflare/wrangler-action@v4",
       "\n    uses: ./.github/workflows/pipeline-fetch.yml",
     ]) {
       expect(violations(`${content}${mutation}`)).not.toEqual([]);

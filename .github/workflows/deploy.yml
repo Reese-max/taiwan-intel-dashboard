@@ -11,16 +11,16 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Restore pipeline state
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: pipeline-state
           path: pipeline-state
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
@@ -50,7 +50,7 @@ jobs:
       - name: Validate approved production code manifest
         run: node scripts/approved-code.mjs
       - name: Upload checked preview artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: preview-dist-${{ github.run_id }}-${{ github.run_attempt }}
           path: dist
@@ -72,14 +72,14 @@ jobs:
           BUILD_RESULT: ${{ needs['build-preview'].result }}
         run: test "$BUILD_RESULT" = "success"
       - name: Download checked preview artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: preview-dist-${{ github.run_id }}-${{ github.run_attempt }}
           path: dist
       - name: Deploy Preview
         if: ${{ !github.event.pull_request.draft }}
         id: deploy
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: "03d40efd3c60181edea80af8d927ddc1"
@@ -101,16 +101,16 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
       - run: npm ci
       - name: Download checked preview artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: preview-dist-${{ github.run_id }}-${{ github.run_attempt }}
           path: dist
@@ -122,7 +122,7 @@ jobs:
           npx playwright install --with-deps chromium
           node scripts/verify-preview-deployment.mjs --url="${PREVIEW_URL%/}/" --dist=dist
       - name: Retain exact Preview verification receipt
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: preview-verification-${{ github.run_id }}-${{ github.run_attempt }}
           path: preview-verification.json
