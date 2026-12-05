@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   assertInternationalFeedCoverage,
   assertInternationalPostFetchGates,
@@ -42,6 +42,11 @@ function passingInternationalEvents() {
 }
 
 describe("assertRequiredPipelineSources", () => {
+  // CI 本身 GITHUB_ACTIONS=true：測試資料不可冒出真的 ::warning 註記（會被誤認為正式資料來源失敗）。
+  // 需要驗證註記格式的測試自行 stubEnv("true")。
+  beforeEach(() => vi.stubEnv("GITHUB_ACTIONS", "false"));
+  afterEach(() => vi.unstubAllEnvs());
+
   it("accepts required sources that are ok, including zero weather warnings", () => {
     expect(() =>
       assertRequiredPipelineSources(
