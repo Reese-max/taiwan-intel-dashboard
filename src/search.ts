@@ -31,6 +31,26 @@ export function applySearchSubnet(events: IntelEvent[], net: NetworkIndex, query
   return [...titleHits, ...otherHits, ...eligible.filter(e => ids.has(e.id) && !directIds.has(e.id))];
 }
 
+/** 問 AI 由模型擬的檢索條件（/api/ask-plan）。 */
+export interface AskPlan { keywords: string[]; region: string | null; days: number | null; highRisk: boolean }
+
+// 幾乎每則新聞都有的詞，計分只會把無關事件排到前面。
+const ASK_GENERIC_TERMS = new Set(["警方", "警察", "民眾", "案件", "事件", "新聞", "手法", "相關", "發生"]);
+
+/** 依檢索詞排序：每個詞標題命中 2 分、其他欄位 1 分，同分新的在前；沒有可用檢索詞時全部保留，依時間新到舊。
+ *  和地區重複的詞（地區已另外篩過）與泛詞不計。 */
+export function rankByAskPlan(events: IntelEvent[], keywords: string[], region?: string | null): IntelEvent[] {
+  const place = region ? fold(region) : "";
+  const terms = keywords.map(fold).filter((term) => !ASK_GENERIC_TERMS.has(term) && !(place && (place.includes(term) || term.includes(place))));
+  return events.map((event) => {
+    const title = fold(event.title), rest = fold(`${event.summary ?? ""} ${event.category} ${event.source.name}`);
+    const score = terms.reduce((sum, term) => sum + (title.includes(term) ? 2 : rest.includes(term) ? 1 : 0), 0);
+    return { event, score, time: Date.parse(event.timestamp) || 0 };
+  }).filter((item) => !terms.length || item.score > 0)
+    .sort((a, b) => b.score - a.score || b.time - a.time)
+    .map((item) => item.event);
+}
+
 export function relateExternal(item: { title: string }, events: IntelEvent[]): { related: IntelEvent[]; duplicate: boolean } {
   const title = titleBigrams(item.title);
   if (!title.size) return { related: [], duplicate: false };

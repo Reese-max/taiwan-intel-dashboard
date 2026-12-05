@@ -225,20 +225,78 @@ describe("主程式整合回歸", () => {
     await vi.waitFor(() => expect(document.querySelector<HTMLElement>("#ask-panel")?.hidden).toBe(false));
     expect(document.querySelector("#desktop-ask-trigger")?.getAttribute("aria-expanded")).toBe("true");
     document.querySelector<HTMLElement>("#ask-panel")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-    const askFetch = vi.fn(async (_url: unknown, _init?: RequestInit) =>
-      new Response(JSON.stringify({ answer: "甲事件 [1]", citations: [1] })));
+    // 先經 AI 擬檢索條件（/api/ask-plan），再送回答；兩條路都只能送出收合後的代表事件。
+    const askFetch = vi.fn(async (url: unknown, _init?: RequestInit) => String(url) === "/api/ask-plan"
+      ? new Response(JSON.stringify({ keywords: ["甲事件"], region: null, days: null, highRisk: false }))
+      : new Response(JSON.stringify({ answer: "甲事件 [1]", citations: [1] })));
     vi.stubGlobal("fetch", askFetch);
     const { setState } = await import("../src/store");
     setState({ query: "甲事件" });
     await vi.waitFor(() => expect(document.querySelector("#ask-ai")?.hidden).toBe(false));
     document.querySelector<HTMLButtonElement>("#ask-ai [data-ask-search]")!.click();
+    await vi.waitFor(() => expect(askFetch.mock.calls.some(([url]) => String(url) === "/api/ask")).toBe(true));
+    const urls = askFetch.mock.calls.map(([url]) => String(url));
+    expect(urls.indexOf("/api/ask-plan")).toBeGreaterThan(-1);
+    expect(urls.indexOf("/api/ask-plan")).toBeLessThan(urls.indexOf("/api/ask"));
     const askCall = askFetch.mock.calls.find(([url]) => String(url) === "/api/ask");
-    expect(askCall).toBeDefined();
     expect(JSON.parse(String(askCall?.[1]?.body))).toMatchObject({
       question: "甲事件",
       events: [{ id: "甲", title: "甲事件" }],
     });
     expect(JSON.parse(String(askCall?.[1]?.body)).events).toHaveLength(1);
+  });
+  it("畫面有搜尋字時，AI 檢索只在搜尋結果內找", async () => {
+    h.events.push({ ...h.events[0], id: "乙", title: "乙事件" });
+    await import("../src/main");
+    const { setState } = await import("../src/store");
+    setState({ query: "甲事件" });
+    await vi.waitFor(() => expect(document.querySelector("#eventlist")?.textContent).not.toContain("乙事件"));
+    const askFetch = vi.fn(async (url: unknown, _init?: RequestInit) => String(url) === "/api/ask-plan"
+      ? new Response(JSON.stringify({ keywords: ["事件"], region: null, days: null, highRisk: false }))
+      : new Response(JSON.stringify({ answer: "甲事件 [1]", citations: [1] })));
+    vi.stubGlobal("fetch", askFetch);
+    document.querySelector<HTMLButtonElement>("#desktop-ask-trigger")!.click();
+    const panel = document.querySelector<HTMLElement>("#ask-panel")!;
+    panel.querySelector<HTMLTextAreaElement>("textarea")!.value = "這些事件的共通點";
+    panel.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(askFetch.mock.calls.some(([url]) => String(url) === "/api/ask")).toBe(true));
+    const askCall = askFetch.mock.calls.find(([url]) => String(url) === "/api/ask");
+    expect(JSON.parse(String(askCall?.[1]?.body)).events.map((e: { id: string }) => e.id)).toEqual(["甲"]);
+  });
+  it("畫面已選地區時，問題裡更細的地區也要一起篩", async () => {
+    h.events = h.events.map((e) => ({ ...e, region: "臺北市中正區" }));
+    h.events.push({ ...h.events[0], id: "乙", title: "乙事件", region: "臺北市士林區" });
+    await import("../src/main");
+    const { setState } = await import("../src/store");
+    setState({ region: "臺北市" });
+    await vi.waitFor(() => expect(document.querySelector("#eventlist")?.textContent).toContain("乙事件"));
+    const askFetch = vi.fn(async (url: unknown, _init?: RequestInit) => String(url) === "/api/ask-plan"
+      ? new Response(JSON.stringify({ keywords: ["事件"], region: "臺北市中正區", days: null, highRisk: false }))
+      : new Response(JSON.stringify({ answer: "甲事件 [1]", citations: [1] })));
+    vi.stubGlobal("fetch", askFetch);
+    document.querySelector<HTMLButtonElement>("#desktop-ask-trigger")!.click();
+    const panel = document.querySelector<HTMLElement>("#ask-panel")!;
+    panel.querySelector<HTMLTextAreaElement>("textarea")!.value = "中正區最近有什麼事";
+    panel.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(askFetch.mock.calls.some(([url]) => String(url) === "/api/ask")).toBe(true));
+    const askCall = askFetch.mock.calls.find(([url]) => String(url) === "/api/ask");
+    expect(JSON.parse(String(askCall?.[1]?.body)).events.map((e: { id: string }) => e.id)).toEqual(["甲"]);
+  });
+  it("AI 誤判成高風險、篩不到事件時，拿掉高風險條件再找，不落到列表備援", async () => {
+    await import("../src/main");
+    await vi.waitFor(() => expect(document.querySelector("#eventlist")?.textContent).toContain("甲事件"));
+    const askFetch = vi.fn(async (url: unknown, _init?: RequestInit) => String(url) === "/api/ask-plan"
+      ? new Response(JSON.stringify({ keywords: ["甲事件"], region: null, days: null, highRisk: true }))
+      : new Response(JSON.stringify({ answer: "甲事件 [1]", citations: [1] })));
+    vi.stubGlobal("fetch", askFetch);
+    document.querySelector<HTMLButtonElement>("#desktop-ask-trigger")!.click();
+    const panel = document.querySelector<HTMLElement>("#ask-panel")!;
+    panel.querySelector<HTMLTextAreaElement>("textarea")!.value = "第一件案子後來怎麼了";
+    panel.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(askFetch.mock.calls.some(([url]) => String(url) === "/api/ask")).toBe(true));
+    const askCall = askFetch.mock.calls.find(([url]) => String(url) === "/api/ask");
+    expect(JSON.parse(String(askCall?.[1]?.body)).events).toMatchObject([{ id: "甲", title: "甲事件" }]);
+    expect(panel.textContent).not.toContain("找不到直接相符的事件");
   });
 });
 

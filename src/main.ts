@@ -22,9 +22,9 @@ import { renderTriageInbox } from "./components/TriageInbox";
 import { MapView, isMapDisplayable } from "./components/MapView";
 import type { IntelEvent, NewsAuthority, RiskLevel, Scope } from "./types/event";
 import { emptyListHint } from "./utils/emptyHint";
-import { applySearchSubnet } from "./search";
+import { applySearchSubnet, rankByAskPlan } from "./search";
 import { createExternalNews } from "./components/ExternalNews";
-import { createAskAi } from "./components/AskAi";
+import { createAskAi, fetchAskPlan } from "./components/AskAi";
 import { icon } from "./components/icons";
 import { filterTriageEvents, isTriageEvent, loadTriageAcked, saveTriageAcked, type TriageSortMode } from "./utils/triage";
 import { corroborationOf } from "./utils/corroboration";
@@ -179,14 +179,31 @@ let visibleAskEvents: IntelEvent[] = [];
 let allAskEvents: IntelEvent[] = [];
 let askNetwork: NetworkIndex | null = null;
 let askFilters = getState();
-const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question, previousEvents) => {
+const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question, previousEvents, plan) => {
   if (!askNetwork) return { events: [], fallback: false };
+  if (plan && (plan.keywords.length || plan.region || plan.days || plan.highRisk)) {
+    // AI 擬的條件只會縮小目前畫面的篩選，不會放寬。
+    const byPlan = (highRisk: boolean) => {
+      const scoped = filterEvents(allAskEvents, {
+        ...askFilters,
+        sinceDays: plan.days ? Math.min(plan.days, askFilters.sinceDays || plan.days) : askFilters.sinceDays,
+        minRisk: highRisk && askFilters.minRisk !== "critical" ? "high" : askFilters.minRisk,
+      });
+      // 畫面的地區和問題裡的地區兩個都要符合（例如畫面選臺北市、問題問中正區）。
+      const inRegion = plan.region ? filterEvents(scoped, { region: plan.region }) : scoped;
+      return collapseSameIncident(rankByAskPlan(applySearchSubnet(inRegion, askNetwork!, askFilters.query), plan.keywords, plan.region), askNetwork!).map((group) => group.representative).slice(0, 20);
+    };
+    // 高風險只看官方來源，AI 誤判成高風險時會篩到幾乎沒有，所以找不到就拿掉這個條件再找一次。
+    const planned = byPlan(plan.highRisk);
+    const result = planned.length || !plan.highRisk ? planned : byPlan(false);
+    if (result.length) return { events: result, fallback: false };
+  }
   const matched = collapseSameIncident(applySearchSubnet(filterEvents(allAskEvents, { ...askFilters, query: question }), askNetwork, question), askNetwork)
     .map((group) => group.representative).slice(0, 20);
   if (matched.length) return { events: matched, fallback: false };
   if (previousEvents?.length) return { events: previousEvents, fallback: true, reusedPrevious: true };
   return { events: visibleAskEvents.slice(0, 20), fallback: visibleAskEvents.length > 0 };
-}, () => mobileMedia.matches);
+}, () => mobileMedia.matches, fetchAskPlan);
 const askSearchButton = document.getElementById("ask-ai")!;
 askSearchButton.addEventListener("click", (event) => {
   const button = (event.target as Element).closest<HTMLButtonElement>("[data-ask-search]");

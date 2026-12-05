@@ -1,0 +1,106 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createAskAi, fetchAskPlan } from "../src/components/AskAi";
+import { rankByAskPlan } from "../src/search";
+import type { IntelEvent } from "../src/types/event";
+
+const make = (id: string, title: string, timestamp: string, summary = ""): IntelEvent => ({
+  id, title, summary, timestamp, category: "治安", region: "臺北市", scope: "domestic", riskLevel: "low",
+  source: { name: "測試來源", type: "manual", fetchedAt: timestamp },
+});
+const tick = () => new Promise(resolve => setTimeout(resolve, 0));
+afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ""; });
+
+describe("rankByAskPlan", () => {
+  const scam = make("a", "車手提款被逮", "2026-12-01T00:00:00Z", "詐騙集團");
+  const scamTitle = make("b", "假投資詐騙 詐團落網", "2026-11-30T00:00:00Z");
+  const other = make("c", "火警", "2026-12-02T00:00:00Z");
+
+  it("標題命中多的排前面，沒命中任何詞的去掉", () => {
+    expect(rankByAskPlan([scam, other, scamTitle], ["詐騙", "詐團", "車手"]).map(e => e.id)).toEqual(["b", "a"]);
+  });
+
+  it("沒有檢索詞時全部保留，依時間新到舊", () => {
+    expect(rankByAskPlan([scamTitle, scam, other], []).map(e => e.id)).toEqual(["c", "a", "b"]);
+  });
+
+  it("和地區重複的詞、泛詞不計分，避免同地區的無關新聞排到前面", () => {
+    const crash = make("x", "台中警方查酒駕車禍", "2026-12-02T00:00:00Z");
+    const drug = make("y", "毒品咖啡包查獲", "2026-12-01T00:00:00Z");
+    expect(rankByAskPlan([crash, drug], ["台中", "毒品", "警方"], "臺中市").map(e => e.id)).toEqual(["y"]);
+  });
+
+  it("臺／台視為同字", () => {
+    expect(rankByAskPlan([make("d", "臺大醫院急診", "2026-12-01T00:00:00Z")], ["台大"]).map(e => e.id)).toEqual(["d"]);
+  });
+});
+
+describe("fetchAskPlan", () => {
+  it("回傳合格的檢索條件；錯誤或格式不符時回 null", async () => {
+    const plan = { keywords: ["詐騙"], region: null, days: 7, highRisk: false };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(plan))));
+    expect(await fetchAskPlan("問題", [], new AbortController().signal)).toEqual(plan);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "x" }), { status: 502 })));
+    expect(await fetchAskPlan("問題", [], new AbortController().signal)).toBeNull();
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline"); }));
+    expect(await fetchAskPlan("問題", [], new AbortController().signal)).toBeNull();
+  });
+});
+
+describe("問 AI 先請 AI 擬檢索條件", () => {
+  const event = make("e1", "詐騙事件", "2026-12-01T00:00:00Z");
+  function mount(planner: ReturnType<typeof vi.fn>) {
+    const container = document.createElement("section"); document.body.append(container);
+    const retrieve = vi.fn(() => ({ events: [event], fallback: false }));
+    const panel = createAskAi(container, vi.fn(), retrieve, () => false, planner);
+    panel.open(null);
+    return { container, retrieve };
+  }
+  const submit = (container: HTMLElement, text: string) => {
+    container.querySelector<HTMLTextAreaElement>("textarea")!.value = text;
+    container.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  };
+
+  it("擬好的條件交給檢索，再送出回答請求", async () => {
+    const plan = { keywords: ["詐騙"], region: "臺北市", days: 7, highRisk: false };
+    let release!: (value: typeof plan) => void;
+    const planner = vi.fn(() => new Promise<typeof plan>(done => { release = done; }));
+    const answer = vi.fn(async () => new Response(JSON.stringify({ answer: "回答 [1]" }))); vi.stubGlobal("fetch", answer);
+    const { container, retrieve } = mount(planner);
+    submit(container, "台北最近有沒有詐騙案件");
+    expect(container.textContent).toContain("正在找相關事件…");
+    expect(container.querySelector(".ask-composer button")?.getAttribute("aria-label")).toBe("停止回答");
+    expect(planner).toHaveBeenCalledWith("台北最近有沒有詐騙案件", [], expect.any(AbortSignal));
+    release(plan);
+    await vi.waitFor(() => expect(answer).toHaveBeenCalledTimes(1));
+    expect(retrieve).toHaveBeenCalledWith("台北最近有沒有詐騙案件", undefined, plan);
+    await vi.waitFor(() => expect(container.textContent).toContain("回答"));
+  });
+
+  it("擬條件時按停止：撤回這一題並把問題放回輸入框，不送回答請求", async () => {
+    const planner = vi.fn((_q: string, _h: unknown, signal: AbortSignal) => new Promise<null>(done => signal.addEventListener("abort", () => done(null))));
+    const answer = vi.fn(); vi.stubGlobal("fetch", answer);
+    const { container, retrieve } = mount(planner);
+    submit(container, "停下來");
+    container.querySelector<HTMLButtonElement>("[data-stop]")!.click();
+    await tick(); await tick();
+    expect(container.querySelectorAll(".ask-turn")).toHaveLength(0);
+    expect(container.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("停下來");
+    expect(retrieve).not.toHaveBeenCalled();
+    expect(answer).not.toHaveBeenCalled();
+  });
+
+  it("擬條件時按新對話：放棄這一題，不送回答請求，也不卡住新對話", async () => {
+    const planner = vi.fn((_q: string, _h: unknown, signal: AbortSignal) => new Promise<null>(done => signal.addEventListener("abort", () => done(null))));
+    const answer = vi.fn(); vi.stubGlobal("fetch", answer);
+    const { container, retrieve } = mount(planner);
+    submit(container, "舊對話的問題");
+    container.querySelector<HTMLButtonElement>("[data-clear]")!.click();
+    await tick(); await tick();
+    expect(retrieve).not.toHaveBeenCalled();
+    expect(answer).not.toHaveBeenCalled();
+    expect(container.querySelectorAll(".ask-turn")).toHaveLength(0);
+    expect(container.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("");
+    expect(container.querySelector(".ask-composer button")?.getAttribute("aria-label")).not.toBe("停止回答");
+  });
+});

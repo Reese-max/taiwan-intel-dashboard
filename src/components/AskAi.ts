@@ -1,9 +1,24 @@
 import type { IntelEvent } from "../types/event";
 import { esc } from "../utils/escape";
+import type { AskPlan } from "../search";
 
 type AskEvent = { id: string; title: string; time?: string; place?: string; category?: string; summary?: string };
 type Turn = { question: string; events: IntelEvent[]; fallback: boolean; reusedPrevious?: boolean; history: { question: string; answer: string }[]; status: "loading" | "success" | "error" | "empty"; answer?: string; error?: string };
 type Retrieval = { events: IntelEvent[]; fallback: boolean; reusedPrevious?: boolean };
+type History = { question: string; answer: string }[];
+type Planner = (question: string, history: History, signal: AbortSignal) => Promise<AskPlan | null>;
+
+/** 請 AI 把問題轉成檢索條件；任何失敗都回 null，由呼叫端改用關鍵字檢索。 */
+export async function fetchAskPlan(question: string, history: History, signal: AbortSignal): Promise<AskPlan | null> {
+  try {
+    const response = await fetch("/api/ask-plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(history.length ? { question, history } : { question }), signal });
+    if (!response.ok) return null;
+    const plan = await response.json();
+    return plan && Array.isArray(plan.keywords) ? plan as AskPlan : null;
+  } catch {
+    return null;
+  }
+}
 
 function truncate(value: string, max: number): string { return [...value].slice(0, max).join(""); }
 // 台灣無日光節約時間，固定 UTC+8；不用 Intl 以免各環境插入不同空白字元。
@@ -90,7 +105,7 @@ async function ask(body: unknown, signal: AbortSignal, onDelta: (text: string) =
   return error ? { error } : done ? { answer } : { error: "AI 暫時無法回答，請稍後再試" };
 }
 
-export function createAskAi(container: HTMLElement, onFocus: (id: string) => void, retrieve: (question: string, previousEvents?: IntelEvent[]) => Retrieval, isMobile: () => boolean) {
+export function createAskAi(container: HTMLElement, onFocus: (id: string) => void, retrieve: (question: string, previousEvents?: IntelEvent[], plan?: AskPlan | null) => Retrieval, isMobile: () => boolean, planner?: Planner) {
   const turns: Turn[] = [];
   let search = "";
   let open = false;
@@ -114,7 +129,7 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
       const events = turn.events.map(toAskEvent);
       let response = "";
       if (turn.fallback) response += `<p class="ask-fallback">${turn.reusedPrevious ? `找不到直接相符的事件，沿用上一題的 ${turn.events.length} 則事件回答` : `找不到直接相符的事件，改依目前列表前 ${turn.events.length} 則回答`}</p>`;
-      if (turn.status === "loading" && !turn.answer) response += `<p class="empty">AI 回答產生中…</p>`;
+      if (turn.status === "loading" && !turn.answer) response += `<p class="empty">${turn.events.length ? "AI 回答產生中…" : "正在找相關事件…"}</p>`;
       else if (turn.status === "empty") response += `<p class="empty">站內沒有可供回答的事件</p>`;
       else if (turn.status === "error") response += `<p class="empty">${esc(turn.error || "AI 暫時無法回答，請稍後再試")}</p><button class="ask-neutral" type="button" data-retry="${index}">重試</button>`;
       else if (turn.answer !== undefined) {
@@ -202,10 +217,22 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
     textarea.value = ""; textarea.style.height = "auto";
     const previous = [...turns].reverse().find(item => item.status === "success" && item.answer !== undefined);
     const history = turns.filter(item => item.status === "success" && item.answer !== undefined).slice(-3).map(item => ({ question: item.question, answer: truncate(item.answer!, 800) }));
-    const result = retrieve(clean, previous?.events), selected = result.reusedPrevious && previous ? previous.events : result.events;
-    const turn: Turn = { question: clean, events: selected.slice(0, 20), fallback: result.fallback, reusedPrevious: result.reusedPrevious, history, status: selected.length ? "loading" : "empty" };
-    turns.push(turn); if (turns.length > 10) turns.shift(); expandedSources.clear(); render();
-    if (turn.status !== "empty") await requestTurn(turn, turns.length - 1);
+    const turn: Turn = { question: clean, events: [], fallback: false, history, status: "loading" };
+    turns.push(turn); if (turns.length > 10) turns.shift(); expandedSources.clear();
+    let plan: AskPlan | null = null;
+    if (planner) {
+      sending = true; controller = new AbortController(); render();
+      plan = await planner(clean, history, controller.signal);
+      const stopped = controller.signal.aborted;
+      sending = false; controller = undefined;
+      // 擬條件時按停止：撤回這一題，問題放回輸入框。
+      // 按「新對話」時這一題已被清掉，不必放回。
+      if (stopped) { const index = turns.indexOf(turn); if (index >= 0) { turns.splice(index, 1); textarea.value = clean; } render(); return; }
+    }
+    const result = planner ? retrieve(clean, previous?.events, plan) : retrieve(clean, previous?.events), selected = result.reusedPrevious && previous ? previous.events : result.events;
+    Object.assign(turn, { events: selected.slice(0, 20), fallback: result.fallback, reusedPrevious: result.reusedPrevious, status: selected.length ? "loading" : "empty" });
+    render();
+    if (turn.status !== "empty") await requestTurn(turn, turns.indexOf(turn));
   }
   container.addEventListener("click", event => {
     const target = event.target;
@@ -214,7 +241,7 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
     const ref = target.closest<HTMLButtonElement>("button[data-rel]");
     if (ref?.dataset.rel) { onFocus(ref.dataset.rel); if (isMobile()) close(); return; }
     if (target.closest("[data-close]")) { close(); return; }
-    if (target.closest("[data-clear]")) { turns.splice(0); expandedSources.clear(); render(); return; }
+    if (target.closest("[data-clear]")) { controller?.abort(); turns.splice(0); expandedSources.clear(); render(); return; }
     const suggestion = target.closest<HTMLButtonElement>("[data-suggestion]");
     if (suggestion && !sending) void send(suggestion.textContent?.replace(/^依目前搜尋回答：/, "") || "");
     const retry = target.closest<HTMLButtonElement>("[data-retry]");

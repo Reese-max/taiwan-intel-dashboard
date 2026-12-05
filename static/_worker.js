@@ -40,7 +40,7 @@ const ASK_HEADERS = { "Cache-Control": "no-store" };
 const ASK_ERROR = "AI 暫時無法回答";
 const textLength = value => [...value].length;
 
-function validAskPayload(value) {
+function validQuestion(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const question = value.question;
   if (typeof question !== "string" || textLength(question.trim()) < 1 || textLength(question.trim()) > 200 || /[\p{Cc}\p{Cf}]/u.test(question)) return false;
@@ -48,6 +48,11 @@ function validAskPayload(value) {
     turn && typeof turn === "object" && !Array.isArray(turn) &&
     typeof turn.question === "string" && textLength(turn.question) >= 1 && textLength(turn.question) <= 200 && !/[\p{Cc}\p{Cf}]/u.test(turn.question) &&
     typeof turn.answer === "string" && textLength(turn.answer) >= 1 && textLength(turn.answer) <= 800 && !/[\p{Cc}\p{Cf}]/u.test(turn.answer.replace(/\n/g, ""))))) return false;
+  return true;
+}
+
+function validAskPayload(value) {
+  if (!validQuestion(value)) return false;
   if (!Array.isArray(value.events) || value.events.length < 1 || value.events.length > 20) return false;
   return value.events.every(event => {
     if (!event || typeof event !== "object" || Array.isArray(event)) return false;
@@ -58,7 +63,7 @@ function validAskPayload(value) {
   });
 }
 
-async function checkAskLimits(request, env) {
+async function checkAskLimits(request, env, prefix = "") {
   if (!env?.ASK_DB) return json({ error: "問答功能尚未設定" }, 503, ASK_HEADERS);
 
   try {
@@ -73,7 +78,7 @@ async function checkAskLimits(request, env) {
     const ipHash = [...new Uint8Array(ipDigest)].map(byte => byte.toString(16).padStart(2, "0")).join("").slice(0, 32);
 
     // 表結構由 migrations/ask-usage/ 建立；缺表時下方查詢丟例外，fail closed 回 503。
-    const ipBucket = `ip:${ipHash}:${window}`;
+    const ipBucket = `${prefix}ip:${ipHash}:${window}`;
     const ipUsage = await env.ASK_DB.prepare("INSERT INTO ask_usage (bucket, count, expires) VALUES (?1, 1, ?2) ON CONFLICT(bucket) DO UPDATE SET count = count + 1 RETURNING count")
       .bind(ipBucket, Math.floor(windowEnd / 1000)).first();
     if (!ipUsage || typeof ipUsage.count !== "number") throw new Error("問答限流計數失敗");
@@ -86,7 +91,7 @@ async function checkAskLimits(request, env) {
 
     const nextMidnight = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1);
     const dayUsage = await env.ASK_DB.prepare("INSERT INTO ask_usage (bucket, count, expires) VALUES (?1, 1, ?2) ON CONFLICT(bucket) DO UPDATE SET count = count + 1 RETURNING count")
-      .bind(`day:${day}`, Math.floor((nextMidnight + 86_400_000) / 1000)).first();
+      .bind(`${prefix}day:${day}`, Math.floor((nextMidnight + 86_400_000) / 1000)).first();
     if (!dayUsage || typeof dayUsage.count !== "number") throw new Error("問答限流計數失敗");
     if (dayUsage.count === 1) {
       try {
@@ -263,10 +268,75 @@ function streamAskResponse(response, upstreamController, events) {
   return new Response(output, { status: 200, headers: { ...ASK_HEADERS, "Content-Type": "application/x-ndjson; charset=utf-8" } });
 }
 
+const PLAN_PROMPT = "你是台灣治安與公共安全新聞的檢索助手。把使用者的問題轉成檢索條件，只輸出一個 JSON 物件，不要其他文字：{\"keywords\":[],\"region\":null,\"days\":null,\"highRisk\":false}。keywords：3 到 8 個可能出現在新聞標題或摘要裡的中文詞（每個 2 到 6 字），包含問題的主題詞和新聞常用的同義說法，例如「被騙錢」要給「詐騙」「詐團」「車手」「假投資」；不要放地名、時間詞、疑問詞，也不要放「案件」「事件」「新聞」「警方」「民眾」「手法」這類泛詞；問題只問整體近況（例如「今天發生什麼事」）時給空陣列。region：問題指定的縣市或地區（例如「臺北市」「高雄」），沒有就 null。days：問題指定的時間範圍天數（今天 1、昨天 2、最近或這週 7、這個月 30），沒有就 null。highRisk：只有問題明確提到「高風險」「重大」「嚴重」時才為 true，其餘一律 false。追問時參考先前的問題判斷主題。";
+
+// 只收合格欄位；不合格的值一律丟掉，不讓模型輸出影響前端檢索以外的東西。
+function cleanPlan(raw) {
+  const text = (raw.replace(/<think>[\s\S]*?<\/think>/gi, "").match(/\{[\s\S]*\}/) || [])[0];
+  let plan;
+  try { plan = JSON.parse(text); } catch { return null; }
+  if (!plan || typeof plan !== "object" || Array.isArray(plan)) return null;
+  const okText = (value, max) => typeof value === "string" && value.trim() && textLength(value.trim()) <= max && !/[\p{Cc}\p{Cf}]/u.test(value);
+  const keywords = Array.isArray(plan.keywords) ? [...new Set(plan.keywords.filter(k => okText(k, 12)).map(k => k.trim()))].slice(0, 8) : [];
+  return {
+    keywords,
+    region: okText(plan.region, 10) ? plan.region.trim() : null,
+    days: Number.isInteger(plan.days) && plan.days >= 1 && plan.days <= 30 ? plan.days : null,
+    highRisk: plan.highRisk === true,
+  };
+}
+
+async function askPlan(request, env) {
+  if (request.method !== "POST") return json({ error: "請使用 POST" }, 405, { ...ASK_HEADERS, Allow: "POST" });
+  let bytes;
+  try { bytes = await request.arrayBuffer(); } catch { return json({ error: "請求內容格式錯誤" }, 400, ASK_HEADERS); }
+  if (bytes.byteLength > 16 * 1024) return json({ error: "請求內容不得超過 16 KiB" }, 400, ASK_HEADERS);
+  let payload;
+  try { payload = JSON.parse(new TextDecoder().decode(bytes)); } catch { return json({ error: "請提供有效的 JSON" }, 400, ASK_HEADERS); }
+  if (!validQuestion(payload)) return json({ error: "問題格式不符" }, 400, ASK_HEADERS);
+  if (!env?.LLM_API_KEY) return json({ error: "問答功能尚未設定" }, 503, ASK_HEADERS);
+  // 檢索步驟另用一組計次：使用者看到的每題上限不變，模型呼叫上限是原本的兩倍。
+  const limitResponse = await checkAskLimits(request, env, "plan:");
+  if (limitResponse) return limitResponse;
+
+  const model = env.LLM_MODEL || "MiniMax-M3";
+  const base = (env.LLM_BASE_URL || "https://api.minimax.io/v1").replace(/\/$/, "");
+  const previous = (payload.history || []).map(turn => turn.question).join("\n");
+  const body = {
+    model,
+    messages: [
+      { role: "system", content: PLAN_PROMPT },
+      { role: "user", content: `${previous ? `先前的問題：\n${previous}\n\n` : ""}本次問題：${payload.question.trim()}` },
+    ],
+    max_tokens: 200,
+    temperature: 0,
+    stream: false,
+    ...(/minimax/i.test(base) && !/^minimax-m3\.1-flash/i.test(model) ? { thinking: { type: "disabled" } } : {}),
+  };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10_000);
+  try {
+    const response = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.LLM_API_KEY}` },
+      body: JSON.stringify(body), signal: controller.signal, redirect: "manual",
+    });
+    if (!response.ok) return json({ error: ASK_ERROR, detail: String(response.status) }, 502, ASK_HEADERS);
+    const content = (await response.json().catch(() => null))?.choices?.[0]?.message?.content;
+    const plan = typeof content === "string" ? cleanPlan(content) : null;
+    return plan ? json(plan, 200, ASK_HEADERS) : json({ error: ASK_ERROR }, 502, ASK_HEADERS);
+  } catch (error) {
+    return json({ error: ASK_ERROR, ...(error?.name === "AbortError" ? { detail: "timeout" } : {}) }, 502, ASK_HEADERS);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/ask") return ask(request, env);
+    if (url.pathname === "/api/ask-plan") return askPlan(request, env);
     if (url.pathname !== "/api/search") return env.ASSETS.fetch(request);
     if (request.method !== "GET") return json({ error: "僅接受 GET" }, 405, { Allow: "GET" });
     const raw = url.searchParams.get("q") ?? "";
