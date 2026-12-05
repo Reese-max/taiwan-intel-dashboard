@@ -31,6 +31,21 @@ export function applySearchSubnet(events: IntelEvent[], net: NetworkIndex, query
   return [...titleHits, ...otherHits, ...eligible.filter(e => ids.has(e.id) && !directIds.has(e.id))];
 }
 
+/** 問 AI 由模型擬的檢索條件（/api/ask-plan）。 */
+export interface AskPlan { keywords: string[]; region: string | null; days: number | null; highRisk: boolean }
+
+/** 依檢索詞排序：每個詞標題命中 2 分、其他欄位 1 分，同分新的在前；沒有檢索詞時全部保留，依時間新到舊。 */
+export function rankByAskPlan(events: IntelEvent[], keywords: string[]): IntelEvent[] {
+  const terms = keywords.map(fold);
+  return events.map((event) => {
+    const title = fold(event.title), rest = fold(`${event.summary ?? ""} ${event.category} ${event.source.name}`);
+    const score = terms.reduce((sum, term) => sum + (title.includes(term) ? 2 : rest.includes(term) ? 1 : 0), 0);
+    return { event, score, time: Date.parse(event.timestamp) || 0 };
+  }).filter((item) => !terms.length || item.score > 0)
+    .sort((a, b) => b.score - a.score || b.time - a.time)
+    .map((item) => item.event);
+}
+
 export function relateExternal(item: { title: string }, events: IntelEvent[]): { related: IntelEvent[]; duplicate: boolean } {
   const title = titleBigrams(item.title);
   if (!title.size) return { related: [], duplicate: false };

@@ -225,15 +225,20 @@ describe("主程式整合回歸", () => {
     await vi.waitFor(() => expect(document.querySelector<HTMLElement>("#ask-panel")?.hidden).toBe(false));
     expect(document.querySelector("#desktop-ask-trigger")?.getAttribute("aria-expanded")).toBe("true");
     document.querySelector<HTMLElement>("#ask-panel")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-    const askFetch = vi.fn(async (_url: unknown, _init?: RequestInit) =>
-      new Response(JSON.stringify({ answer: "甲事件 [1]", citations: [1] })));
+    // 先經 AI 擬檢索條件（/api/ask-plan），再送回答；兩條路都只能送出收合後的代表事件。
+    const askFetch = vi.fn(async (url: unknown, _init?: RequestInit) => String(url) === "/api/ask-plan"
+      ? new Response(JSON.stringify({ keywords: ["甲事件"], region: null, days: null, highRisk: false }))
+      : new Response(JSON.stringify({ answer: "甲事件 [1]", citations: [1] })));
     vi.stubGlobal("fetch", askFetch);
     const { setState } = await import("../src/store");
     setState({ query: "甲事件" });
     await vi.waitFor(() => expect(document.querySelector("#ask-ai")?.hidden).toBe(false));
     document.querySelector<HTMLButtonElement>("#ask-ai [data-ask-search]")!.click();
+    await vi.waitFor(() => expect(askFetch.mock.calls.some(([url]) => String(url) === "/api/ask")).toBe(true));
+    const urls = askFetch.mock.calls.map(([url]) => String(url));
+    expect(urls.indexOf("/api/ask-plan")).toBeGreaterThan(-1);
+    expect(urls.indexOf("/api/ask-plan")).toBeLessThan(urls.indexOf("/api/ask"));
     const askCall = askFetch.mock.calls.find(([url]) => String(url) === "/api/ask");
-    expect(askCall).toBeDefined();
     expect(JSON.parse(String(askCall?.[1]?.body))).toMatchObject({
       question: "甲事件",
       events: [{ id: "甲", title: "甲事件" }],

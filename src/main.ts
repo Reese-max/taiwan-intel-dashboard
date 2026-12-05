@@ -22,9 +22,9 @@ import { renderTriageInbox } from "./components/TriageInbox";
 import { MapView, isMapDisplayable } from "./components/MapView";
 import type { IntelEvent, NewsAuthority, RiskLevel, Scope } from "./types/event";
 import { emptyListHint } from "./utils/emptyHint";
-import { applySearchSubnet } from "./search";
+import { applySearchSubnet, rankByAskPlan } from "./search";
 import { createExternalNews } from "./components/ExternalNews";
-import { createAskAi } from "./components/AskAi";
+import { createAskAi, fetchAskPlan } from "./components/AskAi";
 import { icon } from "./components/icons";
 import { filterTriageEvents, isTriageEvent, loadTriageAcked, saveTriageAcked, type TriageSortMode } from "./utils/triage";
 import { corroborationOf } from "./utils/corroboration";
@@ -179,14 +179,25 @@ let visibleAskEvents: IntelEvent[] = [];
 let allAskEvents: IntelEvent[] = [];
 let askNetwork: NetworkIndex | null = null;
 let askFilters = getState();
-const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question, previousEvents) => {
+const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question, previousEvents, plan) => {
   if (!askNetwork) return { events: [], fallback: false };
+  if (plan && (plan.keywords.length || plan.region || plan.days || plan.highRisk)) {
+    // AI 擬的條件只會縮小目前畫面的篩選，不會放寬。
+    const scoped = filterEvents(allAskEvents, {
+      ...askFilters,
+      region: askFilters.region || plan.region || undefined,
+      sinceDays: plan.days ? Math.min(plan.days, askFilters.sinceDays || plan.days) : askFilters.sinceDays,
+      minRisk: plan.highRisk && askFilters.minRisk !== "critical" ? "high" : askFilters.minRisk,
+    });
+    const planned = collapseSameIncident(rankByAskPlan(scoped, plan.keywords), askNetwork).map((group) => group.representative).slice(0, 20);
+    if (planned.length) return { events: planned, fallback: false };
+  }
   const matched = collapseSameIncident(applySearchSubnet(filterEvents(allAskEvents, { ...askFilters, query: question }), askNetwork, question), askNetwork)
     .map((group) => group.representative).slice(0, 20);
   if (matched.length) return { events: matched, fallback: false };
   if (previousEvents?.length) return { events: previousEvents, fallback: true, reusedPrevious: true };
   return { events: visibleAskEvents.slice(0, 20), fallback: visibleAskEvents.length > 0 };
-}, () => mobileMedia.matches);
+}, () => mobileMedia.matches, fetchAskPlan);
 const askSearchButton = document.getElementById("ask-ai")!;
 askSearchButton.addEventListener("click", (event) => {
   const button = (event.target as Element).closest<HTMLButtonElement>("[data-ask-search]");

@@ -348,3 +348,50 @@ describe("/api/ask", () => {
 
 
 });
+
+describe("/api/ask-plan", () => {
+  const planRequest = (body: unknown, ip?: string) => new Request("https://site.test/api/ask-plan", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(ip ? { "CF-Connecting-IP": ip } : {}) },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+  const planReply = (content: string) => upstream.mockResolvedValueOnce(new Response(JSON.stringify({ choices: [{ message: { content } }] })));
+
+  it("把問題轉成檢索條件，並清掉不合格欄位", async () => {
+    planReply('<think>x</think>```json\n{"keywords":["詐騙","詐團","詐騙","","x".repeat(30)],"region":"臺北市","days":7,"highRisk":false}\n```'.replace('"x".repeat(30)', `"${"x".repeat(30)}"`));
+    const response = await worker.fetch(planRequest({ question: "台北最近有沒有詐騙案件", history: [{ question: "前一題", answer: "前一題的回答" }] }), env);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ keywords: ["詐騙", "詐團"], region: "臺北市", days: 7, highRisk: false });
+    const body = JSON.parse(upstream.mock.calls[0]![1].body);
+    expect(body.messages.at(-1).content).toContain("前一題");
+    expect(body.messages.at(-1).content).toContain("台北最近有沒有詐騙案件");
+    expect(body.stream).toBe(false);
+  });
+
+  it("天數超出範圍、地區過長或型別不對時改成 null", async () => {
+    planReply('{"keywords":"詐騙","region":"' + "很長的地區名稱".repeat(3) + '","days":365,"highRisk":"yes"}');
+    const response = await worker.fetch(planRequest({ question: "問題" }), env);
+    expect(await response.json()).toEqual({ keywords: [], region: null, days: null, highRisk: false });
+  });
+
+  it("上游回非 JSON 時回 502", async () => {
+    planReply("我不知道");
+    const response = await worker.fetch(planRequest({ question: "問題" }), env);
+    expect(response.status).toBe(502);
+  });
+
+  it("拒絕不合格的問題，且不呼叫上游、不計次", async () => {
+    const response = await worker.fetch(planRequest({ question: "x".repeat(201) }), env);
+    expect(response.status).toBe(400);
+    expect(upstream).not.toHaveBeenCalled();
+    expect(db.calls).toHaveLength(0);
+  });
+
+  it("另用一組計次，不佔用回答的次數", async () => {
+    planReply('{"keywords":["詐騙"],"region":null,"days":null,"highRisk":false}');
+    await worker.fetch(planRequest({ question: "問題" }, "203.0.113.9"), env);
+    const buckets = [...db.rows.keys()];
+    expect(buckets.length).toBeGreaterThan(0);
+    expect(buckets.every((bucket) => bucket.startsWith("plan:"))).toBe(true);
+  });
+});
