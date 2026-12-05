@@ -74,10 +74,11 @@ describe("police-control-server", () => {
       writeFileSync(join(f.root, "dist-esbuild", "secret.txt"), "secret");
       const { server, base } = await startServer({ root: f.root });
       track(server);
-      for (const path of ["/..%2fdist-esbuild%2fsecret.txt", "/..%5cdist-esbuild%5csecret.txt"]) {
-        const res = await fetch(`${base}${path}`);
-        expect(res.status).toBe(403);
-      }
+      const slash = await fetch(`${base}/..%2fdist-esbuild%2fsecret.txt`);
+      expect(slash.status).toBe(403);
+      // 反斜線只在 Windows 是路徑分隔符（→403）；POSIX 上是檔名字元、留在 dist 內回退 index.html。兩者都不可讀到兄弟目錄內容。
+      const backslash = await fetch(`${base}/..%5cdist-esbuild%5csecret.txt`);
+      expect(await backslash.text()).not.toBe("secret");
       const ok = await fetch(`${base}/index.html`);
       expect(ok.status).toBe(200);
     } finally {
