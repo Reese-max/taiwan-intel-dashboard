@@ -38,7 +38,7 @@ describe("MapView helpers", () => {
     const html = mapPopupHtml(EVENT);
 
     expect(html).toContain("來源：Google News 聚合");
-    expect(html).toContain("建議：先查證原文再行動｜聚合來源待核");
+    expect(html).not.toContain("map-popup-decision");
     expect(html).toContain("經由：Google News");
     expect(html).toContain("定位：縣市推論");
     expect(html).toContain('href="#scope=domestic&amp;focus=twnews-map-test"');
@@ -69,17 +69,18 @@ describe("MapView helpers", () => {
         id: "twnews-map-test-2",
         title: "第二則測試新聞",
         region: "新北市",
+        category: "交通",
         riskLevel: "medium",
         source: { ...EVENT.source, publisherName: "測試媒體" },
       },
     ]);
 
     expect(html).toContain("此區有 2 則情報");
-    expect(html).toContain("此區風險構成");
-    expect(html).toContain("高 1");
-    expect(html).toContain("中 1");
+    expect(html).toContain("此區類別構成");
+    expect(html).toContain("治安 1");
+    expect(html).toContain("交通 1");
     expect(html).toContain("放大拆分");
-    expect(html).toContain("查看最高風險");
+    expect(html).toContain("查看最新事件");
     expect(html).toContain("測試新聞");
     expect(html).toContain("第二則測試新聞");
     expect(html).toContain("臺北市｜治安");

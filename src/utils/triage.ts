@@ -5,13 +5,15 @@ import type { NetworkIndex } from "../data/network";
 import { applySearchSubnet } from "../search";
 import type { AppState } from "../store";
 import { safeStorage } from "./storage";
+import { isElevatedRisk, isOfficialAlert } from "./eventRisk";
 
 export const TRIAGE_ACKED_KEY = "taiwan-intel-triage-acked";
 
 export type TriageEvent = IntelEvent & { unread: boolean };
 
 export function filterTriageEvents(events: IntelEvent[], state: AppState, net: NetworkIndex): IntelEvent[] {
-  return applySearchSubnet(filterEvents(events, state), net, state.query);
+  const filtered = applySearchSubnet(filterEvents(events, state), net, state.query);
+  return state.scope === "domestic" ? filtered.filter(isOfficialAlert) : filtered;
 }
 
 export interface TriageResult {
@@ -21,8 +23,8 @@ export interface TriageResult {
   capped: number;
 }
 
-function isElevated(e: IntelEvent): boolean {
-  return e.riskLevel === "critical" || e.riskLevel === "high";
+export function isTriageEvent(e: IntelEvent): boolean {
+  return e.scope === "domestic" ? isOfficialAlert(e) : isElevatedRisk(e);
 }
 
 function timestampMs(value: string): number {
@@ -53,7 +55,7 @@ export function buildTriage(
   const cap = Math.max(0, opts.cap ?? 30);
   const mode = opts.mode ?? "default";
 
-  const elevated = events.filter(isElevated);
+  const elevated = events.filter(isTriageEvent);
   const total = elevated.length;
   const unreadCount = elevated.filter((e) => !acked.has(e.id)).length;
 

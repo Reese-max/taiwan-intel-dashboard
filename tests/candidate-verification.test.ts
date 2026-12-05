@@ -73,7 +73,7 @@ describe("候選關聯與查證分離（Issue #36）", () => {
     assert.ok(html.includes("多來源線索（3 個標記）·待查證"));
     assert.ok(!html.includes("✓ 3 源佐證"));
     assert.ok(!html.includes('class="corroboration-chip"'));
-    assert.ok(html.includes("先查證原文再行動"));
+    assert.ok(!html.includes("event-decision"));
   });
   it("新結果的卡片保留原文、地點與關聯按鈕", () => {
     const a = event("a"), html = eventCard(a, 1, undefined, resultFor([a, event("b")]));

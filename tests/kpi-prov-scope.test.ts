@@ -272,21 +272,22 @@ describe("KPI 與每日計數排除 reference 資料集", () => {
     expect(metrics.eventsSpark[4]).toBe(1); // 今日桶只剩正常事件
   });
 
-  it("風險占比的分母同樣排除 reference 事件", () => {
+  it("國際風險占比的分母同樣排除 reference 事件", () => {
     const now = Date.now();
     const recent = new Date(now - 60 * 1000).toISOString();
     const container = makeFakeContainer();
     renderKpiStrip(
       container,
       [
-        makeEvent({ id: "news", timestamp: recent, riskLevel: "high" }),
+        makeEvent({ id: "news", scope: "international", timestamp: recent, riskLevel: "high" }),
         makeEvent({
           id: "ref-crime",
+          scope: "international",
           timestamp: recent,
           source: { name: "刑案統計", type: "gov-open-data", datasetId: "13166", fetchedAt: recent },
         }),
       ],
-      "domestic",
+      "international",
       undefined,
       now,
     );

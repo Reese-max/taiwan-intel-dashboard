@@ -103,7 +103,7 @@ describe("eventCard", () => {
 
     expect(html).toContain("candidate-source-note");
     expect(html).toContain("多來源線索（3 個標記）·待查證");
-    expect(html).toContain("先查證原文再行動");
+    expect(html).not.toContain("行動判斷");
     expect(html).not.toContain("✓ 3 源佐證");
     expect(html).not.toContain("corroboration-chip");
     expect(html).not.toContain("單一來源·待查證");
@@ -138,7 +138,7 @@ describe("eventCard", () => {
     expect(html).not.toContain("單一來源·待查證");
   });
 
-  it("high-risk single-source event renders a subtle verification note", () => {
+  it("high-risk single-source official event renders a subtle verification note", () => {
     const html = eventCard(
       {
         id: "single",
@@ -152,6 +152,7 @@ describe("eventCard", () => {
         source: {
           name: "來源A",
           type: "news-rss",
+          authority: "official",
           fetchedAt: "2026-06-27T00:00:00.000Z",
         },
       },
@@ -165,7 +166,7 @@ describe("eventCard", () => {
     expect(html).not.toContain("corroboration-chip");
   });
 
-  it("高風險聚合新聞會要求先查證原文，而不是直接行動", () => {
+  it("國內聚合新聞保留來源查證提示並隱藏風險推導的行動判斷", () => {
     const html = eventCard({
       id: "agg-risk",
       title: "疑似詐騙集團大量投放釣魚簡訊",
@@ -178,14 +179,15 @@ describe("eventCard", () => {
       source: {
         name: "Google News 聚合",
         type: "news-rss",
+        url: "https://news.google.com/rss/articles/example",
         fetchedAt: "2026-06-27T00:00:00.000Z",
         sourceConfidence: "aggregated",
       },
     });
 
-    expect(html).toContain("先查證原文再行動");
-    expect(html).toContain("聚合來源待核");
-    expect(html).toContain("金流／帳戶");
+    expect(html).toContain("聚合來源，請點開原文確認");
+    expect(html).not.toContain("event-decision");
+    expect(html).not.toContain("risk-badge");
   });
 
   it("低對台關聯的國際高風險事件只做背景觀察", () => {

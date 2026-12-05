@@ -1,6 +1,9 @@
 import type { IntelEvent, Scope } from "../types/event";
 import { isReferenceDatasetEvent } from "../data/reference-datasets";
 import { esc } from "../utils/escape";
+import { isElevatedRisk, isOfficialAlert, isOfficialSource } from "../utils/eventRisk";
+
+export { isOfficialSource };
 
 const DAY_MS = 86400000;
 const NO_DATA_REASON = "目前範圍無可用資料源";
@@ -69,6 +72,7 @@ export function computeKpiKey(
 export function computeKpiMetrics(
   events: IntelEvent[],
   now: number = Date.now(),
+  scope: Scope = events[0]?.scope ?? "domestic",
 ): {
   eventsSpark: number[];
   riskSpark: number[];
@@ -94,13 +98,16 @@ export function computeKpiMetrics(
     // 參考層資料集（統計卡/點位清單）不是事件，不計入近 24h 與每日計數
     if (isReferenceDatasetEvent(e)) continue;
     eventCount++;
-    const elevated = isElevated(e);
-    if (elevated) riskCount++;
+    const elevated = scope === "domestic" ? isOfficialAlert(e) : isElevatedRisk(e);
+    if (scope === "international" && elevated) riskCount++;
 
     const t = Date.parse(e.timestamp);
     if (Number.isFinite(t)) {
       const age = now - t;
-      if (age >= 0 && age < DAY_MS) last24h++;
+      if (age >= 0 && age < DAY_MS) {
+        last24h++;
+        if (scope === "domestic" && elevated) riskCount++;
+      }
       else if (age >= DAY_MS && age < 2 * DAY_MS) prev24h++;
 
       const dt = new Date(t);
@@ -119,10 +126,6 @@ export function computeKpiMetrics(
   }
 
   return { eventsSpark, riskSpark, last24h, prev24h, riskCount, eventCount };
-}
-
-function isElevated(e: IntelEvent): boolean {
-  return e.riskLevel === "critical" || e.riskLevel === "high";
 }
 
 // 迷你折線：normalize 到固定 viewBox，stroke 用 currentColor（由卡片色 modifier 決定）
@@ -188,10 +191,6 @@ async function fetchProvManifest(): Promise<ProvManifest | null> {
   } catch {
     return null;
   }
-}
-
-export function isOfficialSource(type?: string, authority?: string): boolean {
-  return type === "gov-open-data" || type === "cwa" || authority === "official";
 }
 
 // 依 scope 過濾來源後計算統計：來源 manifest 每筆帶 scope（domestic/international），
@@ -278,8 +277,9 @@ export function renderKpiStrip(
   scope: Scope,
   onRiskClick?: () => void,
   now: number = Date.now(),
+  partial = false,
 ): void {
-  const { eventsSpark, riskSpark, last24h, prev24h, riskCount, eventCount } = computeKpiMetrics(events, now);
+  const { eventsSpark, riskSpark, last24h, prev24h, riskCount, eventCount } = computeKpiMetrics(events, now, scope);
   const delta = last24h - prev24h;
   const riskPct = eventCount ? Math.round((riskCount / eventCount) * 100) : 0;
 
@@ -290,13 +290,15 @@ export function renderKpiStrip(
     eventsSpark,
     delta >= 0 ? `較前日 +${delta}` : `較前日 −${Math.abs(delta)}`,
   );
+  const pendingAlerts = scope === "domestic" && partial;
   const riskCard = card(
     "is-risk",
-    "危急 / 高風險",
-    String(riskCount),
-    riskSpark,
-    `${riskPct}% 占比`,
-    onRiskClick ? "filter-elevated" : undefined,
+    scope === "domestic" ? "官方警示" : "危急 / 高風險",
+    pendingAlerts ? "—" : String(riskCount),
+    pendingAlerts ? [] : riskSpark,
+    scope === "international" ? `${riskPct}% 占比` : undefined,
+    onRiskClick && !pendingAlerts ? "filter-elevated" : undefined,
+    pendingAlerts ? "完整快照載入中" : scope === "domestic" ? "近 24 小時的官方危急與高風險事件" : undefined,
   );
 
   const c = container as ContainerWithRenderId;
@@ -305,7 +307,7 @@ export function renderKpiStrip(
   const paint = (manifest: ProvManifest | null): void => {
     const stat = getProvStat(manifest, events, scope);
     container.innerHTML = todayCard + riskCard + sourceCards(stat, eventsSpark);
-    // 「危急/高風險」卡可點：一鍵把清單過濾到高風險以上（paint 重繪後需重綁）。
+    // 高風險篩選可由 KPI 啟用，paint 重繪後需重綁。
     if (onRiskClick) {
       const el = container.querySelector<HTMLElement>('[data-kpi-action="filter-elevated"]');
       if (el) {

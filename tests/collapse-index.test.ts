@@ -63,7 +63,7 @@ describe("collapse indexes preserve grouping semantics without pairwise URL work
 
   it("uses original candidate entry positions while byId still selects the last duplicate ID", () => {
     const a = event("a", "https://example.test/same"), firstX = event("x", "https://example.test/same");
-    const b = event("b", "https://example.test/same"), lastX = event("x", "https://example.test/different", "high");
+    const b = event("b", "https://example.test/same"), lastX = event("x", "https://example.test/different", "high", "2026-10-09T00:00:00Z");
     const groups = collapseSameIncident([a, firstX, b, lastX], links([["a", "x", 1]]));
     expect(ids(groups)).toEqual([["b"], ["x", "a"]]);
     expect(groups[1].representative).toBe(lastX);
@@ -83,7 +83,7 @@ describe("collapse indexes preserve grouping semantics without pairwise URL work
       .toEqual([["a", "b"], ["c"]]);
   });
 
-  it("keeps representative risk/time/index ties, member ordering and publisher/channel counts", () => {
+  it("keeps representative time/index ties, member ordering and publisher/channel counts", () => {
     const a = event("a", undefined, "medium", "2026-10-06T00:00:00Z");
     const b = event("b", undefined, "high", "2026-10-07T00:00:00Z");
     const c = event("c", undefined, "high", "2026-10-08T00:00:00Z");
