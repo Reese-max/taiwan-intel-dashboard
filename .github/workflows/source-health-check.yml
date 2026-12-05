@@ -20,16 +20,16 @@ jobs:
       contents: read
     steps:
       - name: Checkout 原始碼
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: 讀取最新狀態快照
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: pipeline-state
           path: state
 
       - name: 安裝 Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
@@ -60,7 +60,7 @@ jobs:
 
       - name: 保存健康度報告與測試結果
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: source-health-report-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/source-health-reports/

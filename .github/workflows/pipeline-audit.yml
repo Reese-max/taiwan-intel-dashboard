@@ -15,10 +15,10 @@ jobs:
       contents: read
     steps:
       - name: Checkout 原始碼
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: 安裝 Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
@@ -27,7 +27,7 @@ jobs:
         run: npm ci
 
       - name: 下載同一份候選資料
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: pipeline-data-${{ github.run_id }}-${{ github.run_attempt }}
           path: public/data
@@ -71,7 +71,7 @@ jobs:
 
       - name: 保存已稽核網站 artifact
         if: ${{ inputs.publish_dist }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: pipeline-dist-${{ github.run_id }}-${{ github.run_attempt }}
           path: dist

@@ -39,8 +39,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
       - run: node scripts/operating-state.mjs guard-schedule
@@ -64,10 +64,10 @@ jobs:
       contents: write
     steps:
       - name: Checkout 原始碼
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: 下載候選資料
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: pipeline-data-${{ github.run_id }}-${{ github.run_attempt }}
           path: state/data
@@ -96,20 +96,20 @@ jobs:
       approved_sha: ${{ steps.approved.outputs.sha }}
     steps:
       - name: Checkout 原始碼
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: 讀取核准的網站程式碼版本
         id: approved
         run: node scripts/approved-code.mjs --github-output="$GITHUB_OUTPUT"
 
       - name: Checkout 核准的網站程式碼
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: ${{ steps.approved.outputs.sha }}
           path: approved-site
 
       - name: 安裝 Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
@@ -120,7 +120,7 @@ jobs:
         run: npm ci
 
       - name: 下載已稽核資料
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: pipeline-data-${{ github.run_id }}-${{ github.run_attempt }}
           path: approved-site/public/data
@@ -130,7 +130,7 @@ jobs:
         run: npm run check
 
       - name: 保存核准版本網站
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: approved-dist-${{ github.run_id }}-${{ github.run_attempt }}
           path: approved-site/dist
@@ -145,18 +145,18 @@ jobs:
       contents: read
     steps:
       - name: Checkout 原始碼
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: ${{ needs['build-approved'].outputs.approved_sha }}
 
       - name: 下載核准版本網站
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: approved-dist-${{ github.run_id }}-${{ github.run_attempt }}
           path: dist
 
       - name: 部署到 Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: "03d40efd3c60181edea80af8d927ddc1"
@@ -176,8 +176,8 @@ jobs:
       actions: write
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
       - name: 排程延遲時接力觸發下一輪資料更新
@@ -196,8 +196,8 @@ jobs:
       actions: write
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
       - name: 輪到時觸發正式站巡檢

@@ -27,11 +27,11 @@ jobs:
       fetch_args: ${{ steps.mode.outputs.args }}
     steps:
       - name: Checkout 原始碼
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: 取回獨立狀態庫
         id: state
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: pipeline-state
           path: prev-state
@@ -39,7 +39,7 @@ jobs:
 
       - name: 首次轉換時取回舊 gh-pages 狀態
         if: steps.state.outcome != 'success'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: gh-pages
           path: legacy-state
@@ -59,7 +59,7 @@ jobs:
           fi
 
       - name: 安裝 Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
@@ -149,7 +149,7 @@ jobs:
         run: npm run check:network-contract
 
       - name: 保存候選資料 artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: pipeline-data-${{ github.run_id }}-${{ github.run_attempt }}
           path: public/data
