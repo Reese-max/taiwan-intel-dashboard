@@ -184,9 +184,12 @@ const dashboardHtml = `<!doctype html>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preload" href="./data/manifest.json" as="fetch" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" />
+    <!-- 中文網頁字型只給寬螢幕：手機用內建中文字型省約 1.6 MB；桌機的微軟正黑體沒有 500 字重，保留網頁字型維持層次。 -->
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;800&display=swap"
+      media="(min-width: 1024px)"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&display=swap"
     />
     <link rel="stylesheet" href="./assets/main.css?v=${assetVersion("main.css")}" />
   </head>
