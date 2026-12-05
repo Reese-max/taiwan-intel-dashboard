@@ -350,9 +350,10 @@ function taiwanDateIso(value, fallback) {
   return Number.isFinite(parsed.getTime()) ? parsed.toISOString() : fallback;
 }
 
-function officialDateIso(value, fallback) {
+export function officialDateIso(value, fallback) {
   const text = String(value || "").trim();
-  const roc = text.match(/(\d{3})[.\/-](\d{1,2})[.\/-](\d{1,2})(?:\([^)]*\))?(?:\s*(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  // (?<!\d)：民國三位數年前面不可是數字，否則西元 "2026-12-05" 會從 "026-12-05" 誤判為民國 26 年。
+  const roc = text.match(/(?<!\d)(\d{3})[.\/-](\d{1,2})[.\/-](\d{1,2})(?:\([^)]*\))?(?:\s*(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
   if (roc) {
     const [, rocYear, month, day, hour = "00", minute = "00", second = "00"] = roc;
     return taiwanDateIso(

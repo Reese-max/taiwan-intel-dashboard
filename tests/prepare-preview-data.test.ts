@@ -83,7 +83,8 @@ describe("verified preview derivation for the hosted summary-count failure", () 
   it("rejects a changed prepared input and cannot write through an alias into the restored source", () => {
     const f = workspace();
     try {
-      symlinkSync(f.sourceDir, join(f.root, "alias"), "dir");
+      // Windows 無 symlink 權限時目錄連結改用 junction（不需權限）；被測程式以 realpath 同樣拒絕。
+      symlinkSync(f.sourceDir, join(f.root, "alias"), process.platform === "win32" ? "junction" : "dir");
       expect(() => preparePreviewData({ sourceDir: f.sourceDir, outputDir: join(f.root, "alias", "derived") })).toThrow(/separate/);
       preparePreviewData(f); writeFileSync(join(f.outputDir, "summary.json"), "{}");
       expect(() => previewSnapshotContext(f.outputDir, { BUILD_PREVIEW_SNAPSHOT: "1" })).toThrow(/hash mismatch|input changed/);

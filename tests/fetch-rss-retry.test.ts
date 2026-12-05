@@ -131,6 +131,38 @@ describe("fetch-rss retry", () => {
     expect(result.feedStatus[0]).toMatchObject({ ok: true, count: 1 });
   });
 
+  it("content-length 超過大小上限時不重試並回報錯誤", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(xml, { status: 200, headers: { "content-length": String(6 * 1024 * 1024) } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await fetchRssItems({ feeds: [feed], perFeed: 5, timeoutMs: 100, retryDelayMs: 0 });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(result.feedStatus[0]).toMatchObject({ label: feed.label, ok: false });
+    expect(result.feedStatus[0].error).toMatch(/上限/);
+    expect(result.items).toEqual([]);
+  });
+
+  it("無 content-length 時串流讀取超過上限即中止且不重試", async () => {
+    const chunk = new Uint8Array(1024 * 1024);
+    const stream = new ReadableStream({
+      start(controller) {
+        for (let i = 0; i < 6; i++) controller.enqueue(chunk);
+        controller.close();
+      },
+    });
+    const fetchMock = vi.fn().mockResolvedValue(new Response(stream, { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await fetchRssItems({ feeds: [feed], perFeed: 5, timeoutMs: 100, retryDelayMs: 0 });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(result.feedStatus[0].ok).toBe(false);
+    expect(result.feedStatus[0].error).toMatch(/上限/);
+  });
+
   it("HTTP 4xx 不重試並保留原失敗結果", async () => {
     const fetchMock = vi
       .fn()
