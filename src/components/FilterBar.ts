@@ -63,8 +63,8 @@ export function renderFilterBar(container: HTMLElement, scope: Scope, events: In
       <option value="official">官方警政新聞</option>
       <option value="media">媒體警政新聞</option>
     </select>` : ""}
-    <select id="f-risk" aria-label="風險篩選">
-      <option value="">全部風險</option>
+    <select id="f-risk" aria-label="${scope === "domestic" ? "官方風險篩選" : "風險篩選"}">
+      <option value="">${scope === "domestic" ? "官方風險：不限" : "全部風險"}</option>
       <option value="medium">中以上</option>
       <option value="high">高以上</option>
       <option value="critical">僅危急</option>

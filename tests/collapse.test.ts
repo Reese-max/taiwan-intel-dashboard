@@ -34,14 +34,14 @@ function same(id: string): RelatedRef {
 }
 
 describe("collapseSameIncident", () => {
-  it("兩事件經 same-incident 相連時收成一組，sourceCount 去重且代表取高風險", () => {
+  it("兩則同時間的國內新聞依輸入順序選代表，收合後保留來源數", () => {
     const events = [event("a", "來源A", "medium"), event("b", "來源B", "high")];
 
     const groups = collapseSameIncident(events, fakeNet({ a: [same("b")], b: [same("a")] }));
 
     expect(groups).toHaveLength(1);
-    expect(groups[0].representative.id).toBe("b");
-    expect(groups[0].members.map((e) => e.id)).toEqual(["b", "a"]);
+    expect(groups[0].representative.id).toBe("a");
+    expect(groups[0].members.map((e) => e.id)).toEqual(["a", "b"]);
     expect(groups[0].sourceCount).toBe(2);
   });
 
@@ -191,7 +191,7 @@ describe("collapseSameIncident", () => {
 
     const groups = collapseSameIncident(events, net);
 
-    expect(groups.map((g) => g.representative.id)).toEqual(["rep-1", "rep-2"]);
+    expect(groups.map((g) => g.representative.id)).toEqual(["member-1", "member-2"]);
   });
 });
 

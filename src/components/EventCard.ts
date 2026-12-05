@@ -6,6 +6,7 @@ import { esc, stripHtml } from "../utils/escape";
 import { getActionDecision } from "../utils/actionDecision";
 import { locationSearchLink, VAGUE_REGIONS } from "../utils/locationLink";
 import { isValidCoordinate, locationPrecisionLabel, locationRoleLabel } from "../utils/geoPolicy";
+import { hasEventRisk, isElevatedRisk } from "../utils/eventRisk";
 
 export interface RelationChip {
   label: string;
@@ -67,7 +68,7 @@ function decisionPanel(e: IntelEvent, corroboration?: CorroborationResult): stri
   return `<div class="event-decision" aria-label="行動判斷">${items.join("")}</div>`;
 }
 
-function eventContext(e: IntelEvent): string {
+function eventContext(e: IntelEvent, showRisk: boolean): string {
   const verifyParts = [
     `<span><b>資料時間</b>${esc(fmtDate(e.timestamp))}</span>`,
     `<span><b>擷取時間</b>${esc(fmtDate(e.source.fetchedAt))}</span>`,
@@ -81,7 +82,7 @@ function eventContext(e: IntelEvent): string {
     verifyParts.push(`<span class="ctx-location-role"><b>地點角色</b>${esc(locationRoleLabel(e.locationRole))}</span>`);
   if (e.locationSourceBasis)
     verifyParts.push(`<span class="ctx-location-basis"><b>定位依據</b>${esc(e.locationSourceBasis)}</span>`);
-  if (e.riskBasis)
+  if (showRisk && e.riskBasis)
     verifyParts.push(`<span class="ctx-risk-basis"><b>分級依據</b>${esc(e.riskBasis)}</span>`);
 
   const rawParts = [];
@@ -144,11 +145,11 @@ export function eventCard(
   const relationChip = relation
     ? `<span class="rel-chip" title="${esc(relation.why)}">${esc(relation.label)}：${esc(relation.why)}</span>`
     : "";
-  const isElevatedRisk = e.riskLevel === "critical" || e.riskLevel === "high";
+  const showRisk = hasEventRisk(e);
   const candidateLabel = candidateSourceLabel(corroboration);
   const corroborationChip = candidateLabel
     ? `<span class="channel-chip candidate-source-note" title="來源標記與收錄管道只供探索，不代表獨立證據或完成查證。">${esc(candidateLabel)}</span>`
-    : corroboration?.sources === 1 && isElevatedRisk
+    : showRisk && corroboration?.sources === 1 && isElevatedRisk(e)
       ? `<span class="single-source-note" title="${esc("目前僅見單一來源，需人工查證")}">${esc("單一來源·待查證")}</span>`
       : "";
   const temporal = temporalBadge(e.temporal, e.timestamp);
@@ -174,12 +175,12 @@ export function eventCard(
     : "";
   return `
     <article class="event-card" data-id="${esc(e.id)}">
-      <header>${riskBadge(e.riskLevel)} <span class="cat">${esc(e.category)}</span>${temporal}
+      <header>${showRisk ? riskBadge(e.riskLevel) + " " : ""}<span class="cat">${esc(e.category)}</span>${temporal}
         <span class="region">${esc(e.region)}</span>${locateBtn}${regionBtn}${locationHtml}${relationChip}${corroborationChip}${extraHeaderHtml}${rel}</header>
       <h3>${esc(e.title)}</h3>
       ${summaryHtml}
-      ${decisionPanel(e, corroboration)}
-      ${eventContext(e)}
+      ${showRisk ? decisionPanel(e, corroboration) : ""}
+      ${eventContext(e, showRisk)}
       <footer>
         <time>${esc(time)}</time>
         ${src}

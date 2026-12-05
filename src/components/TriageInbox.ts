@@ -1,4 +1,4 @@
-import type { IntelEvent } from "../types/event";
+import type { IntelEvent, Scope } from "../types/event";
 import { esc } from "../utils/escape";
 import { buildTriage, type TriageSortMode } from "../utils/triage";
 import { riskBadge } from "./RiskBadge";
@@ -13,6 +13,7 @@ export interface TriageInboxOptions {
   sortMode?: TriageSortMode;
   onSortModeChange?: (mode: TriageSortMode) => void;
   storageOk?: boolean;
+  scope?: Scope;
 }
 
 function fmtDate(value: string): string {
@@ -27,15 +28,17 @@ function sourceDisplayName(e: IntelEvent): string {
   return e.source.name;
 }
 
-function emptyLabel(sinceDays: number | undefined, mode: TriageSortMode, total: number, unreadCount: number): string {
+function emptyLabel(domestic: boolean, sinceDays: number | undefined, mode: TriageSortMode, total: number, unreadCount: number): string {
   if (mode === "unread-only" && total > 0 && unreadCount === 0) {
-    return "目前無未讀的高風險事件（可切換「標準」檢視已讀）";
+    return `目前無未讀的${domestic ? "官方警示" : "高風險事件"}（可切換「標準」檢視已讀）`;
   }
   const range = sinceDays ? `近 ${sinceDays} 天` : "目前";
-  return `${range}無危急/高風險待閱`;
+  return `${range}無${domestic ? "官方警示" : "危急/高風險待閱"}`;
 }
 
 export function renderTriageInbox(container: HTMLElement, events: IntelEvent[], opts: TriageInboxOptions): void {
+  const domestic = (opts.scope ?? events[0]?.scope ?? "domestic") === "domestic";
+  const title = domestic ? "官方警示" : "高風險待閱";
   const previousOpen = (container.querySelector?.("details.triage-card") as HTMLDetailsElement | null | undefined)?.open;
   const isMobile = typeof window !== "undefined" && typeof window.matchMedia === "function"
     ? window.matchMedia("(max-width: 640px), (max-width: 932px) and (max-height: 500px)").matches
@@ -59,7 +62,7 @@ export function renderTriageInbox(container: HTMLElement, events: IntelEvent[], 
     triage.capped > 0 ? `<p class="triage-capped">還有 ${triage.capped} 則（可用篩選查看）</p>` : "";
   const body =
     triage.items.length === 0
-      ? `<p class="empty">${esc(emptyLabel(opts.sinceDays, currentMode, triage.total, triage.unreadCount))}</p>`
+      ? `<p class="empty">${esc(emptyLabel(domestic, opts.sinceDays, currentMode, triage.total, triage.unreadCount))}</p>`
       : `<div class="triage-list">${rows}</div>${capped}`;
 
   const storageWarningHtml = opts.storageOk === false
@@ -67,9 +70,9 @@ export function renderTriageInbox(container: HTMLElement, events: IntelEvent[], 
     : "";
 
   container.innerHTML = `
-    <details class="triage-card" aria-label="高風險待閱收件匣" ${open ? "open" : ""}>
+    <details class="triage-card" aria-label="${title}收件匣" ${open ? "open" : ""}>
       <summary class="triage-head">
-        <strong>高風險待閱 · ${triage.unreadCount} 未讀 / ${triage.total} 則</strong>
+        <strong>${title} · ${triage.unreadCount} 未讀 / ${triage.total} 則</strong>
         <span class="triage-toggle" aria-hidden="true"></span>
       </summary>
       <div class="triage-body">

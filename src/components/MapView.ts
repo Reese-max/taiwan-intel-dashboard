@@ -6,6 +6,7 @@ import { getActionDecision } from "../utils/actionDecision";
 import { locationPrecisionLabel, locationRoleLabel } from "../utils/geoPolicy";
 import { setState } from "../store";
 import { VAGUE_REGIONS } from "../utils/locationLink";
+import { hasEventRisk } from "../utils/eventRisk";
 
 const RISK_COLOR: Record<RiskLevel, string> = {
   low: "#3b82f6",
@@ -20,6 +21,31 @@ const RISK_LABEL: Record<RiskLevel, string> = {
   critical: "危急",
 };
 const RISK_RANK: Record<RiskLevel, number> = { low: 0, medium: 1, high: 2, critical: 3 };
+// 取自 tokens.css、關聯網與熱圖既有色票，同色系延伸不同明度以區分類別。
+const CATEGORY_COLOR = new Map(Object.entries({
+  治安: "#3b82f6", 社會: "#b388ff", 反詐: "#f5b820", 災防: "#fb7a3c",
+  國防: "#4cc38a", 海事: "#38cdf5", 司法判決: "#7a8296", 消防: "#ef4444",
+  採購: "#a3a9b8", 協尋: "#ff8f8f", 交通: "#e6a23c", 食安: "#67c23a",
+  衛生: "#7bd88f", 環境: "#46a78b", 資安: "#d0b6ff", 能源: "#f5c242",
+  水情: "#6fdcf8", 經濟: "#fc9363", 農業: "#abdf80", 國會: "#c4cad8",
+  教育: "#7cb2fb", 社福: "#f4abc9", 觀光: "#a0e5f7", 金融: "#ffdf87", 勞動: "#ffba92",
+}));
+const OTHER_CATEGORY_COLOR = "#eef0f5";
+const MIXED_CATEGORY_COLOR = "#4a5265";
+
+export function mapMarkerColor(e: IntelEvent): string {
+  return e.scope === "domestic" ? CATEGORY_COLOR.get(e.category) ?? OTHER_CATEGORY_COLOR : RISK_COLOR[e.riskLevel];
+}
+
+export function mapLegendHtml(events: IntelEvent[]): string {
+  const categories = new Map<string, string>();
+  for (const e of events) {
+    if (e.scope === "domestic") categories.set(e.category, mapMarkerColor(e));
+  }
+  const items = [...categories].sort(([a], [b]) => a.localeCompare(b, "zh-TW"));
+  if (categories.size > 1) items.push(["多種類別群集", MIXED_CATEGORY_COLOR]);
+  return items.map(([label, color]) => `<li><i style="background:${color}"></i>${esc(label)}</li>`).join("");
+}
 // 聚合網格邊長（像素）：同網格內多個事件聚成一顆計數泡泡，避免市區大量標點重疊。
 export const CLUSTER_CELL_SIZE = 64;
 export const CLUSTER_HIT_SIZE = 48;
@@ -95,7 +121,7 @@ function touchPoint(ev: TouchEvent): ClusterTapPoint | null {
 
 // 危急／高風險標點加 class（mk-critical／mk-high），供樣式與測試辨識風險層級。
 export function markerClass(level: RiskLevel, event?: IntelEvent): string {
-  const base = level === "critical" ? "mk mk-critical" : level === "high" ? "mk mk-high" : "mk";
+  const base = event?.scope === "domestic" ? "mk" : level === "critical" ? "mk mk-critical" : level === "high" ? "mk mk-high" : "mk";
   const confidence = event?.source.sourceConfidence ? ` source-${event.source.sourceConfidence}` : "";
   const precision = event?.locationPrecision ? ` loc-${event.locationPrecision}` : "";
   const role = event?.locationRole ? ` role-${event.locationRole}` : "";
@@ -122,7 +148,10 @@ export function eventFocusHash(e: IntelEvent): string {
 }
 
 export function mapPopupHtml(e: IntelEvent): string {
-  const decision = getActionDecision(e);
+  const decision = hasEventRisk(e) ? getActionDecision(e) : null;
+  const decisionHtml = decision
+    ? `<br><span class="map-popup-decision">建議：${esc(decision.recommendation)}｜${esc(decision.status)}</span>`
+    : "";
   const via = e.source.aggregatorName
     ? `<br><span class="map-popup-warn">經由：${esc(e.source.aggregatorName)}，請點開原文確認</span>`
     : "";
@@ -133,15 +162,16 @@ export function mapPopupHtml(e: IntelEvent): string {
       ? `<br><span class="map-popup-muted">地點角色：${esc(locationRoleLabel(e.locationRole))}</span>`
       : "";
   return `<b>${esc(e.title)}</b><br>${esc(e.region)}｜${esc(e.category)}<br>來源：${esc(sourceDisplayName(e))}
-    <br><span class="map-popup-decision">建議：${esc(decision.recommendation)}｜${esc(decision.status)}</span>
+    ${decisionHtml}
     ${via}${loc}<br><a class="map-popup-action map-focus-btn" data-map-focus="${esc(e.id)}" href="${esc(eventFocusHash(e))}">查看關聯網 →</a>`;
 }
 
 export function clusterPopupHtml(events: IntelEvent[]): string {
+  const domestic = events[0]?.scope === "domestic";
   const sorted = events
     .slice()
     .sort((a, b) => {
-      const risk = RISK_RANK[b.riskLevel] - RISK_RANK[a.riskLevel];
+      const risk = domestic ? 0 : RISK_RANK[b.riskLevel] - RISK_RANK[a.riskLevel];
       if (risk) return risk;
       return new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime();
     });
@@ -149,7 +179,11 @@ export function clusterPopupHtml(events: IntelEvent[]): string {
   const remaining = sorted.slice(CLUSTER_POPUP_ITEMS);
   const hidden = remaining.length;
   const primary = sorted[0];
-  const riskSummary = (["critical", "high", "medium", "low"] as RiskLevel[])
+  const categories = new Map<string, number>();
+  if (domestic) for (const { category } of events) categories.set(category, (categories.get(category) ?? 0) + 1);
+  const summary = domestic
+    ? [...categories].map(([category, count]) => `<span class="map-cluster-stat">${esc(category)} ${count}</span>`).join("")
+    : (["critical", "high", "medium", "low"] as RiskLevel[])
     .map((risk) => {
       const count = events.filter((e) => e.riskLevel === risk).length;
       return count ? `<span class="map-cluster-stat risk-${esc(risk)}">${esc(RISK_LABEL[risk])} ${count}</span>` : "";
@@ -157,7 +191,7 @@ export function clusterPopupHtml(events: IntelEvent[]): string {
     .join("");
 
   const renderItem = (e: IntelEvent, isRemaining = false) => `<li>
-    <span class="map-cluster-risk risk-${esc(e.riskLevel)}">${esc(RISK_LABEL[e.riskLevel])}</span>
+    ${domestic ? "" : `<span class="map-cluster-risk risk-${esc(e.riskLevel)}">${esc(RISK_LABEL[e.riskLevel])}</span>`}
     <span class="${isRemaining ? "map-cluster-remaining-title" : "map-cluster-title"}" title="${esc(e.title)}">${esc(compactClusterTitle(e.title))}</span>
     <span class="map-cluster-meta">${esc(e.region)}｜${esc(e.category)}</span>
     <a class="map-cluster-action map-focus-btn" data-map-focus="${esc(e.id)}" href="${esc(eventFocusHash(e))}">查看</a>
@@ -165,7 +199,7 @@ export function clusterPopupHtml(events: IntelEvent[]): string {
 
   const items = shown.map((e) => renderItem(e, false)).join("");
   const primaryAction = primary
-    ? `<a class="map-cluster-action map-focus-btn" data-map-focus="${esc(primary.id)}" href="${esc(eventFocusHash(primary))}">查看最高風險</a>`
+    ? `<a class="map-cluster-action map-focus-btn" data-map-focus="${esc(primary.id)}" href="${esc(eventFocusHash(primary))}">${domestic ? "查看最新事件" : "查看最高風險"}</a>`
     : "";
   const region = sorted.map((event) => (event.region ?? "").trim()).find((value) => !VAGUE_REGIONS.has(value.toLowerCase()));
   const regionAction = region
@@ -182,7 +216,7 @@ export function clusterPopupHtml(events: IntelEvent[]): string {
   return `<div class="map-cluster-popup">
     <b>此區有 ${events.length} 則情報</b>
     <div class="map-cluster-hint">（聚合標點非同一事件；同座標或同區域情報彙整）</div>
-    <div class="map-cluster-summary" aria-label="此區風險構成">${riskSummary}</div>
+    <div class="map-cluster-summary" aria-label="${domestic ? "此區類別構成" : "此區風險構成"}">${summary}</div>
     <div class="map-cluster-actions">
       <button class="map-cluster-action map-cluster-zoom" type="button">放大拆分</button>
       ${primaryAction}
@@ -227,6 +261,7 @@ export class MapView {
   private pendingFit = false;
   private clusterTouchActive = false;
   private emptyEl?: HTMLElement;
+  private legend?: HTMLDetailsElement;
   private lastScope: Scope = "domestic";
   private scopeMaxBounds?: L.LatLngBounds;
 
@@ -285,6 +320,11 @@ export class MapView {
     empty.hidden = true;
     el.appendChild(empty);
     this.emptyEl = empty;
+    this.legend = document.createElement("details");
+    this.legend.className = "map-legend";
+    this.legend.hidden = true;
+    this.legend.innerHTML = "<summary>類別圖例</summary><ul></ul>";
+    el.after(this.legend);
 
     el.addEventListener("click", (ev) => {
       const target = (ev.target as HTMLElement).closest<HTMLElement>(".map-focus-btn[data-map-focus]");
@@ -370,6 +410,10 @@ export class MapView {
     await this.ready;
     this.lastScope = scope;
     this.updateEmptyHint(events.length);
+    if (this.legend) {
+      this.legend.hidden = scope !== "domestic" || this.located.length === 0;
+      this.legend.querySelector("ul")!.innerHTML = this.legend.hidden ? "" : mapLegendHtml(this.located);
+    }
     if (options.closePopup && this.popupOpen) {
       this.popupOpen = false;
       this.map.closePopup();
@@ -429,11 +473,12 @@ export class MapView {
   }
 
   private singleMarker(e: IntelEvent): L.CircleMarker {
+    const fill = mapMarkerColor(e);
     const marker = this.lib.circleMarker([e.lat!, e.lng!], {
       radius: 7,
-      color: RISK_COLOR[e.riskLevel],
-      fillColor: RISK_COLOR[e.riskLevel],
-      fillOpacity: 0.7,
+      color: e.scope === "domestic" ? "#0b1220" : fill,
+      fillColor: fill,
+      fillOpacity: e.scope === "domestic" ? 1 : 0.7,
       weight: 2,
       className: markerClass(e.riskLevel, e),
     }).bindPopup(mapPopupHtml(e));
@@ -529,7 +574,7 @@ export class MapView {
     hit?.addEventListener("touchcancel", handleTouchCancel);
   }
 
-  // 依目前 zoom 將鄰近事件聚成網格群：單一→風險點；多個→計數泡泡（點擊放大去聚合）。
+  // 依目前 zoom 將鄰近事件聚成網格群：單一標點，多個用可點擊的計數泡泡。
   private redraw(): void {
     const active = document.activeElement as HTMLElement | null;
     const focusedCluster = active && this.map.getContainer().contains(active) ? active.dataset.mapClusterPosition : undefined;
@@ -562,11 +607,16 @@ export class MapView {
       const centroid = this.map.unproject([c.sx / n, c.sy / n], z);
       // 固定網格中心避免相鄰群的平均座標靠在邊界，讓命中區互相攔截。
       const markerPoint = this.map.unproject(c.point, z);
-      const top = c.events.reduce((a, b) => (RISK_RANK[b.riskLevel] > RISK_RANK[a.riskLevel] ? b : a)).riskLevel;
+      const domestic = this.lastScope === "domestic";
+      const first = c.events[0];
+      const mixed = domestic && c.events.some((e) => e.category !== first.category);
+      const color = domestic ? (mixed ? MIXED_CATEGORY_COLOR : mapMarkerColor(first)) : "";
+      const clusterClass = domestic ? (mixed ? "by-category is-mixed" : "by-category")
+        : `risk-${c.events.reduce((a, b) => RISK_RANK[b.riskLevel] > RISK_RANK[a.riskLevel] ? b : a).riskLevel}`;
       const size = Math.min(40, 26 + Math.round(Math.log2(n) * 6));
       const hitSize = CLUSTER_HIT_SIZE;
       const icon = this.lib.divIcon({
-        html: `<div class="map-cluster-hit" style="width:${hitSize}px;height:${hitSize}px"><div class="map-cluster risk-${top}" style="width:${size}px;height:${size}px">${n}</div></div>`,
+        html: `<div class="map-cluster-hit" style="width:${hitSize}px;height:${hitSize}px"><div class="map-cluster ${clusterClass}" style="width:${size}px;height:${size}px${color ? `;background:${color}` : ""}">${n}</div></div>`,
         className: "",
         iconSize: [hitSize, hitSize],
         iconAnchor: [hitSize / 2, hitSize / 2],
