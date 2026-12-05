@@ -1,4 +1,4 @@
 {
-  "sha": "4ba3923874611700e06d971f82521207376e1723",
-  "note": "Owner approved on 2026-12-06. main 4ba3923 = #200 完整快照載入失敗時保留首屏內容並提示重試（含切換範圍不殘留他範圍側欄） ＋ #201 GitHub Actions 升到 Node 24 版本（正式部署改用 wrangler v4，已實測） ＋ #202 測試不再於 CI 產生假的來源沿用警告. Includes previously approved 32035ae (#195–#198) and earlier."
+  "sha": "7dc42a172afd65ca1d1eaa36d14fa8af95d9fc58",
+  "note": "Owner approved on 2026-12-06. main 7dc42a1 = #204 手機不再下載中文網頁字型（首屏省約 1.6 MB；桌機不變）. Includes previously approved 4ba3923 (#200–#202) and earlier."
 }
