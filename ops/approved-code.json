@@ -1,4 +1,4 @@
 {
-  "sha": "7dc42a172afd65ca1d1eaa36d14fa8af95d9fc58",
-  "note": "Owner approved on 2026-12-06. main 7dc42a1 = #204 手機不再下載中文網頁字型（首屏省約 1.6 MB；桌機不變）. Includes previously approved 4ba3923 (#200–#202) and earlier."
+  "sha": "4cb7e93da749e62c79874c946db9c3bb14dc9109",
+  "note": "Owner approved on 2026-12-06. main 4cb7e93 = #206 問 AI 先請 AI 把問題轉成檢索條件再找事件（使用者選定每題先問 AI，模型呼叫約加倍）. Includes previously approved 7dc42a1 (#204) and earlier."
 }
