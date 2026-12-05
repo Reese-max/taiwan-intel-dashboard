@@ -90,6 +90,25 @@ describe("主程式整合回歸", () => {
     await vi.waitFor(() => expect(document.querySelector("#eventlist .load-partial")).toBeNull());
     expect(document.querySelector("#eventlist")?.textContent).toContain("甲事件");
   });
+  it("首屏保留模式切去國際再切回：地圖與側欄不殘留國際內容", async () => {
+    let release!: () => void;
+    h.headFirstPaint = true;
+    h.eventsGate = new Promise<void>((resolve) => { release = resolve; });
+    h.failDomestic = new DOMException("signal timed out", "TimeoutError");
+    await import("../src/main");
+    await vi.waitFor(() => expect(document.querySelector("#eventlist")?.textContent).toContain("甲事件"));
+    release();
+    await vi.waitFor(() => expect(document.querySelector("#eventlist .load-partial")).not.toBeNull());
+    document.querySelector<HTMLButtonElement>('[data-scope="international"]')!.click();
+    await vi.waitFor(() => expect(h.renders.at(-1)?.scope).toBe("international"));
+    document.querySelector<HTMLButtonElement>('[data-scope="domestic"]')!.click();
+    await vi.waitFor(() => expect(document.querySelector("#eventlist .load-partial")).not.toBeNull());
+    expect(h.renders.at(-1)?.scope).toBe("domestic");
+    expect(h.renders.at(-1)?.events.map((e) => e.id)).toEqual(["甲"]);
+    for (const id of ["topclusters", "aibrief", "triageinbox"]) {
+      expect(document.getElementById(id)?.textContent).toContain("完整資料載入後顯示");
+    }
+  });
   it("U1：封鎖 storage getter 後仍初始化、顯示資料且可關閉使用提示", async () => {
     vi.spyOn(window, "localStorage", "get").mockImplementation(() => { throw new DOMException("拒絕儲存", "SecurityError"); });
     await import("../src/main");
