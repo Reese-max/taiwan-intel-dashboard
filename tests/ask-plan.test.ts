@@ -24,6 +24,12 @@ describe("rankByAskPlan", () => {
     expect(rankByAskPlan([scamTitle, scam, other], []).map(e => e.id)).toEqual(["c", "a", "b"]);
   });
 
+  it("和地區重複的詞、泛詞不計分，避免同地區的無關新聞排到前面", () => {
+    const crash = make("x", "台中警方查酒駕車禍", "2026-12-02T00:00:00Z");
+    const drug = make("y", "毒品咖啡包查獲", "2026-12-01T00:00:00Z");
+    expect(rankByAskPlan([crash, drug], ["台中", "毒品", "警方"], "臺中市").map(e => e.id)).toEqual(["y"]);
+  });
+
   it("臺／台視為同字", () => {
     expect(rankByAskPlan([make("d", "臺大醫院急診", "2026-12-01T00:00:00Z")], ["台大"]).map(e => e.id)).toEqual(["d"]);
   });
