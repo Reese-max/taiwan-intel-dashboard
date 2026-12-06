@@ -81,7 +81,8 @@ function statsText(stats) {
   return [
     `站內統計（系統從站內現有資料計算，同一事件的多則報導已合併）${scope ? `，條件：${scope}` : ""}`,
     // 一般新聞只保留約 5 天，問「這個月」時要讓模型知道數字只涵蓋較短的期間；只差一兩天（問一週、有 5–6 天）不提，免得每題開頭都在道歉。
-    stats.days && stats.byDay.length && stats.byDay.length < stats.days - 2 ? `注意：站內資料只涵蓋 ${Number(stats.byDay[0].day.slice(5, 7))}/${Number(stats.byDay[0].day.slice(8))} 起的 ${stats.byDay.length} 天，不足所問的 ${stats.days} 天，以下數字只代表這段期間` : "",
+    // 總數另含更早零星的官方公告（byDay 只列收錄量夠的日子），所以不能說總數只代表這幾天。
+    stats.days && stats.byDay.length && stats.byDay.length < stats.days - 2 ? `注意：站內新聞只保留 ${Number(stats.byDay[0].day.slice(5, 7))}/${Number(stats.byDay[0].day.slice(8))} 起的 ${stats.byDay.length} 天，不足所問的 ${stats.days} 天；更早的只有零星官方公告，所以總數會比實際少` : "",
     `符合事件 ${stats.incidents} 起（報導 ${stats.reports} 則）`,
     stats.byRegion.length ? `地區分布（起）：${stats.byRegion.map(item => `${item.name === "全國" ? "全國（未標縣市，不是縣市）" : item.name} ${item.count}`).join("、")}` : "",
     // 比例先算好：讓模型自己抄大數字或做除法會抄錯（實測把 951 寫成 95）。

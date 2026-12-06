@@ -108,7 +108,9 @@ export function withOfficialSlots(events: IntelEvent[], limit = 20, reserve = 5)
   const need = reserve - top.filter(isOfficialRecord).length;
   if (need <= 0) return top;
   const extra = events.slice(limit).filter(isOfficialRecord).slice(0, need);
-  return [...top.slice(0, limit - extra.length), ...extra];
+  // 從排名最後的新聞開始讓位，已入選的官方資料不動。
+  for (let i = top.length - 1, drop = extra.length; i >= 0 && drop > 0; i--) if (!isOfficialRecord(top[i])) { top.splice(i, 1); drop--; }
+  return [...top, ...extra];
 }
 
 const monthDay = (timestamp: string) => { const day = taiwanDay(timestamp); return `${Number(day.slice(5, 7))}/${Number(day.slice(8))}`; };
