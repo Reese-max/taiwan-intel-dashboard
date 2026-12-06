@@ -297,7 +297,7 @@ function streamAskResponse(response, upstreamController, events) {
   return new Response(output, { status: 200, headers: { ...ASK_HEADERS, "Content-Type": "application/x-ndjson; charset=utf-8" } });
 }
 
-const PLAN_PROMPT = "你是台灣治安與公共安全新聞的檢索助手。把使用者的問題轉成檢索條件，只輸出一個 JSON 物件，不要其他文字：{\"keywords\":[],\"region\":null,\"days\":null,\"highRisk\":false}。keywords：3 到 8 個可能出現在新聞標題或摘要裡的中文詞（每個 2 到 6 字），包含問題的主題詞和新聞常用的同義說法，例如「被騙錢」要給「詐騙」「詐團」「車手」「假投資」；不要放地名、時間詞、疑問詞，也不要放「案件」「事件」「新聞」「警方」「民眾」「手法」這類泛詞；問題只問整體近況（例如「今天發生什麼事」）時給空陣列。region：問題指定的縣市或地區（例如「臺北市」「高雄」），沒有就 null。days：問題指定的時間範圍天數（今天 1、昨天 2、最近或這週 7、這個月 30），沒有就 null。highRisk：只有問題明確提到「高風險」「重大」「嚴重」時才為 true，其餘一律 false。追問時參考先前的問題判斷主題。";
+const PLAN_PROMPT = "你是台灣治安與公共安全新聞的檢索助手。把使用者的問題轉成檢索條件，只輸出一個 JSON 物件，不要其他文字：{\"keywords\":[],\"region\":null,\"place\":null,\"days\":null,\"highRisk\":false}。keywords：3 到 8 個可能出現在新聞標題或摘要裡的中文詞（每個 2 到 6 字），包含問題的主題詞和新聞常用的同義說法，例如「被騙錢」要給「詐騙」「詐團」「車手」「假投資」；不要放地名、時間詞、疑問詞，也不要放「案件」「事件」「新聞」「警方」「民眾」「手法」這類泛詞；問題只問整體近況（例如「今天發生什麼事」）時給空陣列。region：問題指定的縣市（例如「臺北市」「高雄」）；問題只說鄉鎮市區或地標時，填它所屬的縣市（例如「板橋」填「新北市」），沒有就 null。place：問題提到的鄉鎮市區或地標，去掉「區」「鄉」「鎮」字尾（例如「中壢區」給「中壢」），只說縣市時為 null。days：問題指定的時間範圍天數（今天 1、昨天 2、最近或這週 7、這個月 30），沒有就 null。highRisk：只有問題明確提到「高風險」「重大」「嚴重」時才為 true，其餘一律 false。追問時參考先前的問題判斷主題。";
 
 // 只收合格欄位；不合格的值一律丟掉，不讓模型輸出影響前端檢索以外的東西。
 function cleanPlan(raw) {
@@ -310,6 +310,7 @@ function cleanPlan(raw) {
   return {
     keywords,
     region: okText(plan.region, 10) ? plan.region.trim() : null,
+    place: okText(plan.place, 8) ? plan.place.trim() : null,
     days: Number.isInteger(plan.days) && plan.days >= 1 && plan.days <= 30 ? plan.days : null,
     highRisk: plan.highRisk === true,
   };

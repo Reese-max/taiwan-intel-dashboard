@@ -393,10 +393,10 @@ describe("/api/ask-plan", () => {
   const planReply = (content: string) => upstream.mockResolvedValueOnce(new Response(JSON.stringify({ choices: [{ message: { content } }] })));
 
   it("把問題轉成檢索條件，並清掉不合格欄位", async () => {
-    planReply('<think>x</think>```json\n{"keywords":["詐騙","詐團","詐騙","","x".repeat(30)],"region":"臺北市","days":7,"highRisk":false}\n```'.replace('"x".repeat(30)', `"${"x".repeat(30)}"`));
+    planReply('<think>x</think>```json\n{"keywords":["詐騙","詐團","詐騙","","x".repeat(30)],"region":"新北市","place":"板橋","days":7,"highRisk":false}\n```'.replace('"x".repeat(30)', `"${"x".repeat(30)}"`));
     const response = await worker.fetch(planRequest({ question: "台北最近有沒有詐騙案件", history: [{ question: "前一題", answer: "前一題的回答" }] }), env);
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ keywords: ["詐騙", "詐團"], region: "臺北市", days: 7, highRisk: false });
+    expect(await response.json()).toEqual({ keywords: ["詐騙", "詐團"], region: "新北市", place: "板橋", days: 7, highRisk: false });
     const body = JSON.parse(upstream.mock.calls[0]![1].body);
     expect(body.messages.at(-1).content).toContain("前一題");
     expect(body.messages.at(-1).content).toContain("台北最近有沒有詐騙案件");
@@ -404,9 +404,9 @@ describe("/api/ask-plan", () => {
   });
 
   it("天數超出範圍、地區過長或型別不對時改成 null", async () => {
-    planReply('{"keywords":"詐騙","region":"' + "很長的地區名稱".repeat(3) + '","days":365,"highRisk":"yes"}');
+    planReply('{"keywords":"詐騙","region":"' + "很長的地區名稱".repeat(3) + '","place":"很長很長的地標名稱啊","days":365,"highRisk":"yes"}');
     const response = await worker.fetch(planRequest({ question: "問題" }), env);
-    expect(await response.json()).toEqual({ keywords: [], region: null, days: null, highRisk: false });
+    expect(await response.json()).toEqual({ keywords: [], region: null, place: null, days: null, highRisk: false });
   });
 
   it("上游回非 JSON 時回 502", async () => {

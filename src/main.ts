@@ -181,7 +181,7 @@ let askNetwork: NetworkIndex | null = null;
 let askFilters = getState();
 const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question, previousEvents, plan) => {
   if (!askNetwork) return { events: [], fallback: false };
-  if (plan && (plan.keywords.length || plan.region || plan.days || plan.highRisk)) {
+  if (plan && (plan.keywords.length || plan.region || plan.place || plan.days || plan.highRisk)) {
     // AI 擬的條件只會縮小目前畫面的篩選；唯一例外是問題明說的時間範圍（如「這個月」），照問題的範圍找。
     const byPlan = (highRisk: boolean) => {
       const scoped = filterEvents(allAskEvents, {
@@ -190,9 +190,12 @@ const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question
         minRisk: highRisk && askFilters.minRisk !== "critical" ? "high" : askFilters.minRisk,
       });
       // 畫面的地區和問題裡的地區兩個都要符合（例如畫面選臺北市、問題問中正區）。
-      const inRegion = plan.region ? filterEvents(scoped, { region: plan.region }) : scoped;
+      const inCounty = plan.region ? filterEvents(scoped, { region: plan.region }) : scoped;
+      // 事件的地區只到縣市，問鄉鎮區（如「板橋」）時要內文提到該地名才算。
+      const place = plan.place?.replace(/臺/g, "台");
+      const inRegion = place ? inCounty.filter((e) => `${e.title}${e.summary || ""}`.replace(/臺/g, "台").includes(place)) : inCounty;
       const groups = collapseSameIncident(rankByAskPlan(applySearchSubnet(inRegion, askNetwork!, askFilters.query), plan.keywords, plan.region), askNetwork!);
-      return { events: withOfficialSlots(groups.map((group) => group.representative)), stats: askStats(groups, scoped, { days: plan.days ?? askFilters.sinceDays ?? null, region: plan.region, terms: plan.keywords }) };
+      return { events: withOfficialSlots(groups.map((group) => group.representative)), stats: askStats(groups, scoped, { days: plan.days ?? askFilters.sinceDays ?? null, region: plan.place ? `${plan.region ?? ""}${plan.place}` : plan.region, terms: plan.keywords }) };
     };
     // 高風險只看官方來源，AI 誤判成高風險時會篩到幾乎沒有，所以找不到就拿掉這個條件再找一次。
     const planned = byPlan(plan.highRisk);

@@ -282,6 +282,24 @@ describe("主程式整合回歸", () => {
     const askCall = askFetch.mock.calls.find(([url]) => String(url) === "/api/ask");
     expect(JSON.parse(String(askCall?.[1]?.body)).events.map((e: { id: string }) => e.id)).toEqual(["甲"]);
   });
+  it("問鄉鎮區（如板橋）時，只找所屬縣市裡內文提到該地名的事件", async () => {
+    h.events = h.events.map((e) => ({ ...e, region: "新北市", title: "板橋車禍事件" }));
+    h.events.push({ ...h.events[0], id: "乙", title: "三重車禍事件" });
+    await import("../src/main");
+    await vi.waitFor(() => expect(document.querySelector("#eventlist")?.textContent).toContain("三重車禍事件"));
+    const askFetch = vi.fn(async (url: unknown, _init?: RequestInit) => String(url) === "/api/ask-plan"
+      ? new Response(JSON.stringify({ keywords: ["車禍"], region: "新北市", place: "板橋", days: null, highRisk: false }))
+      : new Response(JSON.stringify({ answer: "板橋 [1]", citations: [1] })));
+    vi.stubGlobal("fetch", askFetch);
+    document.querySelector<HTMLButtonElement>("#desktop-ask-trigger")!.click();
+    const panel = document.querySelector<HTMLElement>("#ask-panel")!;
+    panel.querySelector<HTMLTextAreaElement>("textarea")!.value = "板橋最近有車禍嗎";
+    panel.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(askFetch.mock.calls.some(([url]) => String(url) === "/api/ask")).toBe(true));
+    const sent = JSON.parse(String(askFetch.mock.calls.find(([url]) => String(url) === "/api/ask")?.[1]?.body));
+    expect(sent.events.map((e: { id: string }) => e.id)).toEqual(["甲"]);
+    expect(sent.stats.region).toBe("新北市板橋");
+  });
   it.each([
     [7, ["甲", "乙"]],
     [null, ["甲"]],
