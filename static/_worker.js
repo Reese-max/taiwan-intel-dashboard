@@ -63,6 +63,29 @@ function validAskPayload(value) {
   });
 }
 
+const count = value => Number.isInteger(value) && value >= 0 && value <= 1_000_000;
+const shortText = (value, max) => typeof value === "string" && textLength(value) >= 1 && textLength(value) <= max && !/[\p{Cc}\p{Cf}]/u.test(value);
+
+function validStats(stats) {
+  if (!stats || typeof stats !== "object" || Array.isArray(stats)) return false;
+  return count(stats.incidents) && count(stats.reports) &&
+    (stats.days === null || (Number.isInteger(stats.days) && stats.days >= 1 && stats.days <= 365)) &&
+    (stats.region === null || shortText(stats.region, 20)) &&
+    Array.isArray(stats.terms) && stats.terms.length <= 8 && stats.terms.every(term => shortText(term, 200)) &&
+    Array.isArray(stats.byRegion) && stats.byRegion.length <= 5 && stats.byRegion.every(item => item && shortText(item.name, 20) && count(item.count)) &&
+    Array.isArray(stats.byDay) && stats.byDay.length <= 31 && stats.byDay.every(item => item && /^\d{4}-\d{2}-\d{2}$/.test(item.day) && count(item.count) && count(item.total));
+}
+
+function statsText(stats) {
+  const scope = [stats.terms.length ? `關鍵詞：${stats.terms.join("、")}` : "", stats.region ? `地區：${stats.region}` : "", stats.days ? `近 ${stats.days} 天` : ""].filter(Boolean).join("；");
+  return [
+    `站內統計（系統從完整資料計算，同一事件的多則報導已合併）${scope ? `，條件：${scope}` : ""}`,
+    `符合事件 ${stats.incidents} 起（報導 ${stats.reports} 則）`,
+    stats.byRegion.length ? `地區分布（起）：${stats.byRegion.map(item => `${item.name} ${item.count}`).join("、")}` : "",
+    stats.byDay.length ? `每日（符合報導／當日站內收錄報導）：${stats.byDay.map(item => `${item.day.slice(5)} ${item.count}/${item.total}`).join("、")}` : "",
+  ].filter(Boolean).join("\n");
+}
+
 async function checkAskLimits(request, env, prefix = "") {
   if (!env?.ASK_DB) return json({ error: "問答功能尚未設定" }, 503, ASK_HEADERS);
 
@@ -124,6 +147,8 @@ async function ask(request, env) {
   if (limitResponse) return limitResponse;
 
   const events = payload.events;
+  // 統計只是輔助：格式不符就不給 AI，不讓整題失敗。
+  const stats = validStats(payload.stats) ? payload.stats : null;
   const streaming = payload.stream === true;
   const model = env.LLM_MODEL || "MiniMax-M3";
   const base = (env.LLM_BASE_URL || "https://api.minimax.io/v1").replace(/\/$/, "");
@@ -132,13 +157,14 @@ async function ask(request, env) {
     model,
     messages: [
       { role: "system", content: "請用繁體中文回答，清單中的英文標題或摘要也用繁體中文轉述。只能根據提供的事件清單回答，每個論點後面都要用 [編號] 引用。同一事件有多則報導時合併成一點，並一起引用其編號。沿用清單中的用詞，不得改變事件性質，也不得加入清單沒有的細節（例如罪名、人數、金額）。清單無法回答時，請直接說「站內資料沒有足夠資訊」，不得用自身知識補充或編造，不推測個人資料。以條列回答，最多 6 點，總長 300 字以內。" },
-      { role: "user", content: `問題：${payload.question.trim()}\n\n站內事件清單：\n${eventList}` },
+      { role: "user", content: `問題：${payload.question.trim()}\n\n${stats ? `${statsText(stats)}\n\n` : ""}站內事件清單${stats ? "（只列最相關的幾起）" : ""}：\n${eventList}` },
     ],
     max_tokens: 600,
     temperature: 0.2,
     stream: streaming,
     ...(/minimax/i.test(base) && !/^minimax-m3\.1-flash/i.test(model) ? { thinking: { type: "disabled" } } : {}),
   };
+  if (stats) body.messages[0].content += "問到數量、地區分布或增減時，只能用「站內統計」的數字，不要自己數事件清單；統計數字不需要引用編號。要說明這是站內收錄的新聞與公告數量，不是官方案件統計。每天收錄的總量不同，比較增減要看「符合／當日收錄」的比例，不能只比筆數。";
   body.messages[0].content += "\u5148\u524d\u7684\u5c0d\u8a71\u53ea\u7528\u4f86\u7406\u89e3\u8ffd\u554f\u6307\u7684\u662f\u4ec0\u9ebc\uff1b\u56de\u7b54\u5167\u5bb9\u4ecd\u53ea\u80fd\u6839\u64da\u672c\u6b21\u63d0\u4f9b\u7684\u4e8b\u4ef6\u6e05\u55ae\uff0c\u5f15\u7528\u7de8\u865f\u4e5f\u53ea\u5c0d\u61c9\u672c\u6b21\u6e05\u55ae\u3002";
   body.messages.splice(1, 0, ...(payload.history || []).flatMap(turn => [
     { role: "user", content: turn.question },

@@ -1,10 +1,10 @@
 import type { IntelEvent } from "../types/event";
 import { esc } from "../utils/escape";
-import type { AskPlan } from "../search";
+import type { AskPlan, AskStats } from "../search";
 
 type AskEvent = { id: string; title: string; time?: string; place?: string; category?: string; summary?: string };
-type Turn = { question: string; events: IntelEvent[]; fallback: boolean; reusedPrevious?: boolean; history: { question: string; answer: string }[]; status: "loading" | "success" | "error" | "empty"; answer?: string; error?: string };
-type Retrieval = { events: IntelEvent[]; fallback: boolean; reusedPrevious?: boolean };
+type Turn = { question: string; events: IntelEvent[]; stats?: AskStats; fallback: boolean; reusedPrevious?: boolean; history: { question: string; answer: string }[]; status: "loading" | "success" | "error" | "empty"; answer?: string; error?: string };
+type Retrieval = { events: IntelEvent[]; stats?: AskStats; fallback: boolean; reusedPrevious?: boolean };
 type History = { question: string; answer: string }[];
 type Planner = (question: string, history: History, signal: AbortSignal) => Promise<AskPlan | null>;
 
@@ -179,7 +179,7 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
   async function requestTurn(turn: Turn, index: number): Promise<void> {
     if (sending || !turn.events.length) return;
     sending = true; controller = new AbortController(); turn.status = "loading"; turn.answer = ""; turn.error = undefined; render();
-    const body = { question: turn.question, events: turn.events.map(toAskEvent), history: turn.history, stream: true };
+    const body = { question: turn.question, events: turn.events.map(toAskEvent), ...(turn.stats ? { stats: turn.stats } : {}), history: turn.history, stream: true };
     try {
       const result = await ask(body, controller.signal, text => {
         turn.answer = (turn.answer || "") + text;
@@ -230,7 +230,7 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
       if (stopped) { const index = turns.indexOf(turn); if (index >= 0) { turns.splice(index, 1); textarea.value = clean; } render(); return; }
     }
     const result = planner ? retrieve(clean, previous?.events, plan) : retrieve(clean, previous?.events), selected = result.reusedPrevious && previous ? previous.events : result.events;
-    Object.assign(turn, { events: selected.slice(0, 20), fallback: result.fallback, reusedPrevious: result.reusedPrevious, status: selected.length ? "loading" : "empty" });
+    Object.assign(turn, { events: selected.slice(0, 20), stats: result.reusedPrevious ? undefined : result.stats, fallback: result.fallback, reusedPrevious: result.reusedPrevious, status: selected.length ? "loading" : "empty" });
     render();
     if (turn.status !== "empty") await requestTurn(turn, turns.indexOf(turn));
   }

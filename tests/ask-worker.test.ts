@@ -226,6 +226,29 @@ describe("/api/ask", () => {
     expect(systemPrompt).toContain("英文標題或摘要也用繁體中文轉述");
   });
 
+  it("把站內統計放進問題，並要求數量只能用統計數字", async () => {
+    const stats = { incidents: 12, reports: 30, days: 7, region: "臺中市", terms: ["詐騙"], byRegion: [{ name: "臺中市", count: 12 }], byDay: [{ day: "2026-12-02", count: 5, total: 1961 }] };
+    expect((await worker.fetch(request({ question: "台中這週詐騙幾件？", events, stats }), env)).status).toBe(200);
+    const body = JSON.parse(String((upstream.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    const user = body.messages.at(-1).content;
+    expect(user).toContain("符合事件 12 起（報導 30 則）");
+    expect(user).toContain("關鍵詞：詐騙；地區：臺中市；近 7 天");
+    expect(user).toContain("12-02 5/1961");
+    expect(body.messages[0].content).toContain("只能用「站內統計」的數字");
+    expect(body.messages[0].content).toContain("不是官方案件統計");
+  });
+
+  it.each([
+    [{ incidents: -1, reports: 0, days: null, region: null, terms: [], byRegion: [], byDay: [] }],
+    [{ incidents: 1, reports: 1, days: 7, region: null, terms: [], byRegion: [], byDay: [{ day: "12/02", count: 1, total: 1 }] }],
+    ["12 起"],
+  ])("統計格式不符時照常回答，只是不給 AI 統計", async (stats) => {
+    expect((await worker.fetch(request({ question: "幾件？", events, stats }), env)).status).toBe(200);
+    const body = JSON.parse(String((upstream.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(body.messages.at(-1).content).not.toContain("站內統計");
+    expect(body.messages[0].content).not.toContain("站內統計");
+  });
+
   it.each([
     [() => new Response("provider secret body", { status: 500 }), "500"],
     [() => new Response(null, { status: 302, headers: { location: "https://elsewhere.test/secret" } }), "302"],

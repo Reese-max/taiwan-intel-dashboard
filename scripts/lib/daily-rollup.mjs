@@ -92,13 +92,16 @@ function cutoffDay(anchorDay, retentionDays) {
   return new Date(taiwanDayToTime(anchorDay) - (retention - 1) * DAY_MS + TAIWAN_OFFSET_MS).toISOString().slice(0, 10);
 }
 
-export function applyDailyRollup(previous, events, { retentionDays = 90 } = {}) {
+export function applyDailyRollup(previous, events, { retentionDays = 90, now = Date.now() } = {}) {
+  // 未來日期（例如國際來源的活動預告）不算事件日，也不能當保留窗錨點，否則會剪光真實歷史。
+  const today = taiwanLocalDay(new Date(now).toISOString());
   const normalized = normalizePrevious(previous);
+  for (const day of Object.keys(normalized.days)) if (day > today) delete normalized.days[day];
   const currentDays = {};
 
   for (const event of Array.isArray(events) ? events : []) {
     const day = taiwanLocalDay(event?.timestamp);
-    if (!day) continue;
+    if (!day || day > today) continue;
     if (!currentDays[day]) currentDays[day] = emptyDay();
     increment(currentDays[day], event || {});
   }
