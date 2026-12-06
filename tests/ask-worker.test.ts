@@ -238,6 +238,10 @@ describe("/api/ask", () => {
     expect(body.messages[0].content).toContain("只能用「站內統計」的數字");
     expect(body.messages[0].content).toContain("不是官方案件統計");
     expect(user).toContain("注意：站內資料只涵蓋 12/2 起的 1 天，不足所問的 7 天");
+    upstream.mockClear();
+    const week = { ...stats, byDay: ["01", "02", "03", "04", "05", "06"].map(d => ({ day: `2026-12-${d}`, count: 1, total: 100 })) };
+    await worker.fetch(request({ question: "這週呢？", events, stats: week }), env);
+    expect(JSON.parse(String((upstream.mock.calls[0] as unknown as [string, RequestInit])[1].body)).messages.at(-1).content).not.toContain("注意：");
   });
 
   it.each([
