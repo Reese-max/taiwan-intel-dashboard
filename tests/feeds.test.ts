@@ -39,6 +39,14 @@ describe("訂閱網址（RSS）", () => {
     expect(feeds["feeds/ntpc-all.xml"].indexOf("板橋火警")).toBeLessThan(feeds["feeds/ntpc-all.xml"].indexOf("新莊警"));
   });
 
+  it("地區比對與網頁篩選一致（台／臺、帶區名），參考資料不佔名額", () => {
+    const stations = Array.from({ length: 31 }, (_, i) => ({ ...event(`aq${i}`, `測站${i} 空品`, 0.5, "臺北市", "環境"), source: { name: "環境部", datasetId: "28178" } }));
+    const more = buildFeeds([event("t1", "中正區火警", 2, "臺北市中正區", "災防"), event("t2", "台北竊案", 2, "台北市", "治安"), event("t3", "北市詐騙", 2, "臺北市"), ...stations], { site: "https://site.test", now });
+    const tpe = more["feeds/tpe-all.xml"];
+    expect(tpe.match(/<item>/g)).toHaveLength(3);
+    expect(tpe).not.toContain("測站");
+  });
+
   it("依目前篩選組出訂閱與 Email 網址；沒有單獨訂閱的地區改用全部並標出來", () => {
     expect(feedFor("台北市", "交通", "https://site.test")).toEqual({
       url: "https://site.test/feeds/tpe-traffic.xml", label: "臺北市・交通", fellBack: false,

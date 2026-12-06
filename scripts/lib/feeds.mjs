@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isReferenceEvent } from "./event-contract.mjs";
 
 // 訂閱網址（RSS）：每次 build 依「縣市 × 類別」預先產生靜態檔，由 CDN 直接提供。
 // 不在 Worker 即時產生：解析 domestic.json 要 30–60ms CPU，超過免費方案每次 10ms 的上限。
@@ -14,17 +15,24 @@ const FEED_DAYS = 7;
 const FEED_ITEMS = 30;
 const xml = (value) => String(value).replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]);
 
+// 與網頁篩選（src/data/loader.ts filterEvents）同一套地區比對：台／臺、帶區名的「臺北市中正區」都算臺北市。
+const inRegion = (value, region) => {
+  const r = String(value || "").trim().replace(/^台(?=[北中南東])/, "臺");
+  return Boolean(r) && (r === region || r.includes(region) || region.includes(r));
+};
+
 /** 回傳 { "feeds/<region>-<category>.xml": xml 字串 }，每個組合都有檔案（沒有事件時是空的 feed）。 */
 export function buildFeeds(events, { site, now = Date.now() }) {
   const recent = events
-    .filter((e) => { const t = Date.parse(e?.timestamp); return Number.isFinite(t) && t >= now - FEED_DAYS * 86400000 && t <= now + 86400000; })
+    // 參考資料（空品測站每小時值等）不是事件，會塞滿 30 則名額。
+    .filter((e) => { const t = Date.parse(e?.timestamp); return Number.isFinite(t) && t >= now - FEED_DAYS * 86400000 && t <= now + 86400000 && !isReferenceEvent(e); })
     .sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
   const out = {};
   for (const [regionSlug, region] of FEED_REGIONS) {
     for (const [categorySlug, category] of FEED_CATEGORIES) {
       const seen = new Set();
       const items = recent.filter((e) => {
-        if ((region && e.region !== region) || (category && e.category !== category)) return false;
+        if ((region && !inRegion(e.region, region)) || (category && e.category !== category)) return false;
         const key = String(e.title || "").split(/\s[|｜-]\s/)[0].replace(/\s+/g, ""); // 去掉「 | 鏡週刊 - LINE TODAY」這類媒體尾綴
         if (!key || seen.has(key)) return false; // 同標題的轉載只留最新一則
         seen.add(key);
