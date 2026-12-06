@@ -80,6 +80,13 @@ describe("withOfficialSlots", () => {
     expect(out.slice(15).map(e => e.id)).toEqual(["m0", "m1", "m2", "m3", "m4"]);
   });
 
+  it("前 20 名尾端已有官方資料時保留它們，改讓排名最後的新聞讓位", () => {
+    const ranked = [...Array.from({ length: 18 }, (_, i) => news(i)), ...Array.from({ length: 6 }, (_, i) => missing(i))];
+    const out = withOfficialSlots(ranked);
+    expect(out).toHaveLength(20);
+    expect(out.map(e => e.id)).toEqual([...ranked.slice(0, 15), ...ranked.slice(18, 23)].map(e => e.id));
+  });
+
   it("前 20 名已有足夠官方資料或沒有官方資料時，維持原排序", () => {
     const ranked = Array.from({ length: 25 }, (_, i) => news(i));
     expect(withOfficialSlots(ranked)).toEqual(ranked.slice(0, 20));
