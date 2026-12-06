@@ -3,6 +3,7 @@ import type { NetworkIndex } from "./data/network";
 import { fold, parseSearchQuery, searchMismatch } from "./search-query";
 import { titleBigrams, titleSimilarity } from "./utils/title";
 import type { CollapsedGroup } from "./utils/collapse";
+import { isReferenceDatasetEvent } from "./data/reference-datasets";
 
 // 資料量測：同事件強度 1.5 多為同一案的不同報導，1.2–1.4 多為同城同類的別案，只帶前者與人工後續報導。
 const STRONG_INCIDENT_WEIGHT = 1.5;
@@ -81,7 +82,9 @@ const MIN_DAY_REPORTS = 50;
 export function askStats(groups: CollapsedGroup[], pool: IntelEvent[], scope: { days: number | null; region: string | null; terms: string[] }): AskStats {
   const totals = new Map<string, number>(), hits = new Map<string, number>(), regions = new Map<string, number>();
   const add = (map: Map<string, number>, key: string) => map.set(key, (map.get(key) || 0) + 1);
-  for (const event of pool) if (Number.isFinite(Date.parse(event.timestamp))) add(totals, taiwanDay(event.timestamp));
+  // 設施清單、統計表等參考資料不是事件，和 KPI、每日統計一樣不計入。
+  for (const event of pool) if (!isReferenceDatasetEvent(event) && Number.isFinite(Date.parse(event.timestamp))) add(totals, taiwanDay(event.timestamp));
+  groups = groups.filter((group) => !isReferenceDatasetEvent(group.representative));
   let reports = 0;
   for (const group of groups) {
     add(regions, group.representative.region || "未知");

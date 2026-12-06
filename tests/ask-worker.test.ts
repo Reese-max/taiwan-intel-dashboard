@@ -236,6 +236,7 @@ describe("/api/ask", () => {
     expect(user).toContain("12/2 5 則（0.3%）");
     expect(body.messages[0].content).toContain("只能用「站內統計」的數字");
     expect(body.messages[0].content).toContain("不是官方案件統計");
+    expect(user).toContain("注意：站內資料只涵蓋 12/2 起的 1 天，不足所問的 7 天");
   });
 
   it.each([

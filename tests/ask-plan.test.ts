@@ -58,6 +58,13 @@ describe("askStats", () => {
       byDay: [{ day: "2026-12-01", count: 1, total: 60 }, { day: "2026-12-02", count: 3, total: 50 }],
     });
   });
+
+  it("參考資料（例如犯罪資料統計週報）不算事件，也不算進每日收錄量", () => {
+    const weekly = { ...at("w", "2026-12-02T03:00:00Z"), source: { name: "警政署", type: "manual", fetchedAt: "", datasetId: "13166" } } as IntelEvent;
+    const stats = askStats([group(weekly), group(at("a", "2026-12-02T03:00:00Z"))], [...pool, weekly], { days: 7, region: null, terms: [] });
+    expect(stats).toMatchObject({ incidents: 1, reports: 1 });
+    expect(stats.byDay.at(-1)).toEqual({ day: "2026-12-02", count: 1, total: 50 });
+  });
 });
 
 describe("fetchAskPlan", () => {

@@ -79,7 +79,9 @@ function validStats(stats) {
 function statsText(stats) {
   const scope = [stats.terms.length ? `關鍵詞：${stats.terms.join("、")}` : "", stats.region ? `地區：${stats.region}` : "", stats.days ? `近 ${stats.days} 天` : ""].filter(Boolean).join("；");
   return [
-    `站內統計（系統從完整資料計算，同一事件的多則報導已合併）${scope ? `，條件：${scope}` : ""}`,
+    `站內統計（系統從站內現有資料計算，同一事件的多則報導已合併）${scope ? `，條件：${scope}` : ""}`,
+    // 一般新聞只保留約 5 天，問「這個月」時要讓模型知道數字只涵蓋較短的期間。
+    stats.days && stats.byDay.length && stats.byDay.length < stats.days ? `注意：站內資料只涵蓋 ${Number(stats.byDay[0].day.slice(5, 7))}/${Number(stats.byDay[0].day.slice(8))} 起的 ${stats.byDay.length} 天，不足所問的 ${stats.days} 天，以下數字只代表這段期間` : "",
     `符合事件 ${stats.incidents} 起（報導 ${stats.reports} 則）`,
     stats.byRegion.length ? `地區分布（起）：${stats.byRegion.map(item => `${item.name} ${item.count}`).join("、")}` : "",
     // 比例先算好：讓模型自己抄大數字或做除法會抄錯（實測把 951 寫成 95）。
@@ -165,7 +167,7 @@ async function ask(request, env) {
     stream: streaming,
     ...(/minimax/i.test(base) && !/^minimax-m3\.1-flash/i.test(model) ? { thinking: { type: "disabled" } } : {}),
   };
-  if (stats) body.messages[0].content += "問到數量、地區分布或增減時，只能用「站內統計」的數字，不要自己數事件清單，也不要自己計算比例；統計數字後面不加 [ ] 引用。要說明這是站內收錄的新聞與公告數量，不是官方案件統計。每天收錄的總量不同，比較增減要看每日的百分比，不能只比筆數。";
+  if (stats) body.messages[0].content += "問到數量、地區分布或增減時，只能用「站內統計」的數字，不要自己數事件清單，也不要自己計算比例；統計數字後面不加 [ ] 引用。要說明這是站內收錄的新聞與公告數量，不是官方案件統計。統計有「注意」說明涵蓋期間較短時，要在回答開頭說明實際涵蓋的日期。每天收錄的總量不同，比較增減要看每日的百分比，不能只比筆數。";
   body.messages[0].content += "\u5148\u524d\u7684\u5c0d\u8a71\u53ea\u7528\u4f86\u7406\u89e3\u8ffd\u554f\u6307\u7684\u662f\u4ec0\u9ebc\uff1b\u56de\u7b54\u5167\u5bb9\u4ecd\u53ea\u80fd\u6839\u64da\u672c\u6b21\u63d0\u4f9b\u7684\u4e8b\u4ef6\u6e05\u55ae\uff0c\u5f15\u7528\u7de8\u865f\u4e5f\u53ea\u5c0d\u61c9\u672c\u6b21\u6e05\u55ae\u3002";
   body.messages.splice(1, 0, ...(payload.history || []).flatMap(turn => [
     { role: "user", content: turn.question },
