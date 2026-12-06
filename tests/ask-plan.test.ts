@@ -108,6 +108,7 @@ describe("問 AI 先請 AI 擬檢索條件", () => {
     expect(retrieve).toHaveBeenCalledWith("台北最近有沒有詐騙案件", undefined, plan);
     expect(JSON.parse(String((answer.mock.calls[0] as unknown as [string, RequestInit])[1].body)).stats).toEqual({ incidents: 1, reports: 1 });
     await vi.waitFor(() => expect(container.textContent).toContain("回答"));
+    expect(container.querySelector(".ask-disclaimer")?.textContent).toContain("不是官方統計");
   });
 
   it("擬條件時按停止：撤回這一題並把問題放回輸入框，不送回答請求", async () => {

@@ -140,7 +140,7 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
         const more = Math.max(0, citations.length - 3);
         response += `${citations.length ? `<div class="ask-sources">${sourceCards}${more ? `<button type="button" class="ask-neutral" data-expand="${index}" aria-expanded="${expandedSources.has(index)}">${expandedSources.has(index) ? "收合來源" : `顯示其他 ${more} 則來源`}</button>` : ""}</div>` : ""}`;
         const timeRange = formatCitationTimeRange(citations.map(n => events[n - 1]!));
-        response += `${timeRange ? `<p class="ask-time-range">${esc(timeRange)}</p>` : ""}<div class="ask-answer-body">${rendered.answerHtml}</div><p class="empty ask-disclaimer">AI 依站內 ${turn.events.length} 則事件產生，可能有誤，請點引用核對原始報導</p>`;
+        response += `${timeRange ? `<p class="ask-time-range">${esc(timeRange)}</p>` : ""}<div class="ask-answer-body">${rendered.answerHtml}</div><p class="empty ask-disclaimer">AI 依站內 ${turn.events.length} 則事件${turn.stats ? "與統計" : ""}產生，可能有誤，請點引用核對原始報導${turn.stats ? "；數字是站內收錄的新聞與公告數，不是官方統計" : ""}</p>`;
       }
       return `<article class="ask-turn" data-turn-index="${index}"><p class="ask-question">${esc(turn.question)}</p><div class="ask-response">${response}</div></article>`;
     }).join("");
