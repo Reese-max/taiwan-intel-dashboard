@@ -233,7 +233,7 @@ describe("/api/ask", () => {
     const user = body.messages.at(-1).content;
     expect(user).toContain("符合事件 12 起（報導 30 則）");
     expect(user).toContain("關鍵詞：詐騙；地區：臺中市；近 7 天");
-    expect(user).toContain("12-02 5/1961");
+    expect(user).toContain("12/2 5 則（0.3%）");
     expect(body.messages[0].content).toContain("只能用「站內統計」的數字");
     expect(body.messages[0].content).toContain("不是官方案件統計");
   });

@@ -82,7 +82,8 @@ function statsText(stats) {
     `站內統計（系統從完整資料計算，同一事件的多則報導已合併）${scope ? `，條件：${scope}` : ""}`,
     `符合事件 ${stats.incidents} 起（報導 ${stats.reports} 則）`,
     stats.byRegion.length ? `地區分布（起）：${stats.byRegion.map(item => `${item.name} ${item.count}`).join("、")}` : "",
-    stats.byDay.length ? `每日（符合報導／當日站內收錄報導）：${stats.byDay.map(item => `${item.day.slice(5)} ${item.count}/${item.total}`).join("、")}` : "",
+    // 比例先算好：讓模型自己抄大數字或做除法會抄錯（實測把 951 寫成 95）。
+    stats.byDay.length ? `每日符合報導數（占當日站內收錄報導的比例）：${stats.byDay.map(item => `${Number(item.day.slice(5, 7))}/${Number(item.day.slice(8))} ${item.count} 則（${item.total ? (item.count / item.total * 100).toFixed(1) : "0.0"}%）`).join("、")}` : "",
   ].filter(Boolean).join("\n");
 }
 
@@ -164,7 +165,7 @@ async function ask(request, env) {
     stream: streaming,
     ...(/minimax/i.test(base) && !/^minimax-m3\.1-flash/i.test(model) ? { thinking: { type: "disabled" } } : {}),
   };
-  if (stats) body.messages[0].content += "問到數量、地區分布或增減時，只能用「站內統計」的數字，不要自己數事件清單；統計數字不需要引用編號。要說明這是站內收錄的新聞與公告數量，不是官方案件統計。每天收錄的總量不同，比較增減要看「符合／當日收錄」的比例，不能只比筆數。";
+  if (stats) body.messages[0].content += "問到數量、地區分布或增減時，只能用「站內統計」的數字，不要自己數事件清單，也不要自己計算比例；統計數字後面不加 [ ] 引用。要說明這是站內收錄的新聞與公告數量，不是官方案件統計。每天收錄的總量不同，比較增減要看每日的百分比，不能只比筆數。";
   body.messages[0].content += "\u5148\u524d\u7684\u5c0d\u8a71\u53ea\u7528\u4f86\u7406\u89e3\u8ffd\u554f\u6307\u7684\u662f\u4ec0\u9ebc\uff1b\u56de\u7b54\u5167\u5bb9\u4ecd\u53ea\u80fd\u6839\u64da\u672c\u6b21\u63d0\u4f9b\u7684\u4e8b\u4ef6\u6e05\u55ae\uff0c\u5f15\u7528\u7de8\u865f\u4e5f\u53ea\u5c0d\u61c9\u672c\u6b21\u6e05\u55ae\u3002";
   body.messages.splice(1, 0, ...(payload.history || []).flatMap(turn => [
     { role: "user", content: turn.question },
