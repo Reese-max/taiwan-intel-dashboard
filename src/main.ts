@@ -198,7 +198,9 @@ const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question
       const inCounty = plan.region ? filterEvents(scoped, { region: plan.region }) : scoped;
       // 事件的地區只到縣市，問鄉鎮區（如「板橋」）時要內文提到該地名才算。
       const place = plan.place?.replace(/臺/g, "台");
-      const inRegion = place ? inCounty.filter((e) => `${e.title}${e.summary || ""}`.replace(/臺/g, "台").includes(place)) : inCounty;
+      const mentions = (list: IntelEvent[]) => list.filter((e) => `${e.title}${e.summary || ""}`.replace(/臺/g, "台").includes(place!));
+      // 地名比 AI 猜的縣市可靠（例如竹圍被猜成新竹市），該縣市內找不到就改在全部範圍找地名。
+      const inRegion = place ? (mentions(inCounty).length ? mentions(inCounty) : mentions(scoped)) : inCounty;
       const groups = collapseSameIncident(rankByAskPlan(applySearchSubnet(inRegion, askNetwork!, askFilters.query), plan.keywords, plan.region), askNetwork!);
       const events = withOfficialSlots(groups.map((group) => group.representative));
       return { events, notes: notesFor(groups, events), stats: askStats(groups, scoped, { days: plan.days ?? askFilters.sinceDays ?? null, region: plan.place ? `${plan.region ?? ""}${plan.place}` : plan.region, terms: plan.keywords }) };

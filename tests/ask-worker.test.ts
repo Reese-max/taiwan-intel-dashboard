@@ -422,6 +422,12 @@ describe("/api/ask-plan", () => {
     expect(await response.json()).toEqual({ keywords: [], region: null, place: null, days: null, highRisk: false });
   });
 
+  it.each(["台灣", "臺灣", "新北市", "全國"])("place 是「%s」這種非鄉鎮區名稱時改成 null", async (place) => {
+    planReply(`{"keywords":["共機"],"region":null,"place":"${place}","days":7,"highRisk":false}`);
+    const response = await worker.fetch(planRequest({ question: `問題${place}` }), env);
+    expect((await response.json()).place).toBeNull();
+  });
+
   it("上游回非 JSON 時回 502", async () => {
     planReply("我不知道");
     const response = await worker.fetch(planRequest({ question: "問題" }), env);
