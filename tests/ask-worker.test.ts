@@ -246,7 +246,7 @@ describe("/api/ask", () => {
     expect(user).toContain("12/2 5 則（0.3%）");
     expect(body.messages[0].content).toContain("只能用「站內統計」的數字");
     expect(body.messages[0].content).toContain("不是官方案件統計");
-    expect(user).toContain("注意：站內資料只涵蓋 12/2 起的 1 天，不足所問的 7 天");
+    expect(user).toContain("注意：站內新聞只保留 12/2 起的 1 天，不足所問的 7 天；更早的只有零星官方公告");
     upstream.mockClear();
     const week = { ...stats, byDay: ["01", "02", "03", "04", "05", "06"].map(d => ({ day: `2026-12-${d}`, count: 1, total: 100 })) };
     await worker.fetch(request({ question: "這週呢？", events, stats: week }), env);
