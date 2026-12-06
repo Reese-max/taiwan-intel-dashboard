@@ -282,6 +282,27 @@ describe("主程式整合回歸", () => {
     const askCall = askFetch.mock.calls.find(([url]) => String(url) === "/api/ask");
     expect(JSON.parse(String(askCall?.[1]?.body)).events.map((e: { id: string }) => e.id)).toEqual(["甲"]);
   });
+  it.each([
+    [7, ["甲", "乙"]],
+    [null, ["甲"]],
+  ])("問題明說時間（%s 天）時照問題的範圍找，沒說時沿用畫面的時間篩選", async (days, expected) => {
+    h.events.push({ ...h.events[0], id: "乙", title: "乙事件", timestamp: new Date(Date.now() - 5 * 86_400_000).toISOString() });
+    await import("../src/main");
+    const { setState } = await import("../src/store");
+    setState({ sinceDays: 3 });
+    await vi.waitFor(() => expect(document.querySelector("#eventlist")?.textContent).toContain("甲事件"));
+    const askFetch = vi.fn(async (url: unknown, _init?: RequestInit) => String(url) === "/api/ask-plan"
+      ? new Response(JSON.stringify({ keywords: ["事件"], region: null, days, highRisk: false }))
+      : new Response(JSON.stringify({ answer: "甲事件 [1]", citations: [1] })));
+    vi.stubGlobal("fetch", askFetch);
+    document.querySelector<HTMLButtonElement>("#desktop-ask-trigger")!.click();
+    const panel = document.querySelector<HTMLElement>("#ask-panel")!;
+    panel.querySelector<HTMLTextAreaElement>("textarea")!.value = "最近有什麼事件";
+    panel.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(askFetch.mock.calls.some(([url]) => String(url) === "/api/ask")).toBe(true));
+    const askCall = askFetch.mock.calls.find(([url]) => String(url) === "/api/ask");
+    expect(JSON.parse(String(askCall?.[1]?.body)).events.map((e: { id: string }) => e.id)).toEqual(expected);
+  });
   it("AI 誤判成高風險、篩不到事件時，拿掉高風險條件再找，不落到列表備援", async () => {
     await import("../src/main");
     await vi.waitFor(() => expect(document.querySelector("#eventlist")?.textContent).toContain("甲事件"));

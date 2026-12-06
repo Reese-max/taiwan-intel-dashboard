@@ -182,11 +182,11 @@ let askFilters = getState();
 const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question, previousEvents, plan) => {
   if (!askNetwork) return { events: [], fallback: false };
   if (plan && (plan.keywords.length || plan.region || plan.days || plan.highRisk)) {
-    // AI 擬的條件只會縮小目前畫面的篩選，不會放寬。
+    // AI 擬的條件只會縮小目前畫面的篩選；唯一例外是問題明說的時間範圍（如「這個月」），照問題的範圍找。
     const byPlan = (highRisk: boolean) => {
       const scoped = filterEvents(allAskEvents, {
         ...askFilters,
-        sinceDays: plan.days ? Math.min(plan.days, askFilters.sinceDays || plan.days) : askFilters.sinceDays,
+        sinceDays: plan.days ?? askFilters.sinceDays,
         minRisk: highRisk && askFilters.minRisk !== "critical" ? "high" : askFilters.minRisk,
       });
       // 畫面的地區和問題裡的地區兩個都要符合（例如畫面選臺北市、問題問中正區）。
