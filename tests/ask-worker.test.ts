@@ -226,6 +226,15 @@ describe("/api/ask", () => {
     expect(systemPrompt).toContain("英文標題或摘要也用繁體中文轉述");
   });
 
+  it("事件附來源名稱，並要求優先引用官方資料", async () => {
+    const official = [{ ...events[0], source: "中央氣象署（官方）" }];
+    expect((await worker.fetch(request({ question: "最近有地震嗎？", events: official }), env)).status).toBe(200);
+    const body = JSON.parse(String((upstream.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(body.messages.at(-1).content).toContain("｜來源：中央氣象署（官方）");
+    expect(body.messages[0].content).toContain("有的話優先引用，並寫出機關名稱");
+    expect((await worker.fetch(request({ question: "q", events: [{ ...events[0], source: "x".repeat(81) }] }), env)).status).toBe(400);
+  });
+
   it("把站內統計放進問題，並要求數量只能用統計數字", async () => {
     const stats = { incidents: 12, reports: 30, days: 7, region: "臺中市", terms: ["詐騙"], byRegion: [{ name: "臺中市", count: 12 }, { name: "全國", count: 3 }], byDay: [{ day: "2026-12-02", count: 5, total: 1961 }] };
     expect((await worker.fetch(request({ question: "台中這週詐騙幾件？", events, stats }), env)).status).toBe(200);

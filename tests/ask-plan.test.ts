@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAskAi, fetchAskPlan } from "../src/components/AskAi";
-import { askStats, rankByAskPlan } from "../src/search";
+import { askStats, rankByAskPlan, withOfficialSlots } from "../src/search";
 import type { CollapsedGroup } from "../src/utils/collapse";
 import type { IntelEvent } from "../src/types/event";
 
@@ -67,6 +67,27 @@ describe("askStats", () => {
   });
 });
 
+describe("withOfficialSlots", () => {
+  const news = (i: number) => ({ ...make(`n${i}`, `新聞${i}`, "2026-12-02T00:00:00Z"), source: { name: "媒體", type: "manual", fetchedAt: "", datasetId: "tw-news" } }) as IntelEvent;
+  const missing = (i: number) => ({ ...make(`m${i}`, `協尋${i}`, "2026-12-01T00:00:00Z"), source: { name: "警政署", type: "manual", fetchedAt: "", datasetId: "14420" } }) as IntelEvent;
+  const weekly = { ...make("w", "犯罪週統計", "2026-12-01T00:00:00Z"), source: { name: "警政署", type: "manual", fetchedAt: "", datasetId: "13166" } } as IntelEvent;
+
+  it("官方資料排在 20 名外時補進最多 5 則，總數仍是 20，參考資料不算", () => {
+    const ranked = [...Array.from({ length: 25 }, (_, i) => news(i)), weekly, ...Array.from({ length: 8 }, (_, i) => missing(i))];
+    const out = withOfficialSlots(ranked);
+    expect(out).toHaveLength(20);
+    expect(out.slice(0, 15).map(e => e.id)).toEqual(ranked.slice(0, 15).map(e => e.id));
+    expect(out.slice(15).map(e => e.id)).toEqual(["m0", "m1", "m2", "m3", "m4"]);
+  });
+
+  it("前 20 名已有足夠官方資料或沒有官方資料時，維持原排序", () => {
+    const ranked = Array.from({ length: 25 }, (_, i) => news(i));
+    expect(withOfficialSlots(ranked)).toEqual(ranked.slice(0, 20));
+    const mixed = [missing(0), missing(1), missing(2), missing(3), missing(4), ...ranked, missing(5)];
+    expect(withOfficialSlots(mixed)).toEqual(mixed.slice(0, 20));
+  });
+});
+
 describe("fetchAskPlan", () => {
   it("回傳合格的檢索條件；錯誤或格式不符時回 null", async () => {
     const plan = { keywords: ["詐騙"], region: null, days: 7, highRisk: false };
@@ -109,6 +130,7 @@ describe("問 AI 先請 AI 擬檢索條件", () => {
     expect(JSON.parse(String((answer.mock.calls[0] as unknown as [string, RequestInit])[1].body)).stats).toEqual({ incidents: 1, reports: 1 });
     await vi.waitFor(() => expect(container.textContent).toContain("回答"));
     expect(container.querySelector(".ask-disclaimer")?.textContent).toContain("不是官方統計");
+    expect(JSON.parse(String((answer.mock.calls[0] as unknown as [string, RequestInit])[1].body)).events[0].source).toBe("測試來源");
   });
 
   it("擬條件時按停止：撤回這一題並把問題放回輸入框，不送回答請求", async () => {

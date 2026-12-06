@@ -98,3 +98,15 @@ export function askStats(groups: CollapsedGroup[], pool: IntelEvent[], scope: { 
     byDay: [...totals].filter(([, total]) => total >= MIN_DAY_REPORTS).sort().slice(-31).map(([day, total]) => ({ day, count: hits.get(day) || 0, total })),
   };
 }
+
+const NEWS_DATASETS = new Set(["tw-news", "international-news", "gdelt-doc"]);
+export const isOfficialRecord = (event: IntelEvent) => Boolean(event.source?.datasetId) && !NEWS_DATASETS.has(event.source.datasetId!) && !isReferenceDatasetEvent(event);
+
+/** 取前 limit 則交給 AI，但符合條件的官方資料（地震、警特報、協尋名單…）至少留 reserve 個名額：官方標題短、命中的詞少，排序會被新聞擠出去。 */
+export function withOfficialSlots(events: IntelEvent[], limit = 20, reserve = 5): IntelEvent[] {
+  const top = events.slice(0, limit);
+  const need = reserve - top.filter(isOfficialRecord).length;
+  if (need <= 0) return top;
+  const extra = events.slice(limit).filter(isOfficialRecord).slice(0, need);
+  return [...top.slice(0, limit - extra.length), ...extra];
+}
