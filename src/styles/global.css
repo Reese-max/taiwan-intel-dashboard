@@ -3245,6 +3245,10 @@ body.layout-compact .col-list {
     flex-basis: 100%;
     min-height: 48px;
   }
+  /* 手機篩選面板裡就地展開，不浮在其他欄位上 */
+  .feed-subscribe summary { display: flex; min-height: 48px; font-size: var(--text-md); }
+  .feed-subscribe-body { position: static; width: auto; margin-top: 8px; }
+  .feed-subscribe-row button { min-height: 48px; }
   .filter-sheet-done {
     display: block;
     min-height: 48px;
@@ -3740,3 +3744,28 @@ html {
     scroll-behavior: auto !important;
   }
 }
+
+/* 訂閱：就地展開在篩選列下方，中性色（不是主要操作，不用強調色） */
+.feed-subscribe { position: relative; }
+.feed-subscribe summary {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; cursor: pointer;
+  border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-panel);
+  color: var(--color-text); font-size: var(--text-14); list-style: none;
+}
+.feed-subscribe summary::-webkit-details-marker { display: none; }
+.feed-subscribe summary:hover { border-color: var(--border-strong); }
+.feed-subscribe summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.feed-subscribe-body {
+  position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; width: min(360px, calc(100vw - 32px));
+  display: grid; gap: var(--space-2); padding: 12px; border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm); background: var(--color-panel); color: var(--color-muted); font-size: var(--text-sm);
+}
+.feed-subscribe-body p { margin: 0; }
+.feed-subscribe-row { display: flex; gap: var(--space-2); }
+.filterbar .feed-subscribe-row input { flex: 1; min-width: 0; font-size: var(--text-sm); }
+.feed-subscribe-row button {
+  min-height: 40px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+  background: transparent; color: var(--color-text); font: inherit; cursor: pointer; white-space: nowrap;
+}
+.feed-subscribe-row button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.feed-subscribe-body a { color: var(--color-text); }
