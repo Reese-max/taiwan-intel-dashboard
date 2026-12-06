@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { brotliDecompressSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const repoRoot = process.cwd();
@@ -71,6 +72,14 @@ describe("static build police hourly recent projection", () => {
 
   afterAll(() => {
     rmSync(root, { recursive: true, force: true });
+  });
+
+  it("大型資料檔另存解壓後位元組完全相同的 .br，小檔不另存，manifest 不列 .br", () => {
+    const history = readFileSync(join(output, "police-hourly-history.json"));
+    expect(history.length).toBeGreaterThan(64 * 1024);
+    expect(brotliDecompressSync(readFileSync(join(output, "police-hourly-history.json.br"))).equals(history)).toBe(true);
+    expect(existsSync(join(output, "manifest.json.br"))).toBe(false);
+    expect(readFileSync(join(output, "manifest.json"), "utf8")).not.toContain(".br");
   });
 
   it("dist 同時包含完整 police-hourly-history.json 與精簡 police-hourly-recent.json", () => {

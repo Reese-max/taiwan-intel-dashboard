@@ -13,6 +13,7 @@ import {
   statSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
+import { brotliCompressSync, constants as zlibConstants } from "node:zlib";
 import { emptyDirContents } from "./lib/fs-safe.mjs";
 import { minifyOrCopyJson } from "./lib/minify-json.mjs";
 import { buildCohortManifest, writeCohortManifest } from "./lib/manifest.mjs";
@@ -163,6 +164,16 @@ for (const f of readdirSync(DATA_DIR)) {
 const preview = previewSnapshotContext(DATA_DIR);
 const manifest = buildCohortManifest({ dataDir: `${OUT}/data`, ...(preview ? { snapshotId: preview.snapshotId, nowIso: preview.generatedAt } : {}) });
 writeCohortManifest(`${OUT}/data`, manifest);
+// 大型資料檔另存最高壓縮比的 brotli 版本，由 _worker.js 直接回傳；寫在 manifest 之後，manifest 不列 .br。
+// 品質 9＋視窗 24：domestic.json 約 1 秒，大小只比品質 11（約 25 秒）多 4%。
+for (const f of readdirSync(`${OUT}/data`)) {
+  if (!f.endsWith(".json")) continue;
+  const body = readFileSync(`${OUT}/data/${f}`);
+  if (body.length < 64 * 1024) continue;
+  writeFileSync(`${OUT}/data/${f}.br`, brotliCompressSync(body, { params: {
+    [zlibConstants.BROTLI_PARAM_QUALITY]: 9, [zlibConstants.BROTLI_PARAM_LGWIN]: 24, [zlibConstants.BROTLI_PARAM_SIZE_HINT]: body.length,
+  } }));
+}
 // The manifest binds the transformed output bytes. The source snapshot retains
 // its own manifest because development serves those untrimmed files directly.
 
