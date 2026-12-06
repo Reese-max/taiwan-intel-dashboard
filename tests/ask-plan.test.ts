@@ -109,6 +109,11 @@ describe("groupNote", () => {
     const only = report("x", "火警", "2026-12-02T03:00:00Z");
     expect(groupNote({ representative: only, members: [only], sourceCount: 1 } as CollapsedGroup)).toBe("1 則報導、1 家媒體；12/2");
   });
+
+  it("媒體數不明（國際事件）時不寫媒體數，不能當成只有 1 家", () => {
+    const a = report("a", "Strike", "2026-12-02T03:00:00Z"), b = report("b", "Strike update", "2026-12-03T03:00:00Z");
+    expect(groupNote({ representative: a, members: [a, b], sourceCount: 2 } as CollapsedGroup)).toBe("2 則報導；12/2～12/3；最新：Strike update（12/3）");
+  });
 });
 
 describe("fetchAskPlan", () => {
