@@ -1,4 +1,4 @@
 {
-  "sha": "4cb7e93da749e62c79874c946db9c3bb14dc9109",
-  "note": "Owner approved on 2026-12-06. main 4cb7e93 = #206 問 AI 先請 AI 把問題轉成檢索條件再找事件（使用者選定每題先問 AI，模型呼叫約加倍）. Includes previously approved 7dc42a1 (#204) and earlier."
+  "sha": "b9ee71cd4a9a02987c174bc2212645451bda4d5b",
+  "note": "Owner approved on 2026-12-06. main b9ee71c = #208 問 AI 問題明說的時間範圍優先、英文事件也用中文轉述. Includes previously approved 4cb7e93 (#206) and earlier."
 }
