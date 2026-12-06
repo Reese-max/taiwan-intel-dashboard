@@ -332,11 +332,30 @@ async function askPlan(request, env) {
   }
 }
 
+// 和 build-static.mjs 寫進 _headers 的 /data/*.json 規則一致（_headers 的萬用字元比對不到 .json.br）。
+const DATA_CACHE_CONTROL = "public, max-age=120, stale-while-revalidate=600";
+
+// 大型資料檔建置時已另存最高壓縮比的 .json.br；Cloudflare 即時壓縮的 br 壓縮率低，domestic.json 會大約 45%。
+async function serveData(request, env) {
+  const url = new URL(request.url);
+  if (request.method !== "GET" || !url.pathname.endsWith(".json") || request.headers.has("Range") ||
+    !/(^|[\s,])br([\s;,]|$)/.test(request.headers.get("Accept-Encoding") || "")) return env.ASSETS.fetch(request);
+  const asset = await env.ASSETS.fetch(new Request(`${url.origin}${url.pathname}.br${url.search}`, { headers: request.headers }));
+  if (asset.status !== 200 && asset.status !== 304) return env.ASSETS.fetch(request);
+  const headers = new Headers(asset.headers);
+  headers.set("Content-Type", "application/json; charset=utf-8");
+  headers.set("Content-Encoding", "br");
+  headers.set("Cache-Control", DATA_CACHE_CONTROL);
+  headers.set("Vary", "Accept-Encoding");
+  return new Response(asset.status === 304 ? null : asset.body, { status: asset.status, headers, encodeBody: "manual" });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/ask") return ask(request, env);
     if (url.pathname === "/api/ask-plan") return askPlan(request, env);
+    if (url.pathname.startsWith("/data/")) return serveData(request, env);
     if (url.pathname !== "/api/search") return env.ASSETS.fetch(request);
     if (request.method !== "GET") return json({ error: "僅接受 GET" }, 405, { Allow: "GET" });
     const raw = url.searchParams.get("q") ?? "";
