@@ -335,11 +335,21 @@ async function askPlan(request, env) {
 // 和 build-static.mjs 寫進 _headers 的 /data/*.json 規則一致（_headers 的萬用字元比對不到 .json.br）。
 const DATA_CACHE_CONTROL = "public, max-age=120, stale-while-revalidate=600";
 
+// 用戶端是否接受 br：要明列 br 且 q 值大於 0（br;q=0 表示拒絕）。
+function acceptsBrotli(header) {
+  return (header || "").split(",").some(part => {
+    const [coding, ...params] = part.trim().toLowerCase().split(";").map(item => item.trim());
+    if (coding !== "br") return false;
+    const q = params.find(param => param.startsWith("q="));
+    return !q || Number(q.slice(2)) > 0;
+  });
+}
+
 // 大型資料檔建置時已另存最高壓縮比的 .json.br；Cloudflare 即時壓縮的 br 壓縮率低，domestic.json 會大約 45%。
 async function serveData(request, env) {
   const url = new URL(request.url);
   if (request.method !== "GET" || !url.pathname.endsWith(".json") || request.headers.has("Range") ||
-    !/(^|[\s,])br([\s;,]|$)/.test(request.headers.get("Accept-Encoding") || "")) return env.ASSETS.fetch(request);
+    !acceptsBrotli(request.headers.get("Accept-Encoding"))) return env.ASSETS.fetch(request);
   const asset = await env.ASSETS.fetch(new Request(`${url.origin}${url.pathname}.br${url.search}`, { headers: request.headers }));
   if (asset.status !== 200 && asset.status !== 304) return env.ASSETS.fetch(request);
   const headers = new Headers(asset.headers);

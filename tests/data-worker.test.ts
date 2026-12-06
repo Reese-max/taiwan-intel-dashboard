@@ -37,6 +37,8 @@ describe("/data/*.json 預先壓縮版本", () => {
 
   it.each([
     ["不支援 br", get({ "Accept-Encoding": "gzip" })],
+    ["明確拒絕 br（q=0）", get({ "Accept-Encoding": "gzip, br;q=0" })],
+    ["明確拒絕 br（q=0.000）", get({ "Accept-Encoding": "BR; Q=0.000, gzip" })],
     ["Range 請求", get({ "Accept-Encoding": "br", Range: "bytes=0-10" })],
     ["非 GET", new Request("https://site.test/data/domestic.json", { method: "POST", headers: { "Accept-Encoding": "br" }, body: "x" })],
     ["不是 .json", get(undefined, "/data/domestic.json.br")],
@@ -46,6 +48,11 @@ describe("/data/*.json 預先壓縮版本", () => {
     expect(fetch).toHaveBeenCalledOnce();
     expect(fetch.mock.calls[0]![0]).toBe(request);
     expect(response.headers.get("content-encoding")).toBeNull();
+  });
+
+  it("br 的 q 值大於 0 時照常回傳 .br", async () => {
+    const { env } = setup();
+    expect((await worker.fetch(get({ "Accept-Encoding": "gzip;q=1.0, br;q=0.5" }), env)).headers.get("content-encoding")).toBe("br");
   });
 
   it("沒有 .br 版本時改回原檔", async () => {
