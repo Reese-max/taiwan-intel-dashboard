@@ -418,4 +418,22 @@ describe("/api/ask-plan", () => {
     expect(buckets.length).toBeGreaterThan(0);
     expect(buckets.every((bucket) => bucket.startsWith("plan:"))).toBe(true);
   });
+
+  it("同一題重問用同一組條件，不再呼叫模型也不計次；追問不快取", async () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("caches", { default: {
+      match: async (key: string) => (store.has(key) ? new Response(store.get(key)) : undefined),
+      put: async (key: string, response: Response) => { store.set(key, await response.text()); },
+    } });
+    planReply('{"keywords":["火災","火警"],"region":"新北市","days":7,"highRisk":false}');
+    const first = await (await worker.fetch(planRequest({ question: "新北最近有幾起火災？" }), env)).json();
+    const again = await worker.fetch(planRequest({ question: " 新北最近有幾起火災 " }), env);
+    expect(await again.json()).toEqual(first);
+    expect(upstream).toHaveBeenCalledTimes(1);
+    expect(db.calls.filter(call => call.method === "first")).toHaveLength(2); // 只有第一次計 ip 與 day 兩個 bucket
+    planReply('{"keywords":["火警"],"region":"新北市","days":7,"highRisk":false}');
+    await worker.fetch(planRequest({ question: "新北最近有幾起火災？", history: [{ question: "前一題", answer: "回答" }] }), env);
+    expect(upstream).toHaveBeenCalledTimes(2);
+    expect(store.size).toBe(1);
+  });
 });

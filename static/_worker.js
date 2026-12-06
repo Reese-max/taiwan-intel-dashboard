@@ -313,6 +313,15 @@ function cleanPlan(raw) {
   };
 }
 
+// 同一題給同一組條件：模型即使 temperature 0 也會每次挑不同的詞或天數，重問同一題會看到不同的數字。
+// 金鑰含提示詞，改提示詞後舊快取自然失效。有對話紀錄的追問依賴上下文，不快取。
+const PLAN_CACHE_SECONDS = 86400;
+async function planCacheKey(question) {
+  const text = `${PLAN_PROMPT}\n${question.trim().replace(/臺/g, "台").replace(/[\s？?。！!]+$/u, "")}`;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return `https://ask-plan.cache/${[...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("")}`;
+}
+
 async function askPlan(request, env) {
   if (request.method !== "POST") return json({ error: "請使用 POST" }, 405, { ...ASK_HEADERS, Allow: "POST" });
   let bytes;
@@ -322,6 +331,12 @@ async function askPlan(request, env) {
   try { payload = JSON.parse(new TextDecoder().decode(bytes)); } catch { return json({ error: "請提供有效的 JSON" }, 400, ASK_HEADERS); }
   if (!validQuestion(payload)) return json({ error: "問題格式不符" }, 400, ASK_HEADERS);
   if (!env?.LLM_API_KEY) return json({ error: "問答功能尚未設定" }, 503, ASK_HEADERS);
+  const cache = typeof caches === "undefined" ? null : caches.default;
+  const cacheKey = cache && !payload.history?.length ? await planCacheKey(payload.question) : null;
+  if (cacheKey) {
+    const cached = cleanPlan(await (await cache.match(cacheKey).catch(() => null))?.text() ?? "");
+    if (cached) return json(cached, 200, ASK_HEADERS);
+  }
   // 檢索步驟另用一組計次：使用者看到的每題上限不變，模型呼叫上限是原本的兩倍。
   const limitResponse = await checkAskLimits(request, env, "plan:");
   if (limitResponse) return limitResponse;
@@ -351,6 +366,7 @@ async function askPlan(request, env) {
     if (!response.ok) return json({ error: ASK_ERROR, detail: String(response.status) }, 502, ASK_HEADERS);
     const content = (await response.json().catch(() => null))?.choices?.[0]?.message?.content;
     const plan = typeof content === "string" ? cleanPlan(content) : null;
+    if (plan && cacheKey) await cache.put(cacheKey, new Response(JSON.stringify(plan), { headers: { "Cache-Control": `max-age=${PLAN_CACHE_SECONDS}` } })).catch(() => {});
     return plan ? json(plan, 200, ASK_HEADERS) : json({ error: ASK_ERROR }, 502, ASK_HEADERS);
   } catch (error) {
     return json({ error: ASK_ERROR, ...(error?.name === "AbortError" ? { detail: "timeout" } : {}) }, 502, ASK_HEADERS);
