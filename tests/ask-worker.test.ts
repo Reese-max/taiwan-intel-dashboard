@@ -223,6 +223,7 @@ describe("/api/ask", () => {
     expect(systemPrompt).toContain("合併");
     expect(systemPrompt).toContain("不得改變事件性質");
     expect(systemPrompt).toContain("最多 6 點");
+    expect(systemPrompt).toContain("英文標題或摘要也用繁體中文轉述");
   });
 
   it.each([
