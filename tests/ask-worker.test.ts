@@ -231,8 +231,17 @@ describe("/api/ask", () => {
     expect((await worker.fetch(request({ question: "最近有地震嗎？", events: official }), env)).status).toBe(200);
     const body = JSON.parse(String((upstream.mock.calls[0] as unknown as [string, RequestInit])[1].body));
     expect(body.messages.at(-1).content).toContain("｜來源：中央氣象署（官方）");
+    expect(body.messages[0].content).toContain("只有單一媒體且無官方來源時要提醒尚待證實");
     expect(body.messages[0].content).toContain("有的話優先引用，並寫出機關名稱");
     expect((await worker.fetch(request({ question: "q", events: [{ ...events[0], source: "x".repeat(81) }] }), env)).status).toBe(400);
+  });
+
+  it("事件附報導概況，供回答後續發展與可信度", async () => {
+    const withReports = [{ ...events[0], reports: "3 則報導、2 家媒體，含官方；12/2～12/4；最新：男子遭羈押（12/4）" }];
+    expect((await worker.fetch(request({ question: "後來怎麼了？", events: withReports }), env)).status).toBe(200);
+    const body = JSON.parse(String((upstream.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(body.messages.at(-1).content).toContain("｜報導概況：3 則報導、2 家媒體，含官方；12/2～12/4；最新：男子遭羈押（12/4）");
+    expect((await worker.fetch(request({ question: "q", events: [{ ...events[0], reports: "x".repeat(161) }] }), env)).status).toBe(400);
   });
 
   it("把站內統計放進問題，並要求數量只能用統計數字", async () => {

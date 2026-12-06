@@ -299,6 +299,7 @@ describe("主程式整合回歸", () => {
     const sent = JSON.parse(String(askFetch.mock.calls.find(([url]) => String(url) === "/api/ask")?.[1]?.body));
     expect(sent.events.map((e: { id: string }) => e.id)).toEqual(["甲"]);
     expect(sent.stats.region).toBe("新北市板橋");
+    expect(sent.events[0].reports).toMatch(/^\d+ 則報導、\d+ 家媒體；\d+\/\d+$/);
   });
   it.each([
     [7, ["甲", "乙"]],

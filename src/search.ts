@@ -110,3 +110,16 @@ export function withOfficialSlots(events: IntelEvent[], limit = 20, reserve = 5)
   const extra = events.slice(limit).filter(isOfficialRecord).slice(0, need);
   return [...top.slice(0, limit - extra.length), ...extra];
 }
+
+const monthDay = (timestamp: string) => { const day = taiwanDay(timestamp); return `${Number(day.slice(5, 7))}/${Number(day.slice(8))}`; };
+
+/** 同一事件合併後的報導概況：AI 只看得到代表報導，靠這行才能回答「後來怎麼了」「是真的嗎」。 */
+export function groupNote(group: CollapsedGroup): string {
+  const members = group.members.filter((e) => Number.isFinite(Date.parse(e.timestamp))).sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
+  if (!members.length) return "";
+  const official = group.members.some((e) => e.source?.authority === "official" || isOfficialRecord(e));
+  const first = monthDay(members[0].timestamp), latest = members[members.length - 1];
+  const span = first === monthDay(latest.timestamp) ? first : `${first}～${monthDay(latest.timestamp)}`;
+  const newer = latest.id !== group.representative.id && latest.title !== group.representative.title ? `；最新：${latest.title.slice(0, 60)}（${monthDay(latest.timestamp)}）` : "";
+  return `${group.members.length} 則報導、${group.mediaCount ?? 1} 家媒體${official ? "，含官方" : ""}；${span}${newer}`;
+}
