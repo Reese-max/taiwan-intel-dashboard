@@ -93,6 +93,12 @@ describe("withOfficialSlots", () => {
     expect(out.map(e => e.id)).toEqual([...ranked.slice(0, 15), ...ranked.slice(18, 23)].map(e => e.id));
   });
 
+  it("明確標為官方的新聞稿（authority: official）也算官方資料", () => {
+    const release = { ...news(99), id: "gov", source: { name: "內政部", type: "manual", fetchedAt: "", datasetId: "tw-news", authority: "official" } } as IntelEvent;
+    const out = withOfficialSlots([...Array.from({ length: 25 }, (_, i) => news(i)), release]);
+    expect(out.at(-1)!.id).toBe("gov");
+  });
+
   it("前 20 名已有足夠官方資料或沒有官方資料時，維持原排序", () => {
     const ranked = Array.from({ length: 25 }, (_, i) => news(i));
     expect(withOfficialSlots(ranked)).toEqual(ranked.slice(0, 20));
