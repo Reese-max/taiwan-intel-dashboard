@@ -58,9 +58,39 @@ function validAskPayload(value) {
     if (!event || typeof event !== "object" || Array.isArray(event)) return false;
     if (typeof event.id !== "string" || !textLength(event.id) || textLength(event.id) > 120) return false;
     if (typeof event.title !== "string" || !textLength(event.title) || textLength(event.title) > 200) return false;
-    return [["time", 80], ["place", 80], ["category", 80], ["summary", 300]].every(([key, max]) =>
+    return [["time", 80], ["place", 80], ["category", 80], ["summary", 300], ["source", 80], ["reports", 160]].every(([key, max]) =>
       event[key] === undefined || (typeof event[key] === "string" && textLength(event[key]) <= max));
   });
+}
+
+const count = value => Number.isInteger(value) && value >= 0 && value <= 1_000_000;
+const shortText = (value, max) => typeof value === "string" && textLength(value) >= 1 && textLength(value) <= max && !/[\p{Cc}\p{Cf}]/u.test(value);
+
+function validStats(stats) {
+  if (!stats || typeof stats !== "object" || Array.isArray(stats)) return false;
+  return count(stats.incidents) && count(stats.reports) &&
+    (stats.days === null || (Number.isInteger(stats.days) && stats.days >= 1 && stats.days <= 365)) &&
+    (stats.region === null || shortText(stats.region, 20)) &&
+    Array.isArray(stats.terms) && stats.terms.length <= 8 && stats.terms.every(term => shortText(term, 200)) &&
+    Array.isArray(stats.byRegion) && stats.byRegion.length <= 5 && stats.byRegion.every(item => item && shortText(item.name, 20) && count(item.count)) &&
+    Array.isArray(stats.byDay) && stats.byDay.length <= 31 && stats.byDay.every(item => item && /^\d{4}-\d{2}-\d{2}$/.test(item.day) && count(item.count) && count(item.total));
+}
+
+const md = (day) => `${Number(day.slice(5, 7))}/${Number(day.slice(8))}`;
+function statsText(stats) {
+  const scope = [stats.terms.length ? `關鍵詞：${stats.terms.join("、")}` : "", stats.region ? `地區：${stats.region}` : "", stats.days ? `近 ${stats.days} 天` : ""].filter(Boolean).join("；");
+  return [
+    `站內統計（系統從站內現有資料計算，同一事件的多則報導已合併）${scope ? `，條件：${scope}` : ""}`,
+    // 一般新聞只保留約 5 天，問「這個月」時要讓模型知道數字只涵蓋較短的期間；只差一兩天（問一週、有 5–6 天）不提，免得每題開頭都在道歉。
+    // 總數另含更早零星的官方公告（byDay 只列收錄量夠的日子），所以不能說總數只代表這幾天。
+    stats.days && stats.byDay.length && stats.byDay.length < stats.days - 2 ? `注意：站內新聞只保留 ${md(stats.byDay[0].day)} 起的 ${stats.byDay.length} 天，不足所問的 ${stats.days} 天；更早的只有零星官方公告，所以總數會比實際少` : "",
+    // 實測沒給期間時，模型會從「近 7 天」自己推出不存在的日期（如 12/8）。
+    stats.byDay.length ? `每日統計期間：${md(stats.byDay[0].day)}～${md(stats.byDay.at(-1).day)}` : "",
+    `符合事件 ${stats.incidents} 起（報導 ${stats.reports} 則）`,
+    stats.byRegion.length ? `地區分布（起）：${stats.byRegion.map(item => `${item.name === "全國" ? "全國（未標縣市，不是縣市）" : item.name} ${item.count}`).join("、")}` : "",
+    // 比例先算好：讓模型自己抄大數字或做除法會抄錯（實測把 951 寫成 95）。
+    stats.byDay.length ? `每日符合報導數（占當日站內收錄報導的比例）：${stats.byDay.map(item => `${md(item.day)} ${item.count} 則（${item.total ? (item.count / item.total * 100).toFixed(1) : "0.0"}%）`).join("、")}` : "",
+  ].filter(Boolean).join("\n");
 }
 
 async function checkAskLimits(request, env, prefix = "") {
@@ -124,21 +154,24 @@ async function ask(request, env) {
   if (limitResponse) return limitResponse;
 
   const events = payload.events;
+  // 統計只是輔助：格式不符就不給 AI，不讓整題失敗。
+  const stats = validStats(payload.stats) ? payload.stats : null;
   const streaming = payload.stream === true;
   const model = env.LLM_MODEL || "MiniMax-M3";
   const base = (env.LLM_BASE_URL || "https://api.minimax.io/v1").replace(/\/$/, "");
-  const eventList = events.map((event, index) => `${index + 1}. ${event.title}${event.time ? `｜時間：${event.time}` : ""}${event.place ? `｜地點：${event.place}` : ""}${event.category ? `｜類別：${event.category}` : ""}${event.summary ? `｜摘要：${event.summary}` : ""}`).join("\n");
+  const eventList = events.map((event, index) => `${index + 1}. ${event.title}${event.time ? `｜時間：${event.time}` : ""}${event.place ? `｜地點：${event.place}` : ""}${event.category ? `｜類別：${event.category}` : ""}${event.summary ? `｜摘要：${event.summary}` : ""}${event.source ? `｜來源：${event.source}` : ""}${event.reports ? `｜報導概況：${event.reports}` : ""}`).join("\n");
   const body = {
     model,
     messages: [
-      { role: "system", content: "請用繁體中文回答，清單中的英文標題或摘要也用繁體中文轉述。只能根據提供的事件清單回答，每個論點後面都要用 [編號] 引用。同一事件有多則報導時合併成一點，並一起引用其編號。沿用清單中的用詞，不得改變事件性質，也不得加入清單沒有的細節（例如罪名、人數、金額）。清單無法回答時，請直接說「站內資料沒有足夠資訊」，不得用自身知識補充或編造，不推測個人資料。以條列回答，最多 6 點，總長 300 字以內。" },
-      { role: "user", content: `問題：${payload.question.trim()}\n\n站內事件清單：\n${eventList}` },
+      { role: "system", content: "請用繁體中文回答，清單中的英文標題或摘要也用繁體中文轉述。只能根據提供的事件清單回答，每個論點後面都要用 [編號] 引用。同一事件有多則報導時合併成一點，並一起引用其編號。沿用清單中的用詞，不得改變事件性質，也不得加入清單沒有的細節（例如罪名、人數、金額）。清單無法回答時，請直接說「站內資料沒有足夠資訊」，不得用自身知識補充或編造，不推測個人資料。來源標「官方」的是政府機關的第一手資料，有的話優先引用，並寫出機關名稱。問到後續發展時，第一句先寫「截至 M/D（最新報導日期），共 N 家媒體報導」，N 用最相關那一則事件「報導概況」裡的媒體數，不要把多則事件的媒體數相加（不同事件可能是同幾家媒體），報導概況寫「官方公告」的就說「共 N 則官方公告」，不要說成媒體，再依「報導概況」的最新報導說明進展；問到真假或可信度時，依最相關那一則事件的「報導概況」說明幾家媒體報導（不要相加多則事件）、有無官方來源，只有單一媒體且無官方來源時要提醒尚待證實。以條列回答，最多 6 點，總長 300 字以內。" },
+      { role: "user", content: `問題：${payload.question.trim()}\n\n${stats ? `${statsText(stats)}\n\n` : ""}站內事件清單${stats ? "（只列最相關的幾起）" : ""}：\n${eventList}` },
     ],
     max_tokens: 600,
     temperature: 0.2,
     stream: streaming,
     ...(/minimax/i.test(base) && !/^minimax-m3\.1-flash/i.test(model) ? { thinking: { type: "disabled" } } : {}),
   };
+  if (stats) body.messages[0].content += "問到數量、地區分布或增減時，只能用「站內統計」的數字，不要自己數事件清單，也不要自己計算比例或推算日期，提到期間就用統計的「每日統計期間」；統計數字後面不加 [ ] 引用。要說明這是站內收錄的新聞與公告數量，不是官方案件統計。統計有「注意」說明涵蓋期間較短時，要在回答開頭說明實際涵蓋的日期。每天收錄的總量不同，比較增減要看每日的百分比，不能只比筆數。";
   body.messages[0].content += "\u5148\u524d\u7684\u5c0d\u8a71\u53ea\u7528\u4f86\u7406\u89e3\u8ffd\u554f\u6307\u7684\u662f\u4ec0\u9ebc\uff1b\u56de\u7b54\u5167\u5bb9\u4ecd\u53ea\u80fd\u6839\u64da\u672c\u6b21\u63d0\u4f9b\u7684\u4e8b\u4ef6\u6e05\u55ae\uff0c\u5f15\u7528\u7de8\u865f\u4e5f\u53ea\u5c0d\u61c9\u672c\u6b21\u6e05\u55ae\u3002";
   body.messages.splice(1, 0, ...(payload.history || []).flatMap(turn => [
     { role: "user", content: turn.question },
@@ -268,7 +301,7 @@ function streamAskResponse(response, upstreamController, events) {
   return new Response(output, { status: 200, headers: { ...ASK_HEADERS, "Content-Type": "application/x-ndjson; charset=utf-8" } });
 }
 
-const PLAN_PROMPT = "你是台灣治安與公共安全新聞的檢索助手。把使用者的問題轉成檢索條件，只輸出一個 JSON 物件，不要其他文字：{\"keywords\":[],\"region\":null,\"days\":null,\"highRisk\":false}。keywords：3 到 8 個可能出現在新聞標題或摘要裡的中文詞（每個 2 到 6 字），包含問題的主題詞和新聞常用的同義說法，例如「被騙錢」要給「詐騙」「詐團」「車手」「假投資」；不要放地名、時間詞、疑問詞，也不要放「案件」「事件」「新聞」「警方」「民眾」「手法」這類泛詞；問題只問整體近況（例如「今天發生什麼事」）時給空陣列。region：問題指定的縣市或地區（例如「臺北市」「高雄」），沒有就 null。days：問題指定的時間範圍天數（今天 1、昨天 2、最近或這週 7、這個月 30），沒有就 null。highRisk：只有問題明確提到「高風險」「重大」「嚴重」時才為 true，其餘一律 false。追問時參考先前的問題判斷主題。";
+const PLAN_PROMPT = "你是台灣治安與公共安全新聞的檢索助手。把使用者的問題轉成檢索條件，只輸出一個 JSON 物件，不要其他文字：{\"keywords\":[],\"region\":null,\"place\":null,\"days\":null,\"highRisk\":false}。keywords：3 到 8 個可能出現在新聞標題或摘要裡的中文詞（每個 2 到 6 字），包含問題的主題詞和新聞常用的同義說法，例如「被騙錢」要給「詐騙」「詐團」「車手」「假投資」；不要放地名、時間詞、疑問詞，也不要放「案件」「事件」「新聞」「警方」「民眾」「手法」這類泛詞；問題只問整體近況（例如「今天發生什麼事」）時給空陣列。region：問題指定的縣市（例如「臺北市」「高雄」）；問題只說鄉鎮市區或地標時，填它所屬的縣市（例如「板橋」填「新北市」），沒有就 null。place：問題提到的鄉鎮市區或地標，去掉「區」「鄉」「鎮」字尾（例如「中壢區」給「中壢」），只說縣市時為 null。days：問題指定的時間範圍天數（今天 1、昨天 2、最近或這週 7、這個月 30），沒有就 null。highRisk：只有問題明確提到「高風險」「重大」「嚴重」時才為 true，其餘一律 false。追問時參考先前的問題判斷主題。";
 
 // 只收合格欄位；不合格的值一律丟掉，不讓模型輸出影響前端檢索以外的東西。
 function cleanPlan(raw) {
@@ -281,9 +314,20 @@ function cleanPlan(raw) {
   return {
     keywords,
     region: okText(plan.region, 10) ? plan.region.trim() : null,
+    // 「台灣」、縣市名不是鄉鎮區（竹北市、斗六市這類縣轄市要保留），拿來比對內文會篩掉沒寫地名的官方資料（如共機動態）。
+    place: okText(plan.place, 8) && !/^[台臺]灣$|全國|國內|^(新北|桃園|[台臺][北中南東]|高雄|基隆|新竹|苗栗|彰化|南投|雲林|嘉義|屏東|宜蘭|花蓮|澎湖|金門|連江)[市縣]$/.test(plan.place.trim()) ? plan.place.trim() : null,
     days: Number.isInteger(plan.days) && plan.days >= 1 && plan.days <= 30 ? plan.days : null,
     highRisk: plan.highRisk === true,
   };
+}
+
+// 同一題給同一組條件：模型即使 temperature 0 也會每次挑不同的詞或天數，重問同一題會看到不同的數字。
+// 金鑰含提示詞，改提示詞後舊快取自然失效。有對話紀錄的追問依賴上下文，不快取。
+const PLAN_CACHE_SECONDS = 86400;
+async function planCacheKey(question) {
+  const text = `${PLAN_PROMPT}\n${question.trim().replace(/臺/g, "台").replace(/[\s？?。！!]+$/u, "")}`;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return `https://ask-plan.cache/${[...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("")}`;
 }
 
 async function askPlan(request, env) {
@@ -295,6 +339,12 @@ async function askPlan(request, env) {
   try { payload = JSON.parse(new TextDecoder().decode(bytes)); } catch { return json({ error: "請提供有效的 JSON" }, 400, ASK_HEADERS); }
   if (!validQuestion(payload)) return json({ error: "問題格式不符" }, 400, ASK_HEADERS);
   if (!env?.LLM_API_KEY) return json({ error: "問答功能尚未設定" }, 503, ASK_HEADERS);
+  const cache = typeof caches === "undefined" ? null : caches.default;
+  const cacheKey = cache && !payload.history?.length ? await planCacheKey(payload.question) : null;
+  if (cacheKey) {
+    const cached = cleanPlan(await (await cache.match(cacheKey).catch(() => null))?.text() ?? "");
+    if (cached) return json(cached, 200, ASK_HEADERS);
+  }
   // 檢索步驟另用一組計次：使用者看到的每題上限不變，模型呼叫上限是原本的兩倍。
   const limitResponse = await checkAskLimits(request, env, "plan:");
   if (limitResponse) return limitResponse;
@@ -324,6 +374,7 @@ async function askPlan(request, env) {
     if (!response.ok) return json({ error: ASK_ERROR, detail: String(response.status) }, 502, ASK_HEADERS);
     const content = (await response.json().catch(() => null))?.choices?.[0]?.message?.content;
     const plan = typeof content === "string" ? cleanPlan(content) : null;
+    if (plan && cacheKey) await cache.put(cacheKey, new Response(JSON.stringify(plan), { headers: { "Cache-Control": `max-age=${PLAN_CACHE_SECONDS}` } })).catch(() => {});
     return plan ? json(plan, 200, ASK_HEADERS) : json({ error: ASK_ERROR }, 502, ASK_HEADERS);
   } catch (error) {
     return json({ error: ASK_ERROR, ...(error?.name === "AbortError" ? { detail: "timeout" } : {}) }, 502, ASK_HEADERS);

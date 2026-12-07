@@ -1,10 +1,10 @@
 import type { IntelEvent } from "../types/event";
 import { esc } from "../utils/escape";
-import type { AskPlan } from "../search";
+import { isOfficialRecord, type AskPlan, type AskStats } from "../search";
 
-type AskEvent = { id: string; title: string; time?: string; place?: string; category?: string; summary?: string };
-type Turn = { question: string; events: IntelEvent[]; fallback: boolean; reusedPrevious?: boolean; history: { question: string; answer: string }[]; status: "loading" | "success" | "error" | "empty"; answer?: string; error?: string };
-type Retrieval = { events: IntelEvent[]; fallback: boolean; reusedPrevious?: boolean };
+type AskEvent = { id: string; title: string; time?: string; place?: string; category?: string; summary?: string; source?: string; reports?: string };
+type Turn = { question: string; events: IntelEvent[]; notes?: Record<string, string>; stats?: AskStats; fallback: boolean; reusedPrevious?: boolean; history: { question: string; answer: string }[]; status: "loading" | "success" | "error" | "empty"; answer?: string; error?: string };
+type Retrieval = { events: IntelEvent[]; notes?: Record<string, string>; stats?: AskStats; fallback: boolean; reusedPrevious?: boolean };
 type History = { question: string; answer: string }[];
 type Planner = (question: string, history: History, signal: AbortSignal) => Promise<AskPlan | null>;
 
@@ -30,12 +30,13 @@ function formatEventTime(value: string): string {
   const time = Date.parse(value);
   return Number.isFinite(time) ? formatTaipei(time) : "時間未提供";
 }
-function toAskEvent(event: IntelEvent): AskEvent {
-  return { id: truncate(event.id, 120), title: truncate(event.title, 200), time: truncate(event.timestamp || "", 80), place: truncate(event.region || "", 80), category: truncate(event.category || "", 80), summary: truncate(event.summary || "", 300) };
+function toAskEvent(event: IntelEvent, note?: string): AskEvent {
+  return { id: truncate(event.id, 120), title: truncate(event.title, 200), time: truncate(event.timestamp || "", 80), place: truncate(event.region || "", 80), category: truncate(event.category || "", 80), summary: truncate(event.summary || "", 300), ...(note ? { reports: truncate(note, 160) } : {}), source: truncate(`${event.source?.name || ""}${event.source?.authority === "official" || isOfficialRecord(event) ? "（官方）" : ""}`, 80) };
 }
 
 function linkedText(text: string, events: AskEvent[], citations: Set<number>): string {
-  return esc(text).replace(/\[(\d+)\]/g, (_match, raw: string) => {
+  // 「[編號]」是模型照抄提示詞的佔位字，和無效編號一樣刪掉。
+  return esc(text).replace(/\[(\d+|編號)\]/g, (_match, raw: string) => {
     const number = Number(raw), event = events[number - 1];
     if (!Number.isSafeInteger(number) || !event) return "";
     citations.add(number);
@@ -126,7 +127,7 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
     const live = container.querySelector<HTMLElement>(".ask-live")!;
     suggestions.innerHTML = turns.length ? "" : [search ? `依目前搜尋回答：${search}` : "", "今天有哪些高風險事件？", "最近有哪些詐騙案件？", "最近有颱風或豪雨災情嗎？", "最近國防與共軍有什麼動態？"].filter(Boolean).map((q, i) => `<button type="button" data-suggestion="${i}">${esc(q)}</button>`).join("");
     turnsEl.innerHTML = turns.map((turn, index) => {
-      const events = turn.events.map(toAskEvent);
+      const events = turn.events.map(event => toAskEvent(event));
       let response = "";
       if (turn.fallback) response += `<p class="ask-fallback">${turn.reusedPrevious ? `找不到直接相符的事件，沿用上一題的 ${turn.events.length} 則事件回答` : `找不到直接相符的事件，改依目前列表前 ${turn.events.length} 則回答`}</p>`;
       if (turn.status === "loading" && !turn.answer) response += `<p class="empty">${turn.events.length ? "AI 回答產生中…" : "正在找相關事件…"}</p>`;
@@ -140,7 +141,7 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
         const more = Math.max(0, citations.length - 3);
         response += `${citations.length ? `<div class="ask-sources">${sourceCards}${more ? `<button type="button" class="ask-neutral" data-expand="${index}" aria-expanded="${expandedSources.has(index)}">${expandedSources.has(index) ? "收合來源" : `顯示其他 ${more} 則來源`}</button>` : ""}</div>` : ""}`;
         const timeRange = formatCitationTimeRange(citations.map(n => events[n - 1]!));
-        response += `${timeRange ? `<p class="ask-time-range">${esc(timeRange)}</p>` : ""}<div class="ask-answer-body">${rendered.answerHtml}</div><p class="empty ask-disclaimer">AI 依站內 ${turn.events.length} 則事件產生，可能有誤，請點引用核對原始報導</p>`;
+        response += `${timeRange ? `<p class="ask-time-range">${esc(timeRange)}</p>` : ""}<div class="ask-answer-body">${rendered.answerHtml}</div><p class="empty ask-disclaimer">AI 依站內 ${turn.events.length} 則事件${turn.stats ? "與統計" : ""}產生，可能有誤，請點引用核對原始報導${turn.stats ? "；數字是站內收錄的新聞與公告數，不是官方統計" : ""}</p>`;
       }
       return `<article class="ask-turn" data-turn-index="${index}"><p class="ask-question">${esc(turn.question)}</p><div class="ask-response">${response}</div></article>`;
     }).join("");
@@ -179,14 +180,14 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
   async function requestTurn(turn: Turn, index: number): Promise<void> {
     if (sending || !turn.events.length) return;
     sending = true; controller = new AbortController(); turn.status = "loading"; turn.answer = ""; turn.error = undefined; render();
-    const body = { question: turn.question, events: turn.events.map(toAskEvent), history: turn.history, stream: true };
+    const body = { question: turn.question, events: turn.events.map(event => toAskEvent(event, turn.notes?.[event.id])), ...(turn.stats ? { stats: turn.stats } : {}), history: turn.history, stream: true };
     try {
       const result = await ask(body, controller.signal, text => {
         turn.answer = (turn.answer || "") + text;
         const article = container.querySelectorAll<HTMLElement>(".ask-turn")[index];
         const answer = article?.querySelector<HTMLElement>(".ask-answer-body");
         if (!answer || !article) { render(); return; } // 第一段字：從「產生中」換成回答區
-        const events = turn.events.map(toAskEvent), rendered = renderAskAnswer(turn.answer!, events);
+        const events = turn.events.map(event => toAskEvent(event)), rendered = renderAskAnswer(turn.answer!, events);
         answer.innerHTML = rendered.answerHtml;
         const response = article.querySelector<HTMLElement>(".ask-response")!;
         let sources = response.querySelector<HTMLElement>(".ask-sources");
@@ -230,7 +231,7 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
       if (stopped) { const index = turns.indexOf(turn); if (index >= 0) { turns.splice(index, 1); textarea.value = clean; } render(); return; }
     }
     const result = planner ? retrieve(clean, previous?.events, plan) : retrieve(clean, previous?.events), selected = result.reusedPrevious && previous ? previous.events : result.events;
-    Object.assign(turn, { events: selected.slice(0, 20), fallback: result.fallback, reusedPrevious: result.reusedPrevious, status: selected.length ? "loading" : "empty" });
+    Object.assign(turn, { events: selected.slice(0, 20), notes: result.reusedPrevious && previous ? previous.notes : result.notes, stats: result.reusedPrevious ? undefined : result.stats, fallback: result.fallback, reusedPrevious: result.reusedPrevious, status: selected.length ? "loading" : "empty" });
     render();
     if (turn.status !== "empty") await requestTurn(turn, turns.indexOf(turn));
   }

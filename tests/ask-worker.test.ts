@@ -226,6 +226,57 @@ describe("/api/ask", () => {
     expect(systemPrompt).toContain("英文標題或摘要也用繁體中文轉述");
   });
 
+  it("事件附來源名稱，並要求優先引用官方資料", async () => {
+    const official = [{ ...events[0], source: "中央氣象署（官方）" }];
+    expect((await worker.fetch(request({ question: "最近有地震嗎？", events: official }), env)).status).toBe(200);
+    const body = JSON.parse(String((upstream.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(body.messages.at(-1).content).toContain("｜來源：中央氣象署（官方）");
+    expect(body.messages[0].content).toContain("只有單一媒體且無官方來源時要提醒尚待證實");
+    expect(body.messages[0].content).toContain("有的話優先引用，並寫出機關名稱");
+    expect((await worker.fetch(request({ question: "q", events: [{ ...events[0], source: "x".repeat(81) }] }), env)).status).toBe(400);
+  });
+
+  it("事件附報導概況，供回答後續發展與可信度", async () => {
+    const withReports = [{ ...events[0], reports: "3 則報導、2 家媒體，含官方；12/2～12/4；最新：男子遭羈押（12/4）" }];
+    expect((await worker.fetch(request({ question: "後來怎麼了？", events: withReports }), env)).status).toBe(200);
+    const body = JSON.parse(String((upstream.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(body.messages.at(-1).content).toContain("｜報導概況：3 則報導、2 家媒體，含官方；12/2～12/4；最新：男子遭羈押（12/4）");
+    // 實測模型會把多則事件的媒體數相加（說 10 家，實際最相關的事件是 3 家）
+    expect(body.messages[0].content).toContain("不要把多則事件的媒體數相加");
+    expect((await worker.fetch(request({ question: "q", events: [{ ...events[0], reports: "x".repeat(161) }] }), env)).status).toBe(400);
+  });
+
+  it("把站內統計放進問題，並要求數量只能用統計數字", async () => {
+    const stats = { incidents: 12, reports: 30, days: 7, region: "臺中市", terms: ["詐騙"], byRegion: [{ name: "臺中市", count: 12 }, { name: "全國", count: 3 }], byDay: [{ day: "2026-12-02", count: 5, total: 1961 }] };
+    expect((await worker.fetch(request({ question: "台中這週詐騙幾件？", events, stats }), env)).status).toBe(200);
+    const body = JSON.parse(String((upstream.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    const user = body.messages.at(-1).content;
+    expect(user).toContain("符合事件 12 起（報導 30 則）");
+    expect(user).toContain("每日統計期間：12/2～12/2");
+    expect(body.messages[0].content).toContain("推算日期");
+    expect(user).toContain("關鍵詞：詐騙；地區：臺中市；近 7 天");
+    expect(user).toContain("地區分布（起）：臺中市 12、全國（未標縣市，不是縣市） 3");
+    expect(user).toContain("12/2 5 則（0.3%）");
+    expect(body.messages[0].content).toContain("只能用「站內統計」的數字");
+    expect(body.messages[0].content).toContain("不是官方案件統計");
+    expect(user).toContain("注意：站內新聞只保留 12/2 起的 1 天，不足所問的 7 天；更早的只有零星官方公告");
+    upstream.mockClear();
+    const week = { ...stats, byDay: ["01", "02", "03", "04", "05", "06"].map(d => ({ day: `2026-12-${d}`, count: 1, total: 100 })) };
+    await worker.fetch(request({ question: "這週呢？", events, stats: week }), env);
+    expect(JSON.parse(String((upstream.mock.calls[0] as unknown as [string, RequestInit])[1].body)).messages.at(-1).content).not.toContain("注意：");
+  });
+
+  it.each([
+    [{ incidents: -1, reports: 0, days: null, region: null, terms: [], byRegion: [], byDay: [] }],
+    [{ incidents: 1, reports: 1, days: 7, region: null, terms: [], byRegion: [], byDay: [{ day: "12/02", count: 1, total: 1 }] }],
+    ["12 起"],
+  ])("統計格式不符時照常回答，只是不給 AI 統計", async (stats) => {
+    expect((await worker.fetch(request({ question: "幾件？", events, stats }), env)).status).toBe(200);
+    const body = JSON.parse(String((upstream.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(body.messages.at(-1).content).not.toContain("站內統計");
+    expect(body.messages[0].content).not.toContain("站內統計");
+  });
+
   it.each([
     [() => new Response("provider secret body", { status: 500 }), "500"],
     [() => new Response(null, { status: 302, headers: { location: "https://elsewhere.test/secret" } }), "302"],
@@ -359,10 +410,10 @@ describe("/api/ask-plan", () => {
   const planReply = (content: string) => upstream.mockResolvedValueOnce(new Response(JSON.stringify({ choices: [{ message: { content } }] })));
 
   it("把問題轉成檢索條件，並清掉不合格欄位", async () => {
-    planReply('<think>x</think>```json\n{"keywords":["詐騙","詐團","詐騙","","x".repeat(30)],"region":"臺北市","days":7,"highRisk":false}\n```'.replace('"x".repeat(30)', `"${"x".repeat(30)}"`));
+    planReply('<think>x</think>```json\n{"keywords":["詐騙","詐團","詐騙","","x".repeat(30)],"region":"新北市","place":"板橋","days":7,"highRisk":false}\n```'.replace('"x".repeat(30)', `"${"x".repeat(30)}"`));
     const response = await worker.fetch(planRequest({ question: "台北最近有沒有詐騙案件", history: [{ question: "前一題", answer: "前一題的回答" }] }), env);
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ keywords: ["詐騙", "詐團"], region: "臺北市", days: 7, highRisk: false });
+    expect(await response.json()).toEqual({ keywords: ["詐騙", "詐團"], region: "新北市", place: "板橋", days: 7, highRisk: false });
     const body = JSON.parse(upstream.mock.calls[0]![1].body);
     expect(body.messages.at(-1).content).toContain("前一題");
     expect(body.messages.at(-1).content).toContain("台北最近有沒有詐騙案件");
@@ -370,9 +421,21 @@ describe("/api/ask-plan", () => {
   });
 
   it("天數超出範圍、地區過長或型別不對時改成 null", async () => {
-    planReply('{"keywords":"詐騙","region":"' + "很長的地區名稱".repeat(3) + '","days":365,"highRisk":"yes"}');
+    planReply('{"keywords":"詐騙","region":"' + "很長的地區名稱".repeat(3) + '","place":"很長很長的地標名稱啊","days":365,"highRisk":"yes"}');
     const response = await worker.fetch(planRequest({ question: "問題" }), env);
-    expect(await response.json()).toEqual({ keywords: [], region: null, days: null, highRisk: false });
+    expect(await response.json()).toEqual({ keywords: [], region: null, place: null, days: null, highRisk: false });
+  });
+
+  it.each(["台灣", "臺灣", "新北市", "全國"])("place 是「%s」這種非鄉鎮區名稱時改成 null", async (place) => {
+    planReply(`{"keywords":["共機"],"region":null,"place":"${place}","days":7,"highRisk":false}`);
+    const response = await worker.fetch(planRequest({ question: `問題${place}` }), env);
+    expect((await response.json()).place).toBeNull();
+  });
+
+  it.each(["竹北市", "斗六市", "頭份"])("縣轄市與鄉鎮（%s）保留", async (place) => {
+    planReply(`{"keywords":[],"region":"新竹縣","place":"${place}","days":null,"highRisk":false}`);
+    const response = await worker.fetch(planRequest({ question: `問題${place}` }), env);
+    expect((await response.json()).place).toBe(place);
   });
 
   it("上游回非 JSON 時回 502", async () => {
@@ -394,5 +457,23 @@ describe("/api/ask-plan", () => {
     const buckets = [...db.rows.keys()];
     expect(buckets.length).toBeGreaterThan(0);
     expect(buckets.every((bucket) => bucket.startsWith("plan:"))).toBe(true);
+  });
+
+  it("同一題重問用同一組條件，不再呼叫模型也不計次；追問不快取", async () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("caches", { default: {
+      match: async (key: string) => (store.has(key) ? new Response(store.get(key)) : undefined),
+      put: async (key: string, response: Response) => { store.set(key, await response.text()); },
+    } });
+    planReply('{"keywords":["火災","火警"],"region":"新北市","days":7,"highRisk":false}');
+    const first = await (await worker.fetch(planRequest({ question: "新北最近有幾起火災？" }), env)).json();
+    const again = await worker.fetch(planRequest({ question: " 新北最近有幾起火災 " }), env);
+    expect(await again.json()).toEqual(first);
+    expect(upstream).toHaveBeenCalledTimes(1);
+    expect(db.calls.filter(call => call.method === "first")).toHaveLength(2); // 只有第一次計 ip 與 day 兩個 bucket
+    planReply('{"keywords":["火警"],"region":"新北市","days":7,"highRisk":false}');
+    await worker.fetch(planRequest({ question: "新北最近有幾起火災？", history: [{ question: "前一題", answer: "回答" }] }), env);
+    expect(upstream).toHaveBeenCalledTimes(2);
+    expect(store.size).toBe(1);
   });
 });
