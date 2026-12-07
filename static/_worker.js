@@ -135,7 +135,8 @@ async function checkAskLimits(request, env, prefix = "") {
       });
     }
   } catch (err) {
-    return json({ error: "問答功能暫時無法使用", diag: String(err?.message ?? err).slice(0, 300) }, 503, ASK_HEADERS);
+    console.error("ask-limit-diag", String(err?.message ?? err).slice(0, 300));
+    return json({ error: "問答功能暫時無法使用" }, 503, ASK_HEADERS);
   }
 
   return null;
