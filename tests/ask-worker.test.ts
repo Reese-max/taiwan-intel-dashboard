@@ -241,6 +241,8 @@ describe("/api/ask", () => {
     const body = JSON.parse(String((upstream.mock.calls[0] as unknown as [string, RequestInit])[1].body));
     const user = body.messages.at(-1).content;
     expect(user).toContain("符合事件 12 起（報導 30 則）");
+    expect(user).toContain("每日統計期間：12/2～12/2");
+    expect(body.messages[0].content).toContain("推算日期");
     expect(user).toContain("關鍵詞：詐騙；地區：臺中市；近 7 天");
     expect(user).toContain("地區分布（起）：臺中市 12、全國（未標縣市，不是縣市） 3");
     expect(user).toContain("12/2 5 則（0.3%）");
