@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAskAi, fetchAskPlan } from "../src/components/AskAi";
-import { rankByAskPlan } from "../src/search";
+import { askStats, rankByAskPlan } from "../src/search";
+import type { CollapsedGroup } from "../src/utils/collapse";
 import type { IntelEvent } from "../src/types/event";
 
 const make = (id: string, title: string, timestamp: string, summary = ""): IntelEvent => ({
@@ -35,6 +36,43 @@ describe("rankByAskPlan", () => {
   });
 });
 
+describe("askStats", () => {
+  const at = (id: string, timestamp: string, region = "臺北市") => ({ ...make(id, id, timestamp), region });
+  const group = (...members: IntelEvent[]) => ({ representative: members[0], members, sourceCount: members.length }) as CollapsedGroup;
+  // 12/01 收錄 60 則、12/02 收錄 50 則、11/20 只有 1 則（太少，不列）。
+  const pool = [
+    ...Array.from({ length: 60 }, (_, i) => at(`p1-${i}`, "2026-11-30T17:00:00Z")),
+    ...Array.from({ length: 50 }, (_, i) => at(`p2-${i}`, "2026-12-02T03:00:00Z")),
+    at("old", "2026-11-20T03:00:00Z"),
+  ];
+
+  it("事件數算合併後的起數，報導數算全部，日期用台灣時間，地區依起數排序", () => {
+    const stats = askStats([
+      group(at("a", "2026-11-30T17:00:00Z", "臺中市"), at("a2", "2026-12-02T03:00:00Z", "臺中市")),
+      group(at("b", "2026-12-02T03:00:00Z", "臺中市")),
+      group(at("c", "2026-12-02T04:00:00Z", "臺北市")),
+    ], pool, { days: 7, region: null, terms: ["詐騙"] });
+    expect(stats).toEqual({
+      incidents: 3, reports: 4, days: 7, region: null, terms: ["詐騙"],
+      byRegion: [{ name: "臺中市", count: 2 }, { name: "臺北市", count: 1 }],
+      byDay: [{ day: "2026-12-01", count: 1, total: 60 }, { day: "2026-12-02", count: 3, total: 50 }],
+    });
+  });
+
+  it("畫面已篩選（例如只看臺北市）時，每日是否列入依全站收錄量判斷，比例分母用篩選後的量", () => {
+    const taipei = [...Array.from({ length: 20 }, (_, i) => at(`t1-${i}`, "2026-11-30T17:00:00Z")), ...Array.from({ length: 30 }, (_, i) => at(`t2-${i}`, "2026-12-02T03:00:00Z"))];
+    const stats = askStats([group(at("a", "2026-12-02T03:00:00Z"))], taipei, { days: 7, region: null, terms: [] }, [...taipei, ...pool]);
+    expect(stats.byDay).toEqual([{ day: "2026-12-01", count: 0, total: 20 }, { day: "2026-12-02", count: 1, total: 30 }]);
+  });
+
+  it("參考資料（例如犯罪資料統計週報）不算事件，也不算進每日收錄量", () => {
+    const weekly = { ...at("w", "2026-12-02T03:00:00Z"), source: { name: "警政署", type: "manual", fetchedAt: "", datasetId: "13166" } } as IntelEvent;
+    const stats = askStats([group(weekly), group(at("a", "2026-12-02T03:00:00Z"))], [...pool, weekly], { days: 7, region: null, terms: [] });
+    expect(stats).toMatchObject({ incidents: 1, reports: 1 });
+    expect(stats.byDay.at(-1)).toEqual({ day: "2026-12-02", count: 1, total: 50 });
+  });
+});
+
 describe("fetchAskPlan", () => {
   it("回傳合格的檢索條件；錯誤或格式不符時回 null", async () => {
     const plan = { keywords: ["詐騙"], region: null, days: 7, highRisk: false };
@@ -51,7 +89,7 @@ describe("問 AI 先請 AI 擬檢索條件", () => {
   const event = make("e1", "詐騙事件", "2026-12-01T00:00:00Z");
   function mount(planner: ReturnType<typeof vi.fn>) {
     const container = document.createElement("section"); document.body.append(container);
-    const retrieve = vi.fn(() => ({ events: [event], fallback: false }));
+    const retrieve = vi.fn(() => ({ events: [event], stats: { incidents: 1, reports: 1 } as never, fallback: false }));
     const panel = createAskAi(container, vi.fn(), retrieve, () => false, planner);
     panel.open(null);
     return { container, retrieve };
@@ -74,7 +112,9 @@ describe("問 AI 先請 AI 擬檢索條件", () => {
     release(plan);
     await vi.waitFor(() => expect(answer).toHaveBeenCalledTimes(1));
     expect(retrieve).toHaveBeenCalledWith("台北最近有沒有詐騙案件", undefined, plan);
+    expect(JSON.parse(String((answer.mock.calls[0] as unknown as [string, RequestInit])[1].body)).stats).toEqual({ incidents: 1, reports: 1 });
     await vi.waitFor(() => expect(container.textContent).toContain("回答"));
+    expect(container.querySelector(".ask-disclaimer")?.textContent).toContain("不是官方統計");
   });
 
   it("擬條件時按停止：撤回這一題並把問題放回輸入框，不送回答請求", async () => {

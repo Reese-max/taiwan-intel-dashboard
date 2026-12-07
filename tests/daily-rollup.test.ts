@@ -99,6 +99,16 @@ describe("daily event rollup", () => {
     expect(Object.keys(out.days).sort()).toEqual(["2026-07-09", "2026-07-10"]);
   });
 
+  it("ignores future-dated events and days so they cannot anchor retention and wipe history", () => {
+    const now = Date.parse("2026-12-07T12:00:00+08:00");
+    const out = applyDailyRollup(
+      { days: { "2026-12-05": { total: 3 }, "2027-10-16": { total: 1 } } },
+      [event({ id: "today", timestamp: "2026-12-07T09:00:00+08:00" }), event({ id: "listing", timestamp: "2027-10-16T10:00:00+08:00" })],
+      { now },
+    );
+    expect(Object.keys(out.days).sort()).toEqual(["2026-12-05", "2026-12-07"]);
+  });
+
   it("skips invalid timestamps and does not mutate previous", () => {
     const previous = {
       days: {

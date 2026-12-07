@@ -301,7 +301,9 @@ describe("主程式整合回歸", () => {
     panel.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     await vi.waitFor(() => expect(askFetch.mock.calls.some(([url]) => String(url) === "/api/ask")).toBe(true));
     const askCall = askFetch.mock.calls.find(([url]) => String(url) === "/api/ask");
-    expect(JSON.parse(String(askCall?.[1]?.body)).events.map((e: { id: string }) => e.id)).toEqual(expected);
+    const sent = JSON.parse(String(askCall?.[1]?.body));
+    expect(sent.events.map((e: { id: string }) => e.id)).toEqual(expected);
+    expect(sent.stats).toMatchObject({ incidents: expected.length, days: days ?? 3, terms: ["事件"] });
   });
   it("AI 誤判成高風險、篩不到事件時，拿掉高風險條件再找，不落到列表備援", async () => {
     await import("../src/main");
