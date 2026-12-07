@@ -58,7 +58,7 @@ function validAskPayload(value) {
     if (!event || typeof event !== "object" || Array.isArray(event)) return false;
     if (typeof event.id !== "string" || !textLength(event.id) || textLength(event.id) > 120) return false;
     if (typeof event.title !== "string" || !textLength(event.title) || textLength(event.title) > 200) return false;
-    return [["time", 80], ["place", 80], ["category", 80], ["summary", 300]].every(([key, max]) =>
+    return [["time", 80], ["place", 80], ["category", 80], ["summary", 300], ["source", 80]].every(([key, max]) =>
       event[key] === undefined || (typeof event[key] === "string" && textLength(event[key]) <= max));
   });
 }
@@ -159,11 +159,11 @@ async function ask(request, env) {
   const streaming = payload.stream === true;
   const model = env.LLM_MODEL || "MiniMax-M3";
   const base = (env.LLM_BASE_URL || "https://api.minimax.io/v1").replace(/\/$/, "");
-  const eventList = events.map((event, index) => `${index + 1}. ${event.title}${event.time ? `｜時間：${event.time}` : ""}${event.place ? `｜地點：${event.place}` : ""}${event.category ? `｜類別：${event.category}` : ""}${event.summary ? `｜摘要：${event.summary}` : ""}`).join("\n");
+  const eventList = events.map((event, index) => `${index + 1}. ${event.title}${event.time ? `｜時間：${event.time}` : ""}${event.place ? `｜地點：${event.place}` : ""}${event.category ? `｜類別：${event.category}` : ""}${event.summary ? `｜摘要：${event.summary}` : ""}${event.source ? `｜來源：${event.source}` : ""}`).join("\n");
   const body = {
     model,
     messages: [
-      { role: "system", content: "請用繁體中文回答，清單中的英文標題或摘要也用繁體中文轉述。只能根據提供的事件清單回答，每個論點後面都要用 [編號] 引用。同一事件有多則報導時合併成一點，並一起引用其編號。沿用清單中的用詞，不得改變事件性質，也不得加入清單沒有的細節（例如罪名、人數、金額）。清單無法回答時，請直接說「站內資料沒有足夠資訊」，不得用自身知識補充或編造，不推測個人資料。以條列回答，最多 6 點，總長 300 字以內。" },
+      { role: "system", content: "請用繁體中文回答，清單中的英文標題或摘要也用繁體中文轉述。只能根據提供的事件清單回答，每個論點後面都要用 [編號] 引用。同一事件有多則報導時合併成一點，並一起引用其編號。沿用清單中的用詞，不得改變事件性質，也不得加入清單沒有的細節（例如罪名、人數、金額）。清單無法回答時，請直接說「站內資料沒有足夠資訊」，不得用自身知識補充或編造，不推測個人資料。來源標「官方」的是政府機關的第一手資料，有的話優先引用，並寫出機關名稱。以條列回答，最多 6 點，總長 300 字以內。" },
       { role: "user", content: `問題：${payload.question.trim()}\n\n${stats ? `${statsText(stats)}\n\n` : ""}站內事件清單${stats ? "（只列最相關的幾起）" : ""}：\n${eventList}` },
     ],
     max_tokens: 600,

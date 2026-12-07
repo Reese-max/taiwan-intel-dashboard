@@ -1,8 +1,8 @@
 import type { IntelEvent } from "../types/event";
 import { esc } from "../utils/escape";
-import type { AskPlan, AskStats } from "../search";
+import { isOfficialRecord, type AskPlan, type AskStats } from "../search";
 
-type AskEvent = { id: string; title: string; time?: string; place?: string; category?: string; summary?: string };
+type AskEvent = { id: string; title: string; time?: string; place?: string; category?: string; summary?: string; source?: string };
 type Turn = { question: string; events: IntelEvent[]; stats?: AskStats; fallback: boolean; reusedPrevious?: boolean; history: { question: string; answer: string }[]; status: "loading" | "success" | "error" | "empty"; answer?: string; error?: string };
 type Retrieval = { events: IntelEvent[]; stats?: AskStats; fallback: boolean; reusedPrevious?: boolean };
 type History = { question: string; answer: string }[];
@@ -31,7 +31,7 @@ function formatEventTime(value: string): string {
   return Number.isFinite(time) ? formatTaipei(time) : "時間未提供";
 }
 function toAskEvent(event: IntelEvent): AskEvent {
-  return { id: truncate(event.id, 120), title: truncate(event.title, 200), time: truncate(event.timestamp || "", 80), place: truncate(event.region || "", 80), category: truncate(event.category || "", 80), summary: truncate(event.summary || "", 300) };
+  return { id: truncate(event.id, 120), title: truncate(event.title, 200), time: truncate(event.timestamp || "", 80), place: truncate(event.region || "", 80), category: truncate(event.category || "", 80), summary: truncate(event.summary || "", 300), source: truncate(`${event.source?.name || ""}${event.source?.authority === "official" || isOfficialRecord(event) ? "（官方）" : ""}`, 80) };
 }
 
 function linkedText(text: string, events: AskEvent[], citations: Set<number>): string {
