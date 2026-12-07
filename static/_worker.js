@@ -134,8 +134,8 @@ async function checkAskLimits(request, env, prefix = "") {
         "Retry-After": String(Math.max(1, Math.ceil((nextMidnight - now) / 1000))),
       });
     }
-  } catch {
-    return json({ error: "問答功能暫時無法使用" }, 503, ASK_HEADERS);
+  } catch (err) {
+    return json({ error: "問答功能暫時無法使用", diag: String(err?.message ?? err).slice(0, 300) }, 503, ASK_HEADERS);
   }
 
   return null;
