@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAskAi, fetchAskPlan } from "../src/components/AskAi";
-import { askStats, groupNote, rankByAskPlan, withOfficialSlots } from "../src/search";
+import { askStats, groupNote, rankByAskPlan, withIncidentNeighbors, withOfficialSlots } from "../src/search";
+import { collapseSameIncident } from "../src/utils/collapse";
+import { NetworkIndex } from "../src/data/network";
 import type { CollapsedGroup } from "../src/utils/collapse";
 import type { IntelEvent } from "../src/types/event";
 
@@ -203,5 +205,30 @@ describe("問 AI 先請 AI 擬檢索條件", () => {
     expect(container.querySelectorAll(".ask-turn")).toHaveLength(0);
     expect(container.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("");
     expect(container.querySelector(".ask-composer button")?.getAttribute("aria-label")).not.toBe("停止回答");
+  });
+});
+
+describe("withIncidentNeighbors", () => {
+  const report = (id: string, title: string, timestamp: string, outlet: string) => ({ ...make(id, title, timestamp), scope: "domestic", region: "臺中市", source: { name: outlet, type: "manual", fetchedAt: "", datasetId: "tw-news" } }) as IntelEvent;
+  const netOf = (edges: [string, string][]) => new NetworkIndex({ nodes: [], edges: edges.map(([a, b]) => ({ a, b, type: "same-incident", weight: 0.9, why: "同案" })), stats: {}, clusters: [] } as never, { generatedAt: "2026-12-02T02:00:00Z", snapshotId: "t" });
+  const fire = report("f1", "台中火警三人受傷", "2026-12-01T03:00:00Z", "中央社");
+  const died = report("f2", "傷者今晨不治", "2026-12-02T01:00:00Z", "聯合報");
+  const other = report("o1", "台中倉庫火警", "2026-12-01T05:00:00Z", "自由時報");
+
+  it("補進沒寫到關鍵詞、但直接同案的報導，代表報導不變（Codex 例子）", () => {
+    const net = netOf([["f1", "f2"]]);
+    const groups = withIncidentNeighbors(collapseSameIncident([fire, other], net), [fire, died, other], net);
+    expect(groups.map((g) => g.representative.id)).toEqual(["f1", "o1"]);
+    expect(groupNote(groups[0])).toBe("2 則報導、2 家媒體；12/1～12/2；最新：傷者今晨不治（12/2）");
+  });
+
+  it("不會丟掉原本群組的成員，也不把別組的報導搶過來", () => {
+    const b = report("b", "火警延燒鄰房", "2026-12-01T04:00:00Z", "聯合報"), c = report("c", "消防局說明火警原因", "2026-12-01T06:00:00Z", "TVBS");
+    const net = netOf([["f1", "b"], ["f1", "c"], ["f1", "o1"]]);
+    const ranked = [{ representative: fire, members: [fire, b], sourceCount: 2, mediaCount: 2 }, { representative: other, members: [other], sourceCount: 1, mediaCount: 1 }] as CollapsedGroup[];
+    const groups = withIncidentNeighbors(ranked, [fire, b, c, other], net);
+    expect(groups[0].members.map((e) => e.id)).toEqual(expect.arrayContaining(["f1", "b"]));
+    expect(groups[0].members.map((e) => e.id)).not.toContain("o1");
+    expect(groups.map((g) => g.representative.id)).toEqual(["f1", "o1"]);
   });
 });
