@@ -241,6 +241,8 @@ describe("/api/ask", () => {
     expect((await worker.fetch(request({ question: "後來怎麼了？", events: withReports }), env)).status).toBe(200);
     const body = JSON.parse(String((upstream.mock.calls[0] as unknown as [string, RequestInit])[1].body));
     expect(body.messages.at(-1).content).toContain("｜報導概況：3 則報導、2 家媒體，含官方；12/2～12/4；最新：男子遭羈押（12/4）");
+    // 實測模型會把多則事件的媒體數相加（說 10 家，實際最相關的事件是 3 家）
+    expect(body.messages[0].content).toContain("不要把多則事件的媒體數相加");
     expect((await worker.fetch(request({ question: "q", events: [{ ...events[0], reports: "x".repeat(161) }] }), env)).status).toBe(400);
   });
 
