@@ -35,7 +35,8 @@ function toAskEvent(event: IntelEvent, note?: string): AskEvent {
 }
 
 function linkedText(text: string, events: AskEvent[], citations: Set<number>): string {
-  return esc(text).replace(/\[(\d+)\]/g, (_match, raw: string) => {
+  // 「[編號]」是模型照抄提示詞的佔位字，和無效編號一樣刪掉。
+  return esc(text).replace(/\[(\d+|編號)\]/g, (_match, raw: string) => {
     const number = Number(raw), event = events[number - 1];
     if (!Number.isSafeInteger(number) || !event) return "";
     citations.add(number);
