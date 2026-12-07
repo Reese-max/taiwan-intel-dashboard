@@ -22,7 +22,7 @@ import { renderTriageInbox } from "./components/TriageInbox";
 import { MapView, isMapDisplayable } from "./components/MapView";
 import type { IntelEvent, NewsAuthority, RiskLevel, Scope } from "./types/event";
 import { emptyListHint } from "./utils/emptyHint";
-import { applySearchSubnet, askStats, groupNote, rankByAskPlan, withOfficialSlots } from "./search";
+import { applySearchSubnet, askStats, completeIncidentGroups, groupNote, rankByAskPlan, withOfficialSlots } from "./search";
 import type { CollapsedGroup } from "./utils/collapse";
 import { createExternalNews } from "./components/ExternalNews";
 import { createAskAi, fetchAskPlan } from "./components/AskAi";
@@ -203,7 +203,8 @@ const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question
       const inCountyPlace = place ? mentions(inCounty) : inCounty;
       const countyMissed = Boolean(place) && !inCountyPlace.length;
       const inRegion = countyMissed ? mentions(scoped) : inCountyPlace;
-      const groups = collapseSameIncident(rankByAskPlan(applySearchSubnet(inRegion, askNetwork!, askFilters.query), plan.keywords, plan.region), askNetwork!);
+      const ranked = collapseSameIncident(rankByAskPlan(applySearchSubnet(inRegion, askNetwork!, askFilters.query), plan.keywords, plan.region), askNetwork!);
+      const groups = completeIncidentGroups(ranked, inRegion, askNetwork!);
       const events = withOfficialSlots(groups.map((group) => group.representative));
       return { events, notes: notesFor(groups, events), stats: askStats(groups, scoped, { days: plan.days ?? askFilters.sinceDays ?? null, region: plan.place ? `${countyMissed ? "" : plan.region ?? ""}${plan.place}` : plan.region, terms: plan.keywords }, allAskEvents) };
     };
@@ -212,9 +213,11 @@ const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question
     const result = planned.events.length || !plan.highRisk ? planned : byPlan(false);
     if (result.events.length) return { ...result, fallback: false };
   }
-  const groups = collapseSameIncident(applySearchSubnet(filterEvents(allAskEvents, { ...askFilters, query: question }), askNetwork, question), askNetwork);
+  // AI 沒擬出條件時用整句比對；問題裡的時間（如「今天」）和畫面時間範圍對不上，不附統計，免得數字與期間不符。
+  const pool = filterEvents(allAskEvents, { ...askFilters, query: "" });
+  const groups = completeIncidentGroups(collapseSameIncident(applySearchSubnet(filterEvents(allAskEvents, { ...askFilters, query: question }), askNetwork, question), askNetwork), pool, askNetwork);
   const matched = withOfficialSlots(groups.map((group) => group.representative));
-  if (matched.length) return { events: matched, notes: notesFor(groups, matched), stats: askStats(groups, filterEvents(allAskEvents, { ...askFilters, query: "" }), { days: askFilters.sinceDays ?? null, region: null, terms: [question] }, allAskEvents), fallback: false };
+  if (matched.length) return { events: matched, notes: notesFor(groups, matched), fallback: false };
   if (previousEvents?.length) return { events: previousEvents, fallback: true, reusedPrevious: true };
   return { events: visibleAskEvents.slice(0, 20), fallback: visibleAskEvents.length > 0 };
 }, () => mobileMedia.matches, fetchAskPlan);

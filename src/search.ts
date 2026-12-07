@@ -2,7 +2,7 @@ import type { IntelEvent } from "./types/event";
 import type { NetworkIndex } from "./data/network";
 import { fold, parseSearchQuery, searchMismatch } from "./search-query";
 import { titleBigrams, titleSimilarity } from "./utils/title";
-import type { CollapsedGroup } from "./utils/collapse";
+import { collapseSameIncident, type CollapsedGroup } from "./utils/collapse";
 import { isReferenceDatasetEvent } from "./data/reference-datasets";
 
 // 資料量測：同事件強度 1.5 多為同一案的不同報導，1.2–1.4 多為同城同類的別案，只帶前者與人工後續報導。
@@ -115,6 +115,21 @@ export function withOfficialSlots(events: IntelEvent[], limit = 20, reserve = 5)
   // 從排名最後的新聞開始讓位，已入選的官方資料不動。
   for (let i = top.length - 1, drop = extra.length; i >= 0 && drop > 0; i--) if (!isOfficialRecord(top[i])) { top.splice(i, 1); drop--; }
   return [...top, ...extra];
+}
+
+/** 同案報導沒寫到 AI 擬的關鍵詞時會在合併前被濾掉，報導概況因此少算，同一事件還會拆成好幾則送出。
+ *  改用 pool 裡的完整群組，代表報導仍用關鍵詞排序選出的那則，同一群組只留排序最前的一組。 */
+export function completeIncidentGroups(ranked: CollapsedGroup[], pool: IntelEvent[], net: NetworkIndex): CollapsedGroup[] {
+  const fullOf = new Map<string, CollapsedGroup>();
+  for (const group of collapseSameIncident(pool, net)) for (const member of group.members) fullOf.set(member.id, group);
+  const seen = new Set<CollapsedGroup>();
+  return ranked.flatMap((group) => {
+    const full = fullOf.get(group.representative.id);
+    if (!full) return [group];
+    if (seen.has(full)) return [];
+    seen.add(full);
+    return [{ ...full, representative: group.representative }];
+  });
 }
 
 const monthDay = (timestamp: string) => { const day = taiwanDay(timestamp); return `${Number(day.slice(5, 7))}/${Number(day.slice(8))}`; };
