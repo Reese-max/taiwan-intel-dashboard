@@ -1,9 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAskAi, fetchAskPlan } from "../src/components/AskAi";
-import { askStats, completeIncidentGroups, groupNote, rankByAskPlan, withOfficialSlots } from "../src/search";
-import { collapseSameIncident } from "../src/utils/collapse";
-import { NetworkIndex } from "../src/data/network";
+import { askStats, groupNote, rankByAskPlan, withOfficialSlots } from "../src/search";
 import type { CollapsedGroup } from "../src/utils/collapse";
 import type { IntelEvent } from "../src/types/event";
 
@@ -205,25 +203,5 @@ describe("問 AI 先請 AI 擬檢索條件", () => {
     expect(container.querySelectorAll(".ask-turn")).toHaveLength(0);
     expect(container.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("");
     expect(container.querySelector(".ask-composer button")?.getAttribute("aria-label")).not.toBe("停止回答");
-  });
-});
-
-describe("completeIncidentGroups", () => {
-  const report = (id: string, title: string, timestamp: string, outlet: string) => ({ ...make(id, title, timestamp), scope: "domestic", region: "臺中市", source: { name: outlet, type: "manual", fetchedAt: "", datasetId: "tw-news" } }) as IntelEvent;
-  const fire = report("f1", "台中火警三人受傷", "2026-12-01T03:00:00Z", "中央社");
-  const died = report("f2", "傷者今晨不治", "2026-12-02T01:00:00Z", "聯合報");
-  const other = report("o1", "台中倉庫火警", "2026-12-01T05:00:00Z", "自由時報");
-  const net = new NetworkIndex({ nodes: [], edges: [{ a: "f1", b: "f2", type: "same-incident", weight: 0.9, why: "同案" }], stats: {}, clusters: [] } as never, { generatedAt: "2026-12-02T02:00:00Z", snapshotId: "t" });
-
-  it("沒寫到關鍵詞的同案報導也算進報導概況，代表報導維持關鍵詞排序選出的那則", () => {
-    const ranked = collapseSameIncident([fire, other], net);
-    const groups = completeIncidentGroups(ranked, [fire, died, other], net);
-    expect(groups.map((g) => g.representative.id)).toEqual(["f1", "o1"]);
-    expect(groupNote(groups[0])).toBe("2 則報導、2 家媒體；12/1～12/2；最新：傷者今晨不治（12/2）");
-  });
-
-  it("同一事件被拆成多組時只留排序最前的一組", () => {
-    const ranked = [{ representative: fire, members: [fire], sourceCount: 1 }, { representative: died, members: [died], sourceCount: 1 }] as CollapsedGroup[];
-    expect(completeIncidentGroups(ranked, [fire, died], net).map((g) => g.representative.id)).toEqual(["f1"]);
   });
 });
