@@ -59,6 +59,12 @@ describe("askStats", () => {
     });
   });
 
+  it("畫面已篩選（例如只看臺北市）時，每日是否列入依全站收錄量判斷，比例分母用篩選後的量", () => {
+    const taipei = [...Array.from({ length: 20 }, (_, i) => at(`t1-${i}`, "2026-11-30T17:00:00Z")), ...Array.from({ length: 30 }, (_, i) => at(`t2-${i}`, "2026-12-02T03:00:00Z"))];
+    const stats = askStats([group(at("a", "2026-12-02T03:00:00Z"))], taipei, { days: 7, region: null, terms: [] }, [...taipei, ...pool]);
+    expect(stats.byDay).toEqual([{ day: "2026-12-01", count: 0, total: 20 }, { day: "2026-12-02", count: 1, total: 30 }]);
+  });
+
   it("參考資料（例如犯罪資料統計週報）不算事件，也不算進每日收錄量", () => {
     const weekly = { ...at("w", "2026-12-02T03:00:00Z"), source: { name: "警政署", type: "manual", fetchedAt: "", datasetId: "13166" } } as IntelEvent;
     const stats = askStats([group(weekly), group(at("a", "2026-12-02T03:00:00Z"))], [...pool, weekly], { days: 7, region: null, terms: [] });
@@ -85,6 +91,12 @@ describe("withOfficialSlots", () => {
     const out = withOfficialSlots(ranked);
     expect(out).toHaveLength(20);
     expect(out.map(e => e.id)).toEqual([...ranked.slice(0, 15), ...ranked.slice(18, 23)].map(e => e.id));
+  });
+
+  it("明確標為官方的新聞稿（authority: official）也算官方資料", () => {
+    const release = { ...news(99), id: "gov", source: { name: "內政部", type: "manual", fetchedAt: "", datasetId: "tw-news", authority: "official" } } as IntelEvent;
+    const out = withOfficialSlots([...Array.from({ length: 25 }, (_, i) => news(i)), release]);
+    expect(out.at(-1)!.id).toBe("gov");
   });
 
   it("前 20 名已有足夠官方資料或沒有官方資料時，維持原排序", () => {
