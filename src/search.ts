@@ -34,7 +34,7 @@ export function applySearchSubnet(events: IntelEvent[], net: NetworkIndex, query
 }
 
 /** 問 AI 由模型擬的檢索條件（/api/ask-plan）。 */
-export interface AskPlan { keywords: string[]; region: string | null; days: number | null; highRisk: boolean }
+export interface AskPlan { keywords: string[]; region: string | null; place?: string | null; days: number | null; highRisk: boolean }
 
 // 幾乎每則新聞都有的詞，計分只會把無關事件排到前面。
 const ASK_GENERIC_TERMS = new Set(["警方", "警察", "民眾", "案件", "事件", "新聞", "手法", "相關", "發生"]);
