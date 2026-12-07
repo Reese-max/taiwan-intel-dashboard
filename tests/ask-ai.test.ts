@@ -14,6 +14,8 @@ describe("問 AI 純函式", () => {
     expect(rendered.answerHtml).toContain("<ul><li>項目");
     expect(rendered.answerHtml).not.toContain("[9]");
     expect(rendered.answerHtml).not.toContain("[0]");
+    // 實測模型會照抄提示詞裡的佔位字「[編號]」
+    expect(renderAskAnswer("占比 0.4%。[編號][編號]結尾", events).answerHtml).not.toContain("編號");
     expect(rendered.answerHtml).not.toContain("<img");
     expect(rendered.citations).toEqual([1, 2]);
   });
