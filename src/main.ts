@@ -203,7 +203,9 @@ const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question
       const inCountyPlace = place ? mentions(inCounty) : inCounty;
       const countyMissed = Boolean(place) && !inCountyPlace.length;
       const inRegion = countyMissed ? mentions(scoped) : inCountyPlace;
-      const groups = withIncidentNeighbors(collapseSameIncident(rankByAskPlan(applySearchSubnet(inRegion, askNetwork!, askFilters.query), plan.keywords, plan.region), askNetwork!), inRegion, askNetwork!);
+      // 補同案報導時也要套畫面搜尋的條件（例如「今天 火警」的時間），所以用搜尋後的結果當範圍。
+      const searched = applySearchSubnet(inRegion, askNetwork!, askFilters.query);
+      const groups = withIncidentNeighbors(collapseSameIncident(rankByAskPlan(searched, plan.keywords, plan.region), askNetwork!), searched, askNetwork!);
       const events = withOfficialSlots(groups.map((group) => group.representative));
       return { events, notes: notesFor(groups, events), stats: askStats(groups, scoped, { days: plan.days ?? askFilters.sinceDays ?? null, region: plan.place ? `${countyMissed ? "" : plan.region ?? ""}${plan.place}` : plan.region, terms: plan.keywords }, allAskEvents) };
     };
