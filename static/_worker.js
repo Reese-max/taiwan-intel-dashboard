@@ -76,17 +76,20 @@ function validStats(stats) {
     Array.isArray(stats.byDay) && stats.byDay.length <= 31 && stats.byDay.every(item => item && /^\d{4}-\d{2}-\d{2}$/.test(item.day) && count(item.count) && count(item.total));
 }
 
+const md = (day) => `${Number(day.slice(5, 7))}/${Number(day.slice(8))}`;
 function statsText(stats) {
   const scope = [stats.terms.length ? `關鍵詞：${stats.terms.join("、")}` : "", stats.region ? `地區：${stats.region}` : "", stats.days ? `近 ${stats.days} 天` : ""].filter(Boolean).join("；");
   return [
     `站內統計（系統從站內現有資料計算，同一事件的多則報導已合併）${scope ? `，條件：${scope}` : ""}`,
     // 一般新聞只保留約 5 天，問「這個月」時要讓模型知道數字只涵蓋較短的期間；只差一兩天（問一週、有 5–6 天）不提，免得每題開頭都在道歉。
     // 總數另含更早零星的官方公告（byDay 只列收錄量夠的日子），所以不能說總數只代表這幾天。
-    stats.days && stats.byDay.length && stats.byDay.length < stats.days - 2 ? `注意：站內新聞只保留 ${Number(stats.byDay[0].day.slice(5, 7))}/${Number(stats.byDay[0].day.slice(8))} 起的 ${stats.byDay.length} 天，不足所問的 ${stats.days} 天；更早的只有零星官方公告，所以總數會比實際少` : "",
+    stats.days && stats.byDay.length && stats.byDay.length < stats.days - 2 ? `注意：站內新聞只保留 ${md(stats.byDay[0].day)} 起的 ${stats.byDay.length} 天，不足所問的 ${stats.days} 天；更早的只有零星官方公告，所以總數會比實際少` : "",
+    // 實測沒給期間時，模型會從「近 7 天」自己推出不存在的日期（如 12/8）。
+    stats.byDay.length ? `每日統計期間：${md(stats.byDay[0].day)}～${md(stats.byDay.at(-1).day)}` : "",
     `符合事件 ${stats.incidents} 起（報導 ${stats.reports} 則）`,
     stats.byRegion.length ? `地區分布（起）：${stats.byRegion.map(item => `${item.name === "全國" ? "全國（未標縣市，不是縣市）" : item.name} ${item.count}`).join("、")}` : "",
     // 比例先算好：讓模型自己抄大數字或做除法會抄錯（實測把 951 寫成 95）。
-    stats.byDay.length ? `每日符合報導數（占當日站內收錄報導的比例）：${stats.byDay.map(item => `${Number(item.day.slice(5, 7))}/${Number(item.day.slice(8))} ${item.count} 則（${item.total ? (item.count / item.total * 100).toFixed(1) : "0.0"}%）`).join("、")}` : "",
+    stats.byDay.length ? `每日符合報導數（占當日站內收錄報導的比例）：${stats.byDay.map(item => `${md(item.day)} ${item.count} 則（${item.total ? (item.count / item.total * 100).toFixed(1) : "0.0"}%）`).join("、")}` : "",
   ].filter(Boolean).join("\n");
 }
 
@@ -168,7 +171,7 @@ async function ask(request, env) {
     stream: streaming,
     ...(/minimax/i.test(base) && !/^minimax-m3\.1-flash/i.test(model) ? { thinking: { type: "disabled" } } : {}),
   };
-  if (stats) body.messages[0].content += "問到數量、地區分布或增減時，只能用「站內統計」的數字，不要自己數事件清單，也不要自己計算比例；統計數字後面不加 [ ] 引用。要說明這是站內收錄的新聞與公告數量，不是官方案件統計。統計有「注意」說明涵蓋期間較短時，要在回答開頭說明實際涵蓋的日期。每天收錄的總量不同，比較增減要看每日的百分比，不能只比筆數。";
+  if (stats) body.messages[0].content += "問到數量、地區分布或增減時，只能用「站內統計」的數字，不要自己數事件清單，也不要自己計算比例或推算日期，提到期間就用統計的「每日統計期間」；統計數字後面不加 [ ] 引用。要說明這是站內收錄的新聞與公告數量，不是官方案件統計。統計有「注意」說明涵蓋期間較短時，要在回答開頭說明實際涵蓋的日期。每天收錄的總量不同，比較增減要看每日的百分比，不能只比筆數。";
   body.messages[0].content += "\u5148\u524d\u7684\u5c0d\u8a71\u53ea\u7528\u4f86\u7406\u89e3\u8ffd\u554f\u6307\u7684\u662f\u4ec0\u9ebc\uff1b\u56de\u7b54\u5167\u5bb9\u4ecd\u53ea\u80fd\u6839\u64da\u672c\u6b21\u63d0\u4f9b\u7684\u4e8b\u4ef6\u6e05\u55ae\uff0c\u5f15\u7528\u7de8\u865f\u4e5f\u53ea\u5c0d\u61c9\u672c\u6b21\u6e05\u55ae\u3002";
   body.messages.splice(1, 0, ...(payload.history || []).flatMap(turn => [
     { role: "user", content: turn.question },
