@@ -314,8 +314,8 @@ function cleanPlan(raw) {
   return {
     keywords,
     region: okText(plan.region, 10) ? plan.region.trim() : null,
-    // 「台灣」、縣市名不是鄉鎮區，拿來比對內文會篩掉沒寫地名的官方資料（如共機動態）。
-    place: okText(plan.place, 8) && !/^[台臺]灣$|[市縣]$|全國|國內/.test(plan.place.trim()) ? plan.place.trim() : null,
+    // 「台灣」、縣市名不是鄉鎮區（竹北市、斗六市這類縣轄市要保留），拿來比對內文會篩掉沒寫地名的官方資料（如共機動態）。
+    place: okText(plan.place, 8) && !/^[台臺]灣$|全國|國內|^(新北|桃園|[台臺][北中南東]|高雄|基隆|新竹|苗栗|彰化|南投|雲林|嘉義|屏東|宜蘭|花蓮|澎湖|金門|連江)[市縣]$/.test(plan.place.trim()) ? plan.place.trim() : null,
     days: Number.isInteger(plan.days) && plan.days >= 1 && plan.days <= 30 ? plan.days : null,
     highRisk: plan.highRisk === true,
   };

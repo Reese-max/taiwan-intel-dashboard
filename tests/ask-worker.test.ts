@@ -432,6 +432,12 @@ describe("/api/ask-plan", () => {
     expect((await response.json()).place).toBeNull();
   });
 
+  it.each(["竹北市", "斗六市", "頭份"])("縣轄市與鄉鎮（%s）保留", async (place) => {
+    planReply(`{"keywords":[],"region":"新竹縣","place":"${place}","days":null,"highRisk":false}`);
+    const response = await worker.fetch(planRequest({ question: `問題${place}` }), env);
+    expect((await response.json()).place).toBe(place);
+  });
+
   it("上游回非 JSON 時回 502", async () => {
     planReply("我不知道");
     const response = await worker.fetch(planRequest({ question: "問題" }), env);

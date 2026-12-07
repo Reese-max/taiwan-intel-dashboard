@@ -318,6 +318,7 @@ describe("主程式整合回歸", () => {
     const sent = JSON.parse(String(askFetch.mock.calls.find(([url]) => String(url) === "/api/ask")?.[1]?.body));
     expect(sent.events.map((e: { id: string }) => e.id)).toEqual(["甲"]);
     expect(sent.events[0].reports).toMatch(/則報導/);
+    expect(sent.stats.region).toBe("竹圍");
   });
   it.each([
     [7, ["甲", "乙"]],
