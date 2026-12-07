@@ -299,6 +299,44 @@ describe("主程式整合回歸", () => {
     const sent = JSON.parse(String(askFetch.mock.calls.find(([url]) => String(url) === "/api/ask")?.[1]?.body));
     expect(sent.events.map((e: { id: string }) => e.id)).toEqual(["甲"]);
     expect(sent.stats.region).toBe("新北市板橋");
+    expect(sent.events[0].reports).toMatch(/^\d+ 則報導、\d+ 家媒體；\d+\/\d+$/);
+  });
+  it("AI 擬不出條件時用整句比對，不附統計（問題的時間範圍與畫面不同）", async () => {
+    h.events = h.events.map((e) => ({ ...e, title: "今天火災事件" }));
+    await import("../src/main");
+    await vi.waitFor(() => expect(document.querySelector("#eventlist")?.textContent).toContain("今天火災事件"));
+    const askFetch = vi.fn(async (url: unknown, _init?: RequestInit) => String(url) === "/api/ask-plan"
+      ? new Response("{}", { status: 502 })
+      : new Response(JSON.stringify({ answer: "火災 [1]", citations: [1] })));
+    vi.stubGlobal("fetch", askFetch);
+    document.querySelector<HTMLButtonElement>("#desktop-ask-trigger")!.click();
+    const panel = document.querySelector<HTMLElement>("#ask-panel")!;
+    panel.querySelector<HTMLTextAreaElement>("textarea")!.value = "火災";
+    panel.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(askFetch.mock.calls.some(([url]) => String(url) === "/api/ask")).toBe(true));
+    const sent = JSON.parse(String(askFetch.mock.calls.find(([url]) => String(url) === "/api/ask")?.[1]?.body));
+    expect(sent.events.length).toBeGreaterThan(0);
+    expect(sent.stats).toBeUndefined();
+  });
+
+  it("AI 猜錯縣市時（竹圍被猜成新竹市），改在全部範圍找提到地名的事件", async () => {
+    h.events = h.events.map((e) => ({ ...e, region: "桃園市", title: "竹圍福海宮槍擊案" }));
+    h.events.push({ ...h.events[0], id: "乙", region: "新竹市", title: "新竹車禍事件" });
+    await import("../src/main");
+    await vi.waitFor(() => expect(document.querySelector("#eventlist")?.textContent).toContain("新竹車禍事件"));
+    const askFetch = vi.fn(async (url: unknown, _init?: RequestInit) => String(url) === "/api/ask-plan"
+      ? new Response(JSON.stringify({ keywords: ["槍擊"], region: "新竹市", place: "竹圍", days: null, highRisk: false }))
+      : new Response(JSON.stringify({ answer: "竹圍 [1]", citations: [1] })));
+    vi.stubGlobal("fetch", askFetch);
+    document.querySelector<HTMLButtonElement>("#desktop-ask-trigger")!.click();
+    const panel = document.querySelector<HTMLElement>("#ask-panel")!;
+    panel.querySelector<HTMLTextAreaElement>("textarea")!.value = "竹圍福海宮槍擊案後來怎麼了";
+    panel.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(askFetch.mock.calls.some(([url]) => String(url) === "/api/ask")).toBe(true));
+    const sent = JSON.parse(String(askFetch.mock.calls.find(([url]) => String(url) === "/api/ask")?.[1]?.body));
+    expect(sent.events.map((e: { id: string }) => e.id)).toEqual(["甲"]);
+    expect(sent.events[0].reports).toMatch(/則報導/);
+    expect(sent.stats.region).toBe("竹圍");
   });
   it.each([
     [7, ["甲", "乙"]],

@@ -116,3 +116,20 @@ export function withOfficialSlots(events: IntelEvent[], limit = 20, reserve = 5)
   for (let i = top.length - 1, drop = extra.length; i >= 0 && drop > 0; i--) if (!isOfficialRecord(top[i])) { top.splice(i, 1); drop--; }
   return [...top, ...extra];
 }
+
+const monthDay = (timestamp: string) => { const day = taiwanDay(timestamp); return `${Number(day.slice(5, 7))}/${Number(day.slice(8))}`; };
+
+/** 同一事件合併後的報導概況：AI 只看得到代表報導，靠這行才能回答「後來怎麼了」「是真的嗎」。 */
+export function groupNote(group: CollapsedGroup): string {
+  const members = group.members.filter((e) => Number.isFinite(Date.parse(e.timestamp))).sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
+  if (!members.length) return "";
+  const official = group.members.some((e) => e.source?.authority === "official" || isOfficialRecord(e));
+  const first = monthDay(members[0].timestamp), latest = members[members.length - 1];
+  const span = first === monthDay(latest.timestamp) ? first : `${first}～${monthDay(latest.timestamp)}`;
+  const newer = latest.id !== group.representative.id && latest.title !== group.representative.title ? `；最新：${latest.title.slice(0, 60)}（${monthDay(latest.timestamp)}）` : "";
+  // 全是機關公告（氣象署特報、協尋名單…）時不是「媒體報導」，AI 會照抄成「1 家媒體報導」。
+  if (group.members.every((e) => e.source?.authority === "official" || isOfficialRecord(e))) return `${group.members.length} 則官方公告；${span}${newer}`;
+  // 媒體數只有國內事件會算；不明時不寫，免得 AI 把多家報導說成單一來源。
+  const media = group.mediaCount ?? (group.members.length === 1 ? 1 : null);
+  return `${group.members.length} 則報導${media ? `、${media} 家媒體` : ""}${official ? "，含官方" : ""}；${span}${newer}`;
+}

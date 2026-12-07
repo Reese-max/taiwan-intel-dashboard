@@ -22,7 +22,8 @@ import { renderTriageInbox } from "./components/TriageInbox";
 import { MapView, isMapDisplayable } from "./components/MapView";
 import type { IntelEvent, NewsAuthority, RiskLevel, Scope } from "./types/event";
 import { emptyListHint } from "./utils/emptyHint";
-import { applySearchSubnet, askStats, rankByAskPlan, withOfficialSlots } from "./search";
+import { applySearchSubnet, askStats, groupNote, rankByAskPlan, withOfficialSlots } from "./search";
+import type { CollapsedGroup } from "./utils/collapse";
 import { createExternalNews } from "./components/ExternalNews";
 import { createAskAi, fetchAskPlan } from "./components/AskAi";
 import { icon } from "./components/icons";
@@ -179,6 +180,10 @@ let visibleAskEvents: IntelEvent[] = [];
 let allAskEvents: IntelEvent[] = [];
 let askNetwork: NetworkIndex | null = null;
 let askFilters = getState();
+const notesFor = (groups: CollapsedGroup[], events: IntelEvent[]) => {
+  const ids = new Set(events.map((event) => event.id));
+  return Object.fromEntries(groups.filter((group) => ids.has(group.representative.id)).map((group) => [group.representative.id, groupNote(group)]));
+};
 const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question, previousEvents, plan) => {
   if (!askNetwork) return { events: [], fallback: false };
   if (plan && (plan.keywords.length || plan.region || plan.place || plan.days || plan.highRisk)) {
@@ -193,18 +198,24 @@ const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question
       const inCounty = plan.region ? filterEvents(scoped, { region: plan.region }) : scoped;
       // 事件的地區只到縣市，問鄉鎮區（如「板橋」）時要內文提到該地名才算。
       const place = plan.place?.replace(/臺/g, "台");
-      const inRegion = place ? inCounty.filter((e) => `${e.title}${e.summary || ""}`.replace(/臺/g, "台").includes(place)) : inCounty;
+      const mentions = (list: IntelEvent[]) => list.filter((e) => `${e.title}${e.summary || ""}`.replace(/臺/g, "台").includes(place!));
+      // 地名比 AI 猜的縣市可靠（例如竹圍被猜成新竹市），該縣市內找不到就改在全部範圍找地名。
+      const inCountyPlace = place ? mentions(inCounty) : inCounty;
+      const countyMissed = Boolean(place) && !inCountyPlace.length;
+      const inRegion = countyMissed ? mentions(scoped) : inCountyPlace;
       const groups = collapseSameIncident(rankByAskPlan(applySearchSubnet(inRegion, askNetwork!, askFilters.query), plan.keywords, plan.region), askNetwork!);
-      return { events: withOfficialSlots(groups.map((group) => group.representative)), stats: askStats(groups, scoped, { days: plan.days ?? askFilters.sinceDays ?? null, region: plan.place ? `${plan.region ?? ""}${plan.place}` : plan.region, terms: plan.keywords }, allAskEvents) };
+      const events = withOfficialSlots(groups.map((group) => group.representative));
+      return { events, notes: notesFor(groups, events), stats: askStats(groups, scoped, { days: plan.days ?? askFilters.sinceDays ?? null, region: plan.place ? `${countyMissed ? "" : plan.region ?? ""}${plan.place}` : plan.region, terms: plan.keywords }, allAskEvents) };
     };
     // 高風險只看官方來源，AI 誤判成高風險時會篩到幾乎沒有，所以找不到就拿掉這個條件再找一次。
     const planned = byPlan(plan.highRisk);
     const result = planned.events.length || !plan.highRisk ? planned : byPlan(false);
     if (result.events.length) return { ...result, fallback: false };
   }
+  // AI 沒擬出條件時用整句比對；問題裡的時間（如「今天」）和畫面時間範圍對不上，不附統計，免得數字與期間不符。
   const groups = collapseSameIncident(applySearchSubnet(filterEvents(allAskEvents, { ...askFilters, query: question }), askNetwork, question), askNetwork);
   const matched = withOfficialSlots(groups.map((group) => group.representative));
-  if (matched.length) return { events: matched, stats: askStats(groups, filterEvents(allAskEvents, { ...askFilters, query: "" }), { days: askFilters.sinceDays ?? null, region: null, terms: [question] }, allAskEvents), fallback: false };
+  if (matched.length) return { events: matched, notes: notesFor(groups, matched), fallback: false };
   if (previousEvents?.length) return { events: previousEvents, fallback: true, reusedPrevious: true };
   return { events: visibleAskEvents.slice(0, 20), fallback: visibleAskEvents.length > 0 };
 }, () => mobileMedia.matches, fetchAskPlan);

@@ -231,8 +231,19 @@ describe("/api/ask", () => {
     expect((await worker.fetch(request({ question: "最近有地震嗎？", events: official }), env)).status).toBe(200);
     const body = JSON.parse(String((upstream.mock.calls[0] as unknown as [string, RequestInit])[1].body));
     expect(body.messages.at(-1).content).toContain("｜來源：中央氣象署（官方）");
+    expect(body.messages[0].content).toContain("只有單一媒體且無官方來源時要提醒尚待證實");
     expect(body.messages[0].content).toContain("有的話優先引用，並寫出機關名稱");
     expect((await worker.fetch(request({ question: "q", events: [{ ...events[0], source: "x".repeat(81) }] }), env)).status).toBe(400);
+  });
+
+  it("事件附報導概況，供回答後續發展與可信度", async () => {
+    const withReports = [{ ...events[0], reports: "3 則報導、2 家媒體，含官方；12/2～12/4；最新：男子遭羈押（12/4）" }];
+    expect((await worker.fetch(request({ question: "後來怎麼了？", events: withReports }), env)).status).toBe(200);
+    const body = JSON.parse(String((upstream.mock.calls[0] as unknown as [string, RequestInit])[1].body));
+    expect(body.messages.at(-1).content).toContain("｜報導概況：3 則報導、2 家媒體，含官方；12/2～12/4；最新：男子遭羈押（12/4）");
+    // 實測模型會把多則事件的媒體數相加（說 10 家，實際最相關的事件是 3 家）
+    expect(body.messages[0].content).toContain("不要把多則事件的媒體數相加");
+    expect((await worker.fetch(request({ question: "q", events: [{ ...events[0], reports: "x".repeat(161) }] }), env)).status).toBe(400);
   });
 
   it("把站內統計放進問題，並要求數量只能用統計數字", async () => {
@@ -413,6 +424,18 @@ describe("/api/ask-plan", () => {
     planReply('{"keywords":"詐騙","region":"' + "很長的地區名稱".repeat(3) + '","place":"很長很長的地標名稱啊","days":365,"highRisk":"yes"}');
     const response = await worker.fetch(planRequest({ question: "問題" }), env);
     expect(await response.json()).toEqual({ keywords: [], region: null, place: null, days: null, highRisk: false });
+  });
+
+  it.each(["台灣", "臺灣", "新北市", "全國"])("place 是「%s」這種非鄉鎮區名稱時改成 null", async (place) => {
+    planReply(`{"keywords":["共機"],"region":null,"place":"${place}","days":7,"highRisk":false}`);
+    const response = await worker.fetch(planRequest({ question: `問題${place}` }), env);
+    expect((await response.json()).place).toBeNull();
+  });
+
+  it.each(["竹北市", "斗六市", "頭份"])("縣轄市與鄉鎮（%s）保留", async (place) => {
+    planReply(`{"keywords":[],"region":"新竹縣","place":"${place}","days":null,"highRisk":false}`);
+    const response = await worker.fetch(planRequest({ question: `問題${place}` }), env);
+    expect((await response.json()).place).toBe(place);
   });
 
   it("上游回非 JSON 時回 502", async () => {

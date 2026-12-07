@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAskAi, fetchAskPlan } from "../src/components/AskAi";
-import { askStats, rankByAskPlan, withOfficialSlots } from "../src/search";
+import { askStats, groupNote, rankByAskPlan, withOfficialSlots } from "../src/search";
 import type { CollapsedGroup } from "../src/utils/collapse";
 import type { IntelEvent } from "../src/types/event";
 
@@ -104,6 +104,32 @@ describe("withOfficialSlots", () => {
     expect(withOfficialSlots(ranked)).toEqual(ranked.slice(0, 20));
     const mixed = [missing(0), missing(1), missing(2), missing(3), missing(4), ...ranked, missing(5)];
     expect(withOfficialSlots(mixed)).toEqual(mixed.slice(0, 20));
+  });
+});
+
+describe("groupNote", () => {
+  const report = (id: string, title: string, timestamp: string, authority?: "official") => ({ ...make(id, title, timestamp), source: { name: "媒體", type: "manual", fetchedAt: "", datasetId: "tw-news", ...(authority ? { authority } : {}) } }) as IntelEvent;
+
+  it("寫出報導數、媒體數、官方、日期範圍與最新進展（台灣時間）", () => {
+    const first = report("a", "男子酒駕撞死店員", "2026-12-01T20:00:00Z");
+    const latest = report("c", "酒駕撞死店員案 男子遭羈押", "2026-12-04T03:00:00Z", "official");
+    const group = { representative: first, members: [latest, first, report("b", "酒駕撞死店員 家屬悲痛", "2026-12-03T03:00:00Z")], sourceCount: 3, mediaCount: 2 } as CollapsedGroup;
+    expect(groupNote(group)).toBe("3 則報導、2 家媒體，含官方；12/2～12/4；最新：酒駕撞死店員案 男子遭羈押（12/4）");
+  });
+
+  it("單一報導只寫一天，不寫最新進展", () => {
+    const only = report("x", "火警", "2026-12-02T03:00:00Z");
+    expect(groupNote({ representative: only, members: [only], sourceCount: 1 } as CollapsedGroup)).toBe("1 則報導、1 家媒體；12/2");
+  });
+
+  it("只有官方公告（例如氣象署特報）時寫官方公告，不寫成媒體", () => {
+    const warning = { ...make("w", "濃霧特報", "2026-12-06T19:05:00Z"), source: { name: "中央氣象署", type: "manual", fetchedAt: "", datasetId: "W-C0033-001" } } as IntelEvent;
+    expect(groupNote({ representative: warning, members: [warning], sourceCount: 1, mediaCount: 1 } as CollapsedGroup)).toBe("1 則官方公告；12/7");
+  });
+
+  it("媒體數不明（國際事件）時不寫媒體數，不能當成只有 1 家", () => {
+    const a = report("a", "Strike", "2026-12-02T03:00:00Z"), b = report("b", "Strike update", "2026-12-03T03:00:00Z");
+    expect(groupNote({ representative: a, members: [a, b], sourceCount: 2 } as CollapsedGroup)).toBe("2 則報導；12/2～12/3；最新：Strike update（12/3）");
   });
 });
 

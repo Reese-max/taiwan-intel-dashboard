@@ -58,7 +58,7 @@ function validAskPayload(value) {
     if (!event || typeof event !== "object" || Array.isArray(event)) return false;
     if (typeof event.id !== "string" || !textLength(event.id) || textLength(event.id) > 120) return false;
     if (typeof event.title !== "string" || !textLength(event.title) || textLength(event.title) > 200) return false;
-    return [["time", 80], ["place", 80], ["category", 80], ["summary", 300], ["source", 80]].every(([key, max]) =>
+    return [["time", 80], ["place", 80], ["category", 80], ["summary", 300], ["source", 80], ["reports", 160]].every(([key, max]) =>
       event[key] === undefined || (typeof event[key] === "string" && textLength(event[key]) <= max));
   });
 }
@@ -159,11 +159,11 @@ async function ask(request, env) {
   const streaming = payload.stream === true;
   const model = env.LLM_MODEL || "MiniMax-M3";
   const base = (env.LLM_BASE_URL || "https://api.minimax.io/v1").replace(/\/$/, "");
-  const eventList = events.map((event, index) => `${index + 1}. ${event.title}${event.time ? `｜時間：${event.time}` : ""}${event.place ? `｜地點：${event.place}` : ""}${event.category ? `｜類別：${event.category}` : ""}${event.summary ? `｜摘要：${event.summary}` : ""}${event.source ? `｜來源：${event.source}` : ""}`).join("\n");
+  const eventList = events.map((event, index) => `${index + 1}. ${event.title}${event.time ? `｜時間：${event.time}` : ""}${event.place ? `｜地點：${event.place}` : ""}${event.category ? `｜類別：${event.category}` : ""}${event.summary ? `｜摘要：${event.summary}` : ""}${event.source ? `｜來源：${event.source}` : ""}${event.reports ? `｜報導概況：${event.reports}` : ""}`).join("\n");
   const body = {
     model,
     messages: [
-      { role: "system", content: "請用繁體中文回答，清單中的英文標題或摘要也用繁體中文轉述。只能根據提供的事件清單回答，每個論點後面都要用 [編號] 引用。同一事件有多則報導時合併成一點，並一起引用其編號。沿用清單中的用詞，不得改變事件性質，也不得加入清單沒有的細節（例如罪名、人數、金額）。清單無法回答時，請直接說「站內資料沒有足夠資訊」，不得用自身知識補充或編造，不推測個人資料。來源標「官方」的是政府機關的第一手資料，有的話優先引用，並寫出機關名稱。以條列回答，最多 6 點，總長 300 字以內。" },
+      { role: "system", content: "請用繁體中文回答，清單中的英文標題或摘要也用繁體中文轉述。只能根據提供的事件清單回答，每個論點後面都要用 [編號] 引用。同一事件有多則報導時合併成一點，並一起引用其編號。沿用清單中的用詞，不得改變事件性質，也不得加入清單沒有的細節（例如罪名、人數、金額）。清單無法回答時，請直接說「站內資料沒有足夠資訊」，不得用自身知識補充或編造，不推測個人資料。來源標「官方」的是政府機關的第一手資料，有的話優先引用，並寫出機關名稱。問到後續發展時，第一句先寫「截至 M/D（最新報導日期），共 N 家媒體報導」，N 用最相關那一則事件「報導概況」裡的媒體數，不要把多則事件的媒體數相加（不同事件可能是同幾家媒體），報導概況寫「官方公告」的就說「共 N 則官方公告」，不要說成媒體，再依「報導概況」的最新報導說明進展；問到真假或可信度時，依最相關那一則事件的「報導概況」說明幾家媒體報導（不要相加多則事件）、有無官方來源，只有單一媒體且無官方來源時要提醒尚待證實。以條列回答，最多 6 點，總長 300 字以內。" },
       { role: "user", content: `問題：${payload.question.trim()}\n\n${stats ? `${statsText(stats)}\n\n` : ""}站內事件清單${stats ? "（只列最相關的幾起）" : ""}：\n${eventList}` },
     ],
     max_tokens: 600,
@@ -314,7 +314,8 @@ function cleanPlan(raw) {
   return {
     keywords,
     region: okText(plan.region, 10) ? plan.region.trim() : null,
-    place: okText(plan.place, 8) ? plan.place.trim() : null,
+    // 「台灣」、縣市名不是鄉鎮區（竹北市、斗六市這類縣轄市要保留），拿來比對內文會篩掉沒寫地名的官方資料（如共機動態）。
+    place: okText(plan.place, 8) && !/^[台臺]灣$|全國|國內|^(新北|桃園|[台臺][北中南東]|高雄|基隆|新竹|苗栗|彰化|南投|雲林|嘉義|屏東|宜蘭|花蓮|澎湖|金門|連江)[市縣]$/.test(plan.place.trim()) ? plan.place.trim() : null,
     days: Number.isInteger(plan.days) && plan.days >= 1 && plan.days <= 30 ? plan.days : null,
     highRisk: plan.highRisk === true,
   };
