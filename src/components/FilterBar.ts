@@ -1,4 +1,5 @@
 import { getState, setState, type AppState } from "../store";
+import { feedFor } from "../utils/feeds";
 import type { IntelEvent, NewsAuthority, RiskLevel, Scope } from "../types/event";
 import { esc } from "../utils/escape";
 import { icon } from "./icons";
@@ -19,6 +20,22 @@ export function regionCounts(events: IntelEvent[], scope: Scope): [string, numbe
     if (e.scope === scope && !VAGUE_REGIONS.has(region.toLowerCase())) counts.set(region, (counts.get(region) ?? 0) + 1);
   }
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-TW"));
+}
+
+// 訂閱目前的地區＋分類（國內才有）；內容跟著篩選更新，展開狀態不受影響。
+function syncFeedSubscribe(container: HTMLElement, state: AppState): void {
+  const body = container.querySelector<HTMLElement>("#feed-subscribe-body");
+  if (!body) return;
+  const feed = feedFor(state.region, state.category, globalThis.location?.origin ?? "");
+  body.innerHTML = `<p>每 30 分鐘更新，收近 7 天「${esc(feed.label)}」的新事件${feed.fellBack ? "（這個地區或分類沒有單獨的訂閱，改訂全部）" : ""}。</p>
+    <div class="feed-subscribe-row"><input id="feed-url" readonly value="${esc(feed.url)}" aria-label="訂閱網址（RSS）"><button type="button" id="feed-copy">複製網址</button></div>
+    <p><a href="${esc(feed.email)}" target="_blank" rel="noopener">用 Email 收</a>：由免費服務 Feedrabbit 寄送，需在該網站填寫 email。也可以把網址貼到 Feedly、Inoreader 等 RSS 閱讀器。</p>`;
+  const copy = body.querySelector?.<HTMLButtonElement>("#feed-copy");
+  if (!copy) return;
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(feed.url); copy.textContent = "已複製"; }
+    catch { body.querySelector<HTMLInputElement>("#feed-url")!.select(); copy.textContent = "請按 Ctrl+C 複製"; }
+  };
 }
 
 export function syncFilterBar(container: HTMLElement, state: AppState, events: IntelEvent[] = []): void {
@@ -49,6 +66,7 @@ export function syncFilterBar(container: HTMLElement, state: AppState, events: I
   if (chip) chip.innerHTML = state.region ? `<span class="region-filter-chip" id="region-chip" aria-label="地區條件：${esc(state.region)}">${icon("map-pin")}${esc(state.region)} <button type="button" id="clear-region-btn" class="clear-region-btn" aria-label="清除地區條件">✕</button></span>` : "";
   const clear = container.querySelector<HTMLButtonElement>("#clear-region-btn");
   if (clear) clear.onclick = () => setState({ region: undefined });
+  syncFeedSubscribe(container, state);
 }
 
 export function renderFilterBar(container: HTMLElement, scope: Scope, events: IntelEvent[] = []): void {
@@ -84,7 +102,8 @@ export function renderFilterBar(container: HTMLElement, scope: Scope, events: In
         ${icon("map-pin")}${esc(state.region)}
         <button type="button" id="clear-region-btn" class="clear-region-btn" aria-label="清除地區條件" title="清除地區條件">✕</button>
       </span>
-    ` : ""}</span>`;
+    ` : ""}</span>
+    ${scope === "domestic" ? `<details class="feed-subscribe"><summary>訂閱</summary><div class="feed-subscribe-body" id="feed-subscribe-body"></div></details>` : ""}`;
   const region = container.querySelector<HTMLSelectElement>("#f-region");
   if (region) region.onchange = () => setState({ region: region.value || undefined });
   container.querySelector<HTMLSelectElement>("#f-cat")!.value = state.category ?? "";

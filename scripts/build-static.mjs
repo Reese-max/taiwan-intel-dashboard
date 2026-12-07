@@ -23,6 +23,7 @@ import { isNewsLikeEvent } from "./lib/correlate.mjs";
 import { previewSnapshotContext } from "./prepare-preview-data.mjs";
 import { trimPoliceHourlyRecent } from "./lib/police-hourly-history.mjs";
 import { trimNetwork } from "./lib/trim-network.mjs";
+import { buildFeeds } from "./lib/feeds.mjs";
 
 const OUT = "dist";
 if (process.env.BUILD_STATIC_OUT && resolve(process.env.BUILD_STATIC_OUT) !== resolve(OUT)) {
@@ -173,6 +174,15 @@ for (const f of readdirSync(`${OUT}/data`)) {
   writeFileSync(`${OUT}/data/${f}.br`, brotliCompressSync(body, { params: {
     [zlibConstants.BROTLI_PARAM_QUALITY]: 9, [zlibConstants.BROTLI_PARAM_LGWIN]: 24, [zlibConstants.BROTLI_PARAM_SIZE_HINT]: body.length,
   } }));
+}
+// 訂閱網址（RSS），見 scripts/lib/feeds.mjs；預覽快照以快照時間為準，否則舊快照的 feed 會是空的。
+try {
+  const domestic = JSON.parse(readFileSync(`${OUT}/data/domestic.json`, "utf8"));
+  mkdirSync(`${OUT}/feeds`, { recursive: true });
+  const feeds = buildFeeds(domestic, { site: process.env.SITE_URL || "https://taiwan-intel-dashboard.pages.dev", now: preview ? Date.parse(preview.generatedAt) : Date.now() });
+  for (const [path, body] of Object.entries(feeds)) writeFileSync(`${OUT}/${path}`, body);
+} catch (err) {
+  console.warn(`[build-static] 訂閱網址產生失敗：${err.message}`);
 }
 // The manifest binds the transformed output bytes. The source snapshot retains
 // its own manifest because development serves those untrimmed files directly.
