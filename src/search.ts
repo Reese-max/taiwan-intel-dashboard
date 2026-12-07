@@ -2,7 +2,7 @@ import type { IntelEvent } from "./types/event";
 import type { NetworkIndex } from "./data/network";
 import { fold, parseSearchQuery, searchMismatch } from "./search-query";
 import { titleBigrams, titleSimilarity } from "./utils/title";
-import type { CollapsedGroup } from "./utils/collapse";
+import { collapseSameIncident, type CollapsedGroup } from "./utils/collapse";
 import { isReferenceDatasetEvent } from "./data/reference-datasets";
 
 // 資料量測：同事件強度 1.5 多為同一案的不同報導，1.2–1.4 多為同城同類的別案，只帶前者與人工後續報導。
@@ -118,6 +118,23 @@ export function withOfficialSlots(events: IntelEvent[], limit = 20, reserve = 5)
   // 從排名最後的新聞開始讓位，已入選的官方資料不動。
   for (let i = top.length - 1, drop = extra.length; i >= 0 && drop > 0; i--) if (!isOfficialRecord(top[i])) { top.splice(i, 1); drop--; }
   return [...top, ...extra];
+}
+
+/** 同案報導沒寫到 AI 擬的關鍵詞時會在合併前被濾掉，報導概況因此少算。
+ *  只補進代表報導「直接」同案關聯、且不屬於其他群組的報導，再用原本的合併規則重算；
+ *  重算後若少了原本的成員就維持原群組（不在整個範圍重新合併，避免把不相關報導串在一起）。 */
+export function withIncidentNeighbors(ranked: CollapsedGroup[], pool: IntelEvent[], net: NetworkIndex): CollapsedGroup[] {
+  const inPool = new Map(pool.map((event) => [event.id, event]));
+  const taken = new Set(ranked.flatMap((group) => group.members.map((member) => member.id)));
+  return ranked.map((group) => {
+    const rep = group.representative;
+    const extra = net.related(rep.id).filter((r) => r.type === "same-incident" && inPool.has(r.id) && !taken.has(r.id)).map((r) => inPool.get(r.id)!);
+    if (!extra.length) return group;
+    const regrouped = collapseSameIncident([rep, ...group.members.filter((m) => m.id !== rep.id), ...extra], net).find((g) => g.members.some((m) => m.id === rep.id));
+    if (!regrouped || !group.members.every((m) => regrouped.members.some((r) => r.id === m.id)) || regrouped.members.length === group.members.length) return group;
+    for (const member of regrouped.members) taken.add(member.id);
+    return { ...regrouped, representative: rep };
+  });
 }
 
 const monthDay = (timestamp: string) => { const day = taiwanDay(timestamp); return `${Number(day.slice(5, 7))}/${Number(day.slice(8))}`; };
