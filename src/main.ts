@@ -192,7 +192,7 @@ const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question
       // 畫面的地區和問題裡的地區兩個都要符合（例如畫面選臺北市、問題問中正區）。
       const inRegion = plan.region ? filterEvents(scoped, { region: plan.region }) : scoped;
       const groups = collapseSameIncident(rankByAskPlan(applySearchSubnet(inRegion, askNetwork!, askFilters.query), plan.keywords, plan.region), askNetwork!);
-      return { events: withOfficialSlots(groups.map((group) => group.representative)), stats: askStats(groups, scoped, { days: plan.days ?? askFilters.sinceDays ?? null, region: plan.region, terms: plan.keywords }) };
+      return { events: withOfficialSlots(groups.map((group) => group.representative)), stats: askStats(groups, scoped, { days: plan.days ?? askFilters.sinceDays ?? null, region: plan.region, terms: plan.keywords }, allAskEvents) };
     };
     // 高風險只看官方來源，AI 誤判成高風險時會篩到幾乎沒有，所以找不到就拿掉這個條件再找一次。
     const planned = byPlan(plan.highRisk);
@@ -201,7 +201,7 @@ const updateAskAi = createAskAi(askPanel, (id) => { focusEvent(id); }, (question
   }
   const groups = collapseSameIncident(applySearchSubnet(filterEvents(allAskEvents, { ...askFilters, query: question }), askNetwork, question), askNetwork);
   const matched = withOfficialSlots(groups.map((group) => group.representative));
-  if (matched.length) return { events: matched, stats: askStats(groups, filterEvents(allAskEvents, { ...askFilters, query: "" }), { days: askFilters.sinceDays ?? null, region: null, terms: [question] }), fallback: false };
+  if (matched.length) return { events: matched, stats: askStats(groups, filterEvents(allAskEvents, { ...askFilters, query: "" }), { days: askFilters.sinceDays ?? null, region: null, terms: [question] }, allAskEvents), fallback: false };
   if (previousEvents?.length) return { events: previousEvents, fallback: true, reusedPrevious: true };
   return { events: visibleAskEvents.slice(0, 20), fallback: visibleAskEvents.length > 0 };
 }, () => mobileMedia.matches, fetchAskPlan);

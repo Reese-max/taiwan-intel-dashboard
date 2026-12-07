@@ -79,11 +79,14 @@ const taiwanDay = (timestamp: string) => new Date(Date.parse(timestamp) + 8 * 36
 const MIN_DAY_REPORTS = 50;
 
 /** 從完整的符合結果算數量，讓 AI 回答「幾起」「哪裡最多」「有沒有變多」時不必數只有 20 則的清單。pool 是只套畫面篩選、還沒套問題條件的事件，用來算每天的收錄總量。 */
-export function askStats(groups: CollapsedGroup[], pool: IntelEvent[], scope: { days: number | null; region: string | null; terms: string[] }): AskStats {
-  const totals = new Map<string, number>(), hits = new Map<string, number>(), regions = new Map<string, number>();
+// all 是全站事件：畫面篩選後的量本來就少，用它判斷會把收錄完整的日子丟掉。
+export function askStats(groups: CollapsedGroup[], pool: IntelEvent[], scope: { days: number | null; region: string | null; terms: string[] }, all: IntelEvent[] = pool): AskStats {
+  const totals = new Map<string, number>(), siteTotals = new Map<string, number>(), hits = new Map<string, number>(), regions = new Map<string, number>();
   const add = (map: Map<string, number>, key: string) => map.set(key, (map.get(key) || 0) + 1);
   // 設施清單、統計表等參考資料不是事件，和 KPI、每日統計一樣不計入。
-  for (const event of pool) if (!isReferenceDatasetEvent(event) && Number.isFinite(Date.parse(event.timestamp))) add(totals, taiwanDay(event.timestamp));
+  const countDays = (events: IntelEvent[], map: Map<string, number>) => { for (const event of events) if (!isReferenceDatasetEvent(event) && Number.isFinite(Date.parse(event.timestamp))) add(map, taiwanDay(event.timestamp)); };
+  countDays(pool, totals);
+  countDays(all, siteTotals);
   groups = groups.filter((group) => !isReferenceDatasetEvent(group.representative));
   let reports = 0;
   for (const group of groups) {
@@ -95,7 +98,7 @@ export function askStats(groups: CollapsedGroup[], pool: IntelEvent[], scope: { 
     reports,
     ...scope,
     byRegion: [...regions].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([name, count]) => ({ name, count })),
-    byDay: [...totals].filter(([, total]) => total >= MIN_DAY_REPORTS).sort().slice(-31).map(([day, total]) => ({ day, count: hits.get(day) || 0, total })),
+    byDay: [...totals].filter(([day]) => (siteTotals.get(day) || 0) >= MIN_DAY_REPORTS).sort().slice(-31).map(([day, total]) => ({ day, count: hits.get(day) || 0, total })),
   };
 }
 
