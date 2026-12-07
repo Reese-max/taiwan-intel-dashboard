@@ -122,6 +122,11 @@ describe("groupNote", () => {
     expect(groupNote({ representative: only, members: [only], sourceCount: 1 } as CollapsedGroup)).toBe("1 則報導、1 家媒體；12/2");
   });
 
+  it("只有官方公告（例如氣象署特報）時寫官方公告，不寫成媒體", () => {
+    const warning = { ...make("w", "濃霧特報", "2026-12-06T19:05:00Z"), source: { name: "中央氣象署", type: "manual", fetchedAt: "", datasetId: "W-C0033-001" } } as IntelEvent;
+    expect(groupNote({ representative: warning, members: [warning], sourceCount: 1, mediaCount: 1 } as CollapsedGroup)).toBe("1 則官方公告；12/7");
+  });
+
   it("媒體數不明（國際事件）時不寫媒體數，不能當成只有 1 家", () => {
     const a = report("a", "Strike", "2026-12-02T03:00:00Z"), b = report("b", "Strike update", "2026-12-03T03:00:00Z");
     expect(groupNote({ representative: a, members: [a, b], sourceCount: 2 } as CollapsedGroup)).toBe("2 則報導；12/2～12/3；最新：Strike update（12/3）");

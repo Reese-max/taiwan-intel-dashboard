@@ -127,6 +127,8 @@ export function groupNote(group: CollapsedGroup): string {
   const first = monthDay(members[0].timestamp), latest = members[members.length - 1];
   const span = first === monthDay(latest.timestamp) ? first : `${first}～${monthDay(latest.timestamp)}`;
   const newer = latest.id !== group.representative.id && latest.title !== group.representative.title ? `；最新：${latest.title.slice(0, 60)}（${monthDay(latest.timestamp)}）` : "";
+  // 全是機關公告（氣象署特報、協尋名單…）時不是「媒體報導」，AI 會照抄成「1 家媒體報導」。
+  if (group.members.every((e) => e.source?.authority === "official" || isOfficialRecord(e))) return `${group.members.length} 則官方公告；${span}${newer}`;
   // 媒體數只有國內事件會算；不明時不寫，免得 AI 把多家報導說成單一來源。
   const media = group.mediaCount ?? (group.members.length === 1 ? 1 : null);
   return `${group.members.length} 則報導${media ? `、${media} 家媒體` : ""}${official ? "，含官方" : ""}；${span}${newer}`;
