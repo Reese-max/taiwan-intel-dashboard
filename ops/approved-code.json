@@ -1,4 +1,4 @@
 {
-  "sha": "886c173b450a0847f53c77cc819d5ae4730184a1",
-  "note": "Owner approved on 2026-12-07. main 886c173 = #210 大型資料檔預先以 brotli 最高壓縮比壓縮、由 Worker 直接回傳（domestic.json 傳輸 2.24→1.54 MB）. Includes previously approved b9ee71c (#208) and earlier."
+  "sha": "39a96437623b4f43e9f3dea8543e9f6c890704b8",
+  "note": "Owner approved on 2026-12-07. main 39a9643 = #212 站內統計、#213 官方資料名額、#214 鄉鎮區、#215 報導概況（後續與查證）、#216 縣市×類別 RSS 訂閱. Includes previously approved 886c173 (#210) and earlier."
 }
