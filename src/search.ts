@@ -41,11 +41,14 @@ const ASK_GENERIC_TERMS = new Set(["警方", "警察", "民眾", "案件", "事�
 
 /** 依檢索詞排序：每個詞標題命中 2 分、其他欄位 1 分，同分新的在前；沒有可用檢索詞時全部保留，依時間新到舊。
  *  和地區重複的詞（地區已另外篩過）與泛詞不計。 */
+// 官方資料用詞和口語不同（食藥署寫「邊境查驗不符合」，問題常說「檢驗不合格」），比對前換成同一個詞。
+const canon = (text: string) => fold(text).replace(/不合格/g, "不符合").replace(/檢驗/g, "查驗");
+
 export function rankByAskPlan(events: IntelEvent[], keywords: string[], region?: string | null): IntelEvent[] {
   const place = region ? fold(region) : "";
-  const terms = keywords.map(fold).filter((term) => !ASK_GENERIC_TERMS.has(term) && !(place && (place.includes(term) || term.includes(place))));
+  const terms = keywords.map(canon).filter((term) => !ASK_GENERIC_TERMS.has(term) && !(place && (place.includes(term) || term.includes(place))));
   return events.map((event) => {
-    const title = fold(event.title), rest = fold(`${event.summary ?? ""} ${event.category} ${event.source.name}`);
+    const title = canon(event.title), rest = canon(`${event.summary ?? ""} ${event.category} ${event.source.name}`);
     const score = terms.reduce((sum, term) => sum + (title.includes(term) ? 2 : rest.includes(term) ? 1 : 0), 0);
     return { event, score, time: Date.parse(event.timestamp) || 0 };
   }).filter((item) => !terms.length || item.score > 0)

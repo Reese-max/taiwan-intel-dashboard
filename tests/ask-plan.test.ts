@@ -15,6 +15,13 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ""; });
 
 describe("rankByAskPlan", () => {
+  it("口語「檢驗不合格」也找得到官方用詞「查驗不符合」（評測實際擬出的關鍵詞）", () => {
+    const tfda = { ...make("t", "TFDA 邊境查驗不符合：鮮草莓", "2026-12-01T00:00:00Z", "原因：農藥殘留含量不符規定"), category: "食安" } as IntelEvent;
+    const bones = make("b", "焚化廠疑似骨骸檢驗結果出爐", "2026-12-06T00:00:00Z");
+    const keywords = ["進口食品", "檢驗不合格", "不合格食品", "食品檢驗", "進口貨物", "檢驗結果", "不合格品"];
+    expect(rankByAskPlan([bones, tfda], keywords).map((e) => e.id)).toContain("t");
+  });
+
   const scam = make("a", "車手提款被逮", "2026-12-01T00:00:00Z", "詐騙集團");
   const scamTitle = make("b", "假投資詐騙 詐團落網", "2026-11-30T00:00:00Z");
   const other = make("c", "火警", "2026-12-02T00:00:00Z");
