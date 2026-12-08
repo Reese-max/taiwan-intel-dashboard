@@ -20,5 +20,9 @@
   { "query": "火災", "top10Relevant": { "terms": ["火", "消防"], "min": 8 } },
   { "query": "最近 毒品", "minHits": 1, "hitsAtMost": "毒品" },
   { "query": "今天 車禍", "minHits": 1, "hitsAtMost": "車禍" },
-  { "query": "颱風", "minHits": 1 }
+  { "query": "颱風", "minHits": 1 },
+  { "query": "高雄車禍", "minHits": 1, "top10Contains": ["高雄"], "sameHitsAs": "高雄 車禍", "note": "沒空格的縣市＋關鍵詞" },
+  { "query": "桃園車禍", "minHits": 1, "top10Contains": ["桃園"], "sameHitsAs": "桃園 車禍" },
+  { "query": "新北車禍", "minHits": 1, "sameHitsAs": "新北 車禍" },
+  { "query": "台中詐騙", "minHits": 1, "top10Contains": ["台中里長候選人"], "sameHitsAs": "臺中 詐騙" }
 ]

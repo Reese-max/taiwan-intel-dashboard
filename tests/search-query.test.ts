@@ -26,6 +26,19 @@ describe("自然語句搜尋解析", () => {
     expect(parseSearchQuery(" ").expanded).toEqual([]);
   });
 
+  it("沒空格的縣市＋關鍵詞拆成兩個詞", () => {
+    expect(parseSearchQuery("高雄車禍").terms).toEqual(["高雄", "車禍"]);
+    expect(parseSearchQuery("臺中詐騙").terms).toEqual(["臺中", "詐騙"]);
+    expect(parseSearchQuery("高雄市車禍").terms).toEqual(["高雄市", "車禍"]);
+    expect(parseSearchQuery("最近高雄車禍").terms).toEqual(["高雄", "車禍"]);
+    expect(parseSearchQuery("最近高雄車禍").windowDays).toBe(7);
+    expect(parseSearchQuery("台中市").terms).toEqual(["台中市"]);
+    expect(parseSearchQuery("高雄港").terms).toEqual(["高雄港"]);
+    expect(parseSearchQuery("高雄").terms).toEqual(["高雄"]);
+    expect(parseSearchQuery("車禍高雄").terms).toEqual(["車禍高雄"]);
+    expect(parseSearchQuery("高雄交通").expanded).toEqual(expect.arrayContaining(["車禍"]));
+  });
+
   it("媒體名稱裡的時間詞與填充詞不被拆掉", () => {
     expect(parseSearchQuery("今日新聞")).toMatchObject({ terms: ["今日新聞"], windowDays: null });
     expect(parseSearchQuery("NOWnews今日新聞 毒品")).toMatchObject({ terms: ["NOWnews今日新聞", "毒品"], windowDays: null });

@@ -4,6 +4,10 @@ import type { IntelEvent } from "./types/event";
 // 名稱裡含時間詞或填充詞的媒體，整段當關鍵字，不拆出時間窗（長的放前面）。
 const LITERAL_NAMES = ["NOWnews今日新聞", "今日新聞"];
 
+// 沒空格的「縣市＋關鍵詞」（如「高雄車禍」）拆成兩個詞；剩餘不到兩字（如「台中市」「高雄港」）不拆。
+const REGION_PREFIX = /^((?:[台臺][北中南東]|新北|桃園|高雄|基隆|新竹|苗栗|彰化|南投|雲林|嘉義|屏東|宜蘭|花蓮|澎湖|金門|連江|馬祖)[市縣]?)(.{2,})$/u;
+const splitRegion = (term: string): string[] => { const m = REGION_PREFIX.exec(term); return m ? [m[1], m[2]] : [term]; };
+
 export interface SearchQuery {
   raw: string;
   terms: string[];
@@ -31,7 +35,8 @@ export function parseSearchQuery(text: string): SearchQuery {
     // 保留「查獲」等實際關鍵字；單字指令只在詞首或獨立出現時移除。
     .replace(/(^|[\s\p{P}])(?:查(?!獲|緝|扣)|找)/gu, "$1");
   const terms = [...new Set(cleaned.split(/[\s\p{P}\p{S}]+/u).filter(Boolean)
-    .map(term => term.replace(/(\d+)/gu, (_, i) => literals[Number(i)])))];
+    .map(term => term.replace(/(\d+)/gu, (_, i) => literals[Number(i)]))
+    .flatMap(splitRegion))];
   // 只有主題名（如「交通」）才擴大成同義詞；具體詞（如「車禍」）照字面搜，避免被放大成整個主題。
   const groups = terms.map(term => [term, ...(Object.hasOwn(SEARCH_TOPICS, term) ? SEARCH_TOPICS[term] : [])]);
   return { raw: text, terms, expanded: [...new Set(groups.flat())], groups, windowDays: windows.length ? Math.min(...windows) : null };
