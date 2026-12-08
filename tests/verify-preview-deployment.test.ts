@@ -55,7 +55,12 @@ describe("exact Preview acceptance", () => {
     } finally { f.close(); }
   });
   it("rejects artifact symlinks before any network request", async () => {
-    const f = fixture(); try { symlinkSync(join(f.dir, "index.html"), join(f.dir, "outside")); await expect(verifyPreviewArtifact({ url, dist: f.dir, fetcher: f.fetcher })).rejects.toThrow(/Symlink/); expect(f.calls).toBe(0); } finally { f.close(); }
+    const f = fixture(); try {
+      // 非提權 Windows 建不了檔案 symlink（EPERM）；退回目錄 junction，lstat 同樣判為 symbolic link，檢查路徑相同。
+      try { symlinkSync(join(f.dir, "index.html"), join(f.dir, "outside")); }
+      catch (e) { if ((e as NodeJS.ErrnoException).code !== "EPERM") throw e; symlinkSync(join(f.dir, "data"), join(f.dir, "outside"), "junction"); }
+      await expect(verifyPreviewArtifact({ url, dist: f.dir, fetcher: f.fetcher })).rejects.toThrow(/Symlink/); expect(f.calls).toBe(0);
+    } finally { f.close(); }
   });
   it("records Pages control-file hashes without pretending they are public HTTP files", async () => {
     const f = fixture(); try { writeFileSync(join(f.dir, "_headers"), "/*\n  X-Content-Type-Options: nosniff\n"); const receipt = await verifyPreviewArtifact({ url, dist: f.dir, fetcher: f.fetcher }); expect(receipt.configurationFiles._headers).toMatch(/^[a-f0-9]{64}$/); expect(receipt.files._headers).toBeUndefined(); expect(f.calls).toBe(6); writeFileSync(join(f.dir, "_worker.js"), "export default {}"); await expect(verifyPreviewArtifact({ url, dist: f.dir, fetcher: f.fetcher })).rejects.toThrow(/api\/search runtime check failed/); } finally { f.close(); }
