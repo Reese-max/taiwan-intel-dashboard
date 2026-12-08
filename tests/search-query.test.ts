@@ -26,6 +26,15 @@ describe("自然語句搜尋解析", () => {
     expect(parseSearchQuery(" ").expanded).toEqual([]);
   });
 
+  it("移除問句贅字，整句發問拆出關鍵字", () => {
+    expect(parseSearchQuery("最近有沒有槍擊").terms).toEqual(["槍擊"]);
+    expect(parseSearchQuery("請問台北有沒有車禍").terms).toEqual(["台北", "車禍"]);
+    expect(parseSearchQuery("高雄哪裡有車禍呢").terms).toEqual(["高雄", "車禍"]);
+    expect(parseSearchQuery("是否有地震").terms).toEqual(["地震"]);
+    expect(parseSearchQuery("是不是有詐騙").terms).toEqual(["詐騙"]);
+    expect(parseSearchQuery("最近有沒有槍擊").windowDays).toBe(7);
+  });
+
   it("沒空格的縣市＋關鍵詞拆成兩個詞", () => {
     expect(parseSearchQuery("高雄車禍").terms).toEqual(["高雄", "車禍"]);
     expect(parseSearchQuery("臺中詐騙").terms).toEqual(["臺中", "詐騙"]);

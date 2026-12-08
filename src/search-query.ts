@@ -31,7 +31,8 @@ export function parseSearchQuery(text: string): SearchQuery {
       windows.push(before || after ? Math.max(1, Math.min(30, Number(before || after))) : timeWords[word]);
       return " ";
     })
-    .replace(/我想看|有哪些|有什麼|給我|幫我|相關|新聞|消息|一下|的|嗎/gu, " ")
+    // 移除「請問」「有沒有」等問句贅字，讓整句發問也能拆成關鍵字（多字詞放前面，避免被較短選項截斷）。
+    .replace(/請問|是不是有|有沒有|是否有|哪裡有|我想看|有哪些|有什麼|給我|幫我|相關|新聞|消息|一下|的|嗎|呢/gu, " ")
     // 保留「查獲」等實際關鍵字；單字指令只在詞首或獨立出現時移除。
     .replace(/(^|[\s\p{P}])(?:查(?!獲|緝|扣)|找)/gu, "$1");
   const terms = [...new Set(cleaned.split(/[\s\p{P}\p{S}]+/u).filter(Boolean)

@@ -24,5 +24,11 @@
   { "query": "高雄車禍", "minHits": 1, "top10Contains": ["高雄"], "sameHitsAs": "高雄 車禍", "note": "沒空格的縣市＋關鍵詞" },
   { "query": "桃園車禍", "minHits": 1, "top10Contains": ["桃園"], "sameHitsAs": "桃園 車禍" },
   { "query": "新北車禍", "minHits": 1, "sameHitsAs": "新北 車禍" },
-  { "query": "台中詐騙", "minHits": 1, "top10Contains": ["台中里長候選人"], "sameHitsAs": "臺中 詐騙" }
+  { "query": "台中詐騙", "minHits": 1, "top10Contains": ["台中里長候選人"], "sameHitsAs": "臺中 詐騙" },
+  { "query": "請問台北有沒有車禍", "top10Contains": ["南港連環車禍"], "sameHitsAs": "台北 車禍" },
+  { "query": "有沒有槍擊", "minHits": 1, "sameHitsAs": "槍擊" },
+  { "query": "臺中有沒有詐騙", "top10Contains": ["台中里長候選人"], "sameHitsAs": "臺中 詐騙" },
+  { "query": "最近有沒有毒品", "minHits": 1, "sameHitsAs": "最近 毒品" },
+  { "query": "高雄哪裡有車禍呢", "minHits": 1, "sameHitsAs": "高雄 車禍" },
+  { "query": "是否有地震", "minHits": 1, "sameHitsAs": "地震" }
 ]
