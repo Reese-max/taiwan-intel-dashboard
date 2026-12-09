@@ -108,5 +108,17 @@
   { "query": "地震狀況", "minHits": 1, "sameHitsAs": "地震" },
   { "query": "高雄車禍情況", "minHits": 1, "sameHitsAs": "高雄 車禍" },
   { "query": "想知道桃園槍擊事件", "minHits": 1, "top10Contains": ["桃園"], "sameHitsAs": "桃園 槍擊" },
-  { "query": "火災情形", "minHits": 1, "sameHitsAs": "火災" }
+  { "query": "火災情形", "minHits": 1, "sameHitsAs": "火災" },
+  { "query": "台北發生車禍了", "top10Contains": ["南港連環車禍"], "sameHitsAs": "台北 車禍", "note": "句尾「了」與 哪裡／幾起／多少 等問句詞不當成關鍵字" },
+  { "query": "地震了嗎", "minHits": 1, "sameHitsAs": "地震" },
+  { "query": "高雄有車禍了", "minHits": 1, "sameHitsAs": "高雄 車禍" },
+  { "query": "哪裡有地震了", "minHits": 1, "sameHitsAs": "地震" },
+  { "query": "哪裡發生地震", "minHits": 1, "sameHitsAs": "地震" },
+  { "query": "哪邊有火災", "minHits": 1, "sameHitsAs": "火災" },
+  { "query": "今天有幾起車禍", "minHits": 1, "sameHitsAs": "今天 車禍" },
+  { "query": "台北有幾起車禍", "top10Contains": ["南港連環車禍"], "sameHitsAs": "台北 車禍" },
+  { "query": "台中有幾件詐騙案", "top10Contains": ["台中里長候選人"], "sameHitsAs": "臺中 詐騙" },
+  { "query": "最近有多少毒品案", "minHits": 1, "sameHitsAs": "最近 毒品" },
+  { "query": "詐騙有多少件", "minHits": 1, "sameHitsAs": "詐騙" },
+  { "query": "槍擊案有幾起", "minHits": 1, "sameHitsAs": "槍擊" }
 ]

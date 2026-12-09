@@ -11,6 +11,9 @@ const splitRegion = (term: string): string[] => { const m = REGION_PREFIX.exec(t
 // 句首單字「有」（如「有車禍」）去掉；剩不到兩字（如「有毒」「有」）照字面保留。
 const stripLeadingHave = (term: string): string => /^有.{2,}$/u.test(term) ? term.slice(1) : term;
 
+// 句尾單字「了」（如「車禍了」）只在去掉後仍剩兩字以上時才去掉；「為了」「除了」照字面保留。
+const stripTrailingLe = (term: string): string => /^.{2,}了$/u.test(term) ? term.slice(0, -1) : term;
+
 // 句尾「案件／事件／案子」只在去掉後仍剩兩字以上時才去掉；單獨一個「案」只在剩下的是主題或口語別名時才去掉（如「詐騙案」→「詐騙」），「命案」「弊案」「竊案」仍照字面。
 const stripCaseSuffix = (term: string): string => {
   const m = /^(.{2,}?)(?:案件|事件|案子)$/u.exec(term);
@@ -42,13 +45,13 @@ export function parseSearchQuery(text: string): SearchQuery {
       windows.push(before || after ? Math.max(1, Math.min(30, Number(before || after))) : timeWords[word]);
       return " ";
     })
-    // 移除「請問」「有沒有」等問句贅字、「我想知道／告訴我」等請求語、「關於／有關」話題標記與句尾「最新／報導／狀況」等泛稱，讓整句發問也能拆成關鍵字（多字詞放前面，避免被較短選項截斷）。
-    .replace(/請問|我想知道|想知道|告訴我|我要看|關於|有關|最新|報導|情況|狀況|情形|是不是有|有沒有|是否有|哪裡有|我想看|想看|有哪些|有什麼|給我|幫我|相關|新聞|消息|發生了|發生|一下|的|嗎|呢/gu, " ")
+    // 移除「請問」「有沒有」等問句贅字、「我想知道／告訴我」等請求語、「關於／有關」話題標記、句尾「最新／報導／狀況」等泛稱，與「幾起／多少／哪裡」等計數及何處問法，讓整句發問也能拆成關鍵字（多字詞放前面，避免被較短選項截斷）。
+    .replace(/請問|我想知道|想知道|告訴我|我要看|關於|有關|最新|報導|情況|狀況|情形|是不是有|有沒有|是否有|哪裡有|我想看|想看|有哪些|有什麼|給我|幫我|相關|新聞|消息|發生了|發生|一下|的|嗎|呢|有幾起|有幾件|有多少起|有多少件|有多少|幾起|幾件|多少起|多少件|多少|哪裡|哪邊/gu, " ")
     // 保留「查獲」等實際關鍵字；單字指令只在詞首或獨立出現時移除。
     .replace(/(^|[\s\p{P}])(?:查(?!獲|緝|扣)|找)/gu, "$1");
   const terms = [...new Set(cleaned.split(/[\s\p{P}\p{S}]+/u).filter(Boolean)
     .map(term => term.replace(/(\d+)/gu, (_, i) => literals[Number(i)]))
-    .flatMap(splitRegion).map(stripLeadingHave).map(stripCaseSuffix))];
+    .flatMap(splitRegion).map(stripTrailingLe).map(stripLeadingHave).map(stripCaseSuffix))];
   // 只有主題名（如「交通」）才擴大成同義詞；具體詞（如「車禍」）照字面搜，避免被放大成整個主題。
   // 口語說法（如「小偷」）先映射到主題名（「竊盜」）再擴充；首詞仍是使用者輸入的詞。
   const groups = terms.map(term => {
