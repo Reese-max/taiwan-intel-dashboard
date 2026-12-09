@@ -74,5 +74,4 @@ Schema：`schemas/govintel-discovery.v1.schema.json`（`schema_version: 1`）。
 ## 不變更既有 pipeline
 
 此 feed 是獨立產出物；`fetch-live.mjs`、UI、`domestic.json` 行為不變。
-排程整合是 ops 決策：建議在 refresh loop 之後加 `npm run feed:govintel`，
-但須等 #17 operating-state 契約合併後，feed 才能反映真實 ACTIVE 狀態。
+網站建置（`scripts/build-site.mjs`）會在 `build-network` 後、`build-static` 前產生 feed，讓每次資料更新發布至 https://taiwan-intel-dashboard.pages.dev/data/govintel-discovery.json。產生失敗時只記錄警告，不會阻擋網站部署。此變更須依 `docs/operations/release-gate.md` 經 owner 核准程式碼版本後才會正式上線。
