@@ -210,5 +210,15 @@
   { "query": "台東登山迷路", "minHits": 3, "sameHitsAs": "台東 山難" },
   { "query": "最近有沒有人爬山迷路", "sameHitsAs": "最近 山難" },
   { "query": "迷路", "minHits": 5, "sameHitsAs": "失蹤", "note": "口語：新聞寫迷途／走失，不寫迷路" },
-  { "query": "老人迷路", "minHits": 5, "sameHitsAs": "失蹤" }
+  { "query": "老人迷路", "minHits": 5, "sameHitsAs": "失蹤" },
+  { "query": "台北附近有車禍嗎", "top10Contains": ["南港連環車禍"], "sameHitsAs": "台北 車禍", "note": "地點贅字 附近／那邊／這邊／那裡／這裡 不當成關鍵字" },
+  { "query": "高雄那邊有車禍嗎", "minHits": 1, "sameHitsAs": "高雄 車禍" },
+  { "query": "淡水那邊有人被砍嗎", "minHits": 1, "sameHitsAs": "淡水 砍人" },
+  { "query": "三峽附近車禍", "minHits": 3, "sameHitsAs": "三峽 車禍" },
+  { "query": "台中這邊有詐騙嗎", "top10Contains": ["台中里長候選人"], "sameHitsAs": "臺中 詐騙" },
+  { "query": "桃園那裡有槍擊案嗎", "minHits": 1, "top10Contains": ["桃園"], "sameHitsAs": "桃園 槍擊" },
+  { "query": "這裡有地震嗎", "minHits": 1, "sameHitsAs": "地震" },
+  { "query": "員林附近火災", "minHits": 2, "sameHitsAs": "員林 火災" },
+  { "query": "觀音那邊車禍", "minHits": 2, "sameHitsAs": "觀音 車禍" },
+  { "query": "新北附近有人被砍嗎", "minHits": 1, "sameHitsAs": "新北 砍人" }
 ]
