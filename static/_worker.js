@@ -385,6 +385,9 @@ async function askPlan(request, env) {
 
 // 和 build-static.mjs 寫進 _headers 的 /data/*.json 規則一致（_headers 的萬用字元比對不到 .json.br）。
 const DATA_CACHE_CONTROL = "public, max-age=120, stale-while-revalidate=600";
+const FEED_PATH = "/data/govintel-discovery.json";
+// 警察工作知識查詢（GitHub Pages）在瀏覽器直接讀警政新聞 feed；只開這個檔、只開這個來源。
+const FEED_CORS_ORIGIN = "https://reese-max.github.io";
 
 // 用戶端是否接受 br：要明列 br 且 q 值大於 0（br;q=0 表示拒絕）。
 function acceptsBrotli(header) {
@@ -396,18 +399,27 @@ function acceptsBrotli(header) {
   });
 }
 
+// ASSETS 回應的 headers 可能不可變，複製一份再加 CORS。
+function withFeedCors(response) {
+  const headers = new Headers(response.headers);
+  headers.set("Access-Control-Allow-Origin", FEED_CORS_ORIGIN);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 // 大型資料檔建置時已另存最高壓縮比的 .json.br；Cloudflare 即時壓縮的 br 壓縮率低，domestic.json 會大約 45%。
 async function serveData(request, env) {
   const url = new URL(request.url);
+  const isFeed = url.pathname === FEED_PATH;
   if (request.method !== "GET" || !url.pathname.endsWith(".json") || request.headers.has("Range") ||
-    !acceptsBrotli(request.headers.get("Accept-Encoding"))) return env.ASSETS.fetch(request);
+    !acceptsBrotli(request.headers.get("Accept-Encoding"))) return isFeed ? withFeedCors(await env.ASSETS.fetch(request)) : env.ASSETS.fetch(request);
   const asset = await env.ASSETS.fetch(new Request(`${url.origin}${url.pathname}.br${url.search}`, { headers: request.headers }));
-  if (asset.status !== 200 && asset.status !== 304) return env.ASSETS.fetch(request);
+  if (asset.status !== 200 && asset.status !== 304) return isFeed ? withFeedCors(await env.ASSETS.fetch(request)) : env.ASSETS.fetch(request);
   const headers = new Headers(asset.headers);
   headers.set("Content-Type", "application/json; charset=utf-8");
   headers.set("Content-Encoding", "br");
   headers.set("Cache-Control", DATA_CACHE_CONTROL);
   headers.set("Vary", "Accept-Encoding");
+  if (isFeed) headers.set("Access-Control-Allow-Origin", FEED_CORS_ORIGIN);
   return new Response(asset.status === 304 ? null : asset.body, { status: asset.status, headers, encodeBody: "manual" });
 }
 
