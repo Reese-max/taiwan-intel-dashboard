@@ -58,6 +58,16 @@ const splitDistrict = (term: string): string[] => {
   return isTopicWord(rest) ? [m[1], rest] : [term];
 };
 
+// 句首「被／遭」（如「被性侵」「遭偷拍」）也比對去掉它後的詞（至少兩字）：新聞多寫「遭」而口語說「被」；
+// 「被害」「被告」排除（被害人、被告人仍照字面），已知別名或主題（被騙、被砍、被詐騙）維持原展開不走到這裡。
+const PASSIVE_PREFIX = /^[被遭](?![害告])(.{2,})$/u;
+
+// 口語別名（如「小偷」）先映射到主題名（「竊盜」），再展開成該主題的同義詞清單（含主題名本身）。
+const expandTopic = (word: string): string[] => {
+  const topic = Object.hasOwn(SEARCH_ALIASES, word) ? SEARCH_ALIASES[word] : word;
+  return [topic, ...(Object.hasOwn(SEARCH_TOPICS, topic) ? SEARCH_TOPICS[topic] : [])];
+};
+
 export interface SearchQuery {
   raw: string;
   terms: string[];
@@ -96,9 +106,11 @@ export function parseSearchQuery(text: string): SearchQuery {
     .filter(term => term !== "請"))];
   // 只有主題名（如「交通」）才擴大成同義詞；具體詞（如「車禍」）照字面搜，避免被放大成整個主題。
   // 口語說法（如「小偷」）先映射到主題名（「竊盜」）再擴充；首詞仍是使用者輸入的詞。
+  // 未知詞以「被／遭」開頭（如「被性侵」）時，同組再加去掉它後的詞（「性侵」）及其主題同義詞，對上「遭性侵」的寫法。
   const groups = terms.map(term => {
-    const topic = Object.hasOwn(SEARCH_ALIASES, term) ? SEARCH_ALIASES[term] : term;
-    return [...new Set([term, topic, ...(Object.hasOwn(SEARCH_TOPICS, topic) ? SEARCH_TOPICS[topic] : [])])];
+    const known = Object.hasOwn(SEARCH_ALIASES, term) || Object.hasOwn(SEARCH_TOPICS, term);
+    const rest = known ? undefined : PASSIVE_PREFIX.exec(term)?.[1];
+    return [...new Set([term, ...expandTopic(term), ...(rest ? [rest, ...expandTopic(rest)] : [])])];
   });
   return { raw: text, terms, expanded: [...new Set(groups.flat())], groups, windowDays: windows.length ? Math.min(...windows) : null };
 }

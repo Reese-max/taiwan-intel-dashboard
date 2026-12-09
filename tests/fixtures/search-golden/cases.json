@@ -182,5 +182,12 @@
   { "query": "最近幾天有毒品案嗎", "minHits": 1, "sameHitsAs": "最近 毒品" },
   { "query": "這星期有詐騙嗎", "minHits": 1, "sameHitsAs": "最近 詐騙" },
   { "query": "上週毒品案", "minHits": 1, "sameHitsAs": "近14天 毒品" },
-  { "query": "上禮拜台北車禍", "sameHitsAs": "近14天 台北 車禍" }
+  { "query": "上禮拜台北車禍", "sameHitsAs": "近14天 台北 車禍" },
+  { "query": "被性侵", "minHits": 3, "sameHitsAs": "性侵", "note": "句首「被／遭」：新聞寫遭性侵／遭偷拍，口語說被性侵" },
+  { "query": "遭性侵", "minHits": 3, "sameHitsAs": "性侵" },
+  { "query": "被偷拍", "minHits": 3, "sameHitsAs": "偷拍" },
+  { "query": "遭偷拍", "minHits": 3, "sameHitsAs": "偷拍" },
+  { "query": "有人被偷拍嗎", "minHits": 3, "sameHitsAs": "偷拍" },
+  { "query": "台中被偷拍", "minHits": 1, "sameHitsAs": "台中 偷拍" },
+  { "query": "最近有沒有人被性侵", "sameHitsAs": "最近 性侵" }
 ]
