@@ -238,5 +238,15 @@
   { "query": "被搶劫", "minHits": 5, "sameHitsAs": "搶劫" },
   { "query": "有人被搶嗎", "minHits": 5, "sameHitsAs": "搶劫" },
   { "query": "台中搶劫", "minHits": 1, "sameHitsAs": "台中 搶劫" },
-  { "query": "最近有沒有搶劫", "sameHitsAs": "最近 搶劫" }
+  { "query": "最近有沒有搶劫", "sameHitsAs": "最近 搶劫" },
+  { "query": "溺水", "minHits": 3, "top10Contains": ["八里"], "note": "溺水主題：新聞寫落水，不寫溺水" },
+  { "query": "淹死", "minHits": 3, "sameHitsAs": "溺水", "note": "口語：新聞寫落水，不寫淹死／掉進水裡" },
+  { "query": "被淹死", "minHits": 3, "sameHitsAs": "溺水" },
+  { "query": "掉進水裡", "minHits": 3, "sameHitsAs": "溺水" },
+  { "query": "掉到河裡", "minHits": 3, "sameHitsAs": "溺水" },
+  { "query": "有人溺水嗎", "minHits": 3, "sameHitsAs": "溺水" },
+  { "query": "有人掉進水裡嗎", "minHits": 3, "sameHitsAs": "溺水" },
+  { "query": "溺水事件", "minHits": 3, "sameHitsAs": "溺水" },
+  { "query": "八里溺水", "minHits": 1, "top10Contains": ["八里"], "sameHitsAs": "八里 溺水" },
+  { "query": "最近有沒有人溺水", "sameHitsAs": "最近 溺水" }
 ]
