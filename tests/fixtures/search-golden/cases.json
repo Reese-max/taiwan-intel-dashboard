@@ -189,5 +189,15 @@
   { "query": "遭偷拍", "minHits": 3, "sameHitsAs": "偷拍" },
   { "query": "有人被偷拍嗎", "minHits": 3, "sameHitsAs": "偷拍" },
   { "query": "台中被偷拍", "minHits": 1, "sameHitsAs": "台中 偷拍" },
-  { "query": "最近有沒有人被性侵", "sameHitsAs": "最近 性侵" }
+  { "query": "最近有沒有人被性侵", "sameHitsAs": "最近 性侵" },
+  { "query": "走丟", "minHits": 3, "sameHitsAs": "失蹤", "note": "口語：新聞寫失蹤／走失／協尋，不寫走丟" },
+  { "query": "走散", "minHits": 3, "sameHitsAs": "失蹤" },
+  { "query": "離家出走", "minHits": 3, "sameHitsAs": "失蹤" },
+  { "query": "老人走失", "minHits": 3, "sameHitsAs": "失蹤" },
+  { "query": "老人走丟", "minHits": 3, "sameHitsAs": "失蹤" },
+  { "query": "小孩走丟", "minHits": 3, "sameHitsAs": "失蹤" },
+  { "query": "尋人啟事", "minHits": 3, "sameHitsAs": "失蹤" },
+  { "query": "有人走丟嗎", "minHits": 3, "sameHitsAs": "失蹤" },
+  { "query": "最近有沒有人走丟", "sameHitsAs": "最近 失蹤" },
+  { "query": "嘉義老人走失", "minHits": 1, "sameHitsAs": "嘉義 失蹤" }
 ]
