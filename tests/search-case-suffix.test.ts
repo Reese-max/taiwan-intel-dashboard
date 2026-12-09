@@ -48,8 +48,32 @@ describe("句尾案件／事件／案子與贅字「發生」", () => {
     expect(parseSearchQuery("命案").terms).toEqual(["命案"]);
   });
 
-  it("槍擊案 的詞為 [槍擊案]（單獨「案」不去掉）", () => {
-    expect(parseSearchQuery("槍擊案").terms).toEqual(["槍擊案"]);
+  it("槍擊案 的詞為 [槍擊]（前面是主題詞才去掉單獨「案」）", () => {
+    expect(parseSearchQuery("槍擊案").terms).toEqual(["槍擊"]);
+  });
+
+  it("竊盜案 的詞為 [竊盜]", () => {
+    expect(parseSearchQuery("竊盜案").terms).toEqual(["竊盜"]);
+  });
+
+  it("桃園槍擊案 的詞為 [桃園, 槍擊]", () => {
+    expect(parseSearchQuery("桃園槍擊案").terms).toEqual(["桃園", "槍擊"]);
+  });
+
+  it("騙子案 的詞為 [騙子]（口語別名也去掉）", () => {
+    expect(parseSearchQuery("騙子案").terms).toEqual(["騙子"]);
+  });
+
+  it("弊案 的詞為 [弊案]", () => {
+    expect(parseSearchQuery("弊案").terms).toEqual(["弊案"]);
+  });
+
+  it("竊案 的詞為 [竊案]", () => {
+    expect(parseSearchQuery("竊案").terms).toEqual(["竊案"]);
+  });
+
+  it("車禍案 的詞為 [車禍案]（車禍不是主題詞，照字面）", () => {
+    expect(parseSearchQuery("車禍案").terms).toEqual(["車禍案"]);
   });
 
   it("詐騙 詐騙案件 的詞為 [詐騙]（去重）", () => {

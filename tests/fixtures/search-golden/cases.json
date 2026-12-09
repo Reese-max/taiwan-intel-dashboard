@@ -46,5 +46,11 @@
   { "query": "最近有沒有騙子", "sameHitsAs": "最近 詐騙" },
   { "query": "偷東西", "minHits": 3, "sameHitsAs": "竊盜", "note": "口語：新聞寫竊盜／竊賊" },
   { "query": "嗑藥", "minHits": 1, "top10Relevant": { "terms": ["毒", "大麻", "海洛因", "安非他命"], "min": 9 }, "sameHitsAs": "毒品", "note": "口語：新聞寫毒品" },
-  { "query": "吃壞肚子", "minHits": 1, "sameHitsAs": "食安", "note": "口語：新聞寫食安／食物中毒" }
+  { "query": "吃壞肚子", "minHits": 1, "sameHitsAs": "食安", "note": "口語：新聞寫食安／食物中毒" },
+  { "query": "詐騙案", "minHits": 1, "sameHitsAs": "詐騙", "note": "句尾單字「案」：前面是主題詞才去掉" },
+  { "query": "槍擊案", "minHits": 1, "sameHitsAs": "槍擊" },
+  { "query": "毒品案", "minHits": 1, "sameHitsAs": "毒品" },
+  { "query": "竊盜案", "minHits": 1, "sameHitsAs": "竊盜" },
+  { "query": "桃園槍擊案", "minHits": 1, "top10Contains": ["桃園"], "sameHitsAs": "桃園 槍擊" },
+  { "query": "最近有沒有詐騙案", "sameHitsAs": "最近 詐騙" }
 ]

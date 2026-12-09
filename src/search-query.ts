@@ -8,8 +8,13 @@ const LITERAL_NAMES = ["NOWnews今日新聞", "今日新聞"];
 const REGION_PREFIX = /^((?:[台臺][北中南東]|新北|桃園|高雄|基隆|新竹|苗栗|彰化|南投|雲林|嘉義|屏東|宜蘭|花蓮|澎湖|金門|連江|馬祖)[市縣]?)(.{2,})$/u;
 const splitRegion = (term: string): string[] => { const m = REGION_PREFIX.exec(term); return m ? [m[1], m[2]] : [term]; };
 
-// 句尾「案件／事件／案子」只在去掉後仍剩兩字以上時才去掉；單獨一個「案」刻意保留，因為有「命案」「弊案」這類詞。
-const stripCaseSuffix = (term: string): string => { const m = /^(.{2,}?)(?:案件|事件|案子)$/u.exec(term); return m ? m[1] : term; };
+// 句尾「案件／事件／案子」只在去掉後仍剩兩字以上時才去掉；單獨一個「案」只在剩下的是主題或口語別名時才去掉（如「詐騙案」→「詐騙」），「命案」「弊案」「竊案」仍照字面。
+const stripCaseSuffix = (term: string): string => {
+  const m = /^(.{2,}?)(?:案件|事件|案子)$/u.exec(term);
+  if (m) return m[1];
+  const rest = term.endsWith("案") ? term.slice(0, -1) : "";
+  return rest && (Object.hasOwn(SEARCH_TOPICS, rest) || Object.hasOwn(SEARCH_ALIASES, rest)) ? rest : term;
+};
 
 export interface SearchQuery {
   raw: string;
