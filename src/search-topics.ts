@@ -22,4 +22,8 @@ export const SEARCH_ALIASES: Record<string, string> = {
   小偷: "竊盜",
   著火: "火災",
   地牛翻身: "地震",
+  騙子: "詐騙",
+  偷東西: "竊盜",
+  嗑藥: "毒品",
+  吃壞肚子: "食安",
 };

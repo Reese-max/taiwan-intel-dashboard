@@ -38,6 +38,7 @@
     "preview": "node scripts/police-control-server.mjs",
     "serve": "node --env-file=.env server/index.mjs",
     "test": "vitest run",
+    "test:search": "vitest run tests/search-golden.test.ts",
     "test:e2e": "playwright test",
     "check": "npm run test && npm run build",
     "feed:govintel": "node scripts/govintel-discovery.mjs"

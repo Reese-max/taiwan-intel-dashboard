@@ -40,5 +40,11 @@
   { "query": "台北最近有沒有詐騙案件", "sameHitsAs": "台北 最近 詐騙" },
   { "query": "小偷", "minHits": 3, "top10Relevant": { "terms": ["竊", "扒手", "被偷"], "min": 3 }, "sameHitsAs": "竊盜", "note": "口語：新聞寫竊盜／竊賊／扒手" },
   { "query": "著火", "top10Relevant": { "terms": ["火", "消防"], "min": 8 }, "sameHitsAs": "火災", "note": "口語：新聞寫火災／火警／起火" },
-  { "query": "地牛翻身", "top10Relevant": { "terms": ["地震"], "min": 10 }, "sameHitsAs": "地震", "note": "口語：新聞寫地震" }
+  { "query": "地牛翻身", "top10Relevant": { "terms": ["地震"], "min": 10 }, "sameHitsAs": "地震", "note": "口語：新聞寫地震" },
+  { "query": "騙子", "minHits": 1, "top10Relevant": { "terms": ["詐", "騙", "車手"], "min": 9 }, "sameHitsAs": "詐騙", "note": "口語：新聞寫詐騙／詐欺" },
+  { "query": "台北騙子", "minHits": 1, "sameHitsAs": "台北 詐騙" },
+  { "query": "最近有沒有騙子", "sameHitsAs": "最近 詐騙" },
+  { "query": "偷東西", "minHits": 3, "sameHitsAs": "竊盜", "note": "口語：新聞寫竊盜／竊賊" },
+  { "query": "嗑藥", "minHits": 1, "top10Relevant": { "terms": ["毒", "大麻", "海洛因", "安非他命"], "min": 9 }, "sameHitsAs": "毒品", "note": "口語：新聞寫毒品" },
+  { "query": "吃壞肚子", "minHits": 1, "sameHitsAs": "食安", "note": "口語：新聞寫食安／食物中毒" }
 ]
