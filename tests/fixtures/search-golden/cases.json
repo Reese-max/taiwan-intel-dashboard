@@ -37,5 +37,8 @@
   { "query": "台北詐騙案件", "minHits": 1, "sameHitsAs": "台北 詐騙" },
   { "query": "桃園槍擊事件", "minHits": 1, "top10Contains": ["桃園"], "sameHitsAs": "桃園 槍擊" },
   { "query": "台北發生車禍", "top10Contains": ["南港連環車禍"], "sameHitsAs": "台北 車禍" },
-  { "query": "台北最近有沒有詐騙案件", "sameHitsAs": "台北 最近 詐騙" }
+  { "query": "台北最近有沒有詐騙案件", "sameHitsAs": "台北 最近 詐騙" },
+  { "query": "小偷", "minHits": 3, "top10Relevant": { "terms": ["竊", "扒手", "被偷"], "min": 3 }, "sameHitsAs": "竊盜", "note": "口語：新聞寫竊盜／竊賊／扒手" },
+  { "query": "著火", "top10Relevant": { "terms": ["火", "消防"], "min": 8 }, "sameHitsAs": "火災", "note": "口語：新聞寫火災／火警／起火" },
+  { "query": "地牛翻身", "top10Relevant": { "terms": ["地震"], "min": 10 }, "sameHitsAs": "地震", "note": "口語：新聞寫地震" }
 ]

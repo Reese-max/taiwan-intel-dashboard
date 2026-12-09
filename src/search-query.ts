@@ -1,4 +1,4 @@
-import { SEARCH_TOPICS } from "./search-topics";
+import { SEARCH_ALIASES, SEARCH_TOPICS } from "./search-topics";
 import type { IntelEvent } from "./types/event";
 
 // 名稱裡含時間詞或填充詞的媒體，整段當關鍵字，不拆出時間窗（長的放前面）。
@@ -42,7 +42,11 @@ export function parseSearchQuery(text: string): SearchQuery {
     .map(term => term.replace(/(\d+)/gu, (_, i) => literals[Number(i)]))
     .flatMap(splitRegion).map(stripCaseSuffix))];
   // 只有主題名（如「交通」）才擴大成同義詞；具體詞（如「車禍」）照字面搜，避免被放大成整個主題。
-  const groups = terms.map(term => [term, ...(Object.hasOwn(SEARCH_TOPICS, term) ? SEARCH_TOPICS[term] : [])]);
+  // 口語說法（如「小偷」）先映射到主題名（「竊盜」）再擴充；首詞仍是使用者輸入的詞。
+  const groups = terms.map(term => {
+    const topic = Object.hasOwn(SEARCH_ALIASES, term) ? SEARCH_ALIASES[term] : term;
+    return [...new Set([term, topic, ...(Object.hasOwn(SEARCH_TOPICS, topic) ? SEARCH_TOPICS[topic] : [])])];
+  });
   return { raw: text, terms, expanded: [...new Set(groups.flat())], groups, windowDays: windows.length ? Math.min(...windows) : null };
 }
 
@@ -60,7 +64,7 @@ export function searchMismatch(e: IntelEvent, parsed: SearchQuery, now = Date.no
   const withSource = `${content} ${fold(e.source.name)}`;
   // 每組首詞就是使用者輸入的詞；主題組只搜內容，具體詞仍可搜尋媒體或機關名。
   const hit = parsed.groups.every(group => {
-    const hay = Object.hasOwn(SEARCH_TOPICS, group[0]) ? content : withSource;
+    const hay = (Object.hasOwn(SEARCH_TOPICS, group[0]) || Object.hasOwn(SEARCH_ALIASES, group[0])) ? content : withSource;
     return group.some(term => hay.includes(fold(term)));
   });
   return hit ? null : "terms";
