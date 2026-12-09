@@ -25,6 +25,39 @@ const stripCaseSuffix = (term: string): string => {
   return rest && (Object.hasOwn(SEARCH_TOPICS, rest) || Object.hasOwn(SEARCH_ALIASES, rest)) ? rest : term;
 };
 
+// 沒空格的「鄉鎮市區＋事件詞」（如「淡水砍人」「三峽車禍」）也拆成兩個詞；但只在剩下的是已知主題、口語別名或同義詞時才拆，
+// 「中山高車禍」「淡水老街」「南港展覽館」等照字面保留；「市」不當可省略後綴，避免「淡水市場」被誤拆成「淡水市＋場」。
+const DISTRICT_NAMES = [
+  "中正", "大同", "中山", "松山", "大安", "萬華", "信義", "士林", "北投", "內湖", "南港", "文山",
+  "板橋", "三重", "中和", "永和", "新莊", "新店", "樹林", "鶯歌", "三峽", "淡水", "汐止", "瑞芳",
+  "土城", "蘆洲", "五股", "泰山", "林口", "深坑", "石碇", "坪林", "三芝", "石門", "八里", "平溪",
+  "雙溪", "貢寮", "金山", "萬里", "烏來",
+  "中壢", "平鎮", "八德", "楊梅", "蘆竹", "大溪", "龜山", "大園", "觀音", "新屋", "龍潭",
+  "豐原", "大里", "太平", "清水", "沙鹿", "大甲", "東勢", "梧棲", "烏日", "神岡", "大肚", "大雅",
+  "后里", "霧峰", "潭子", "龍井", "外埔", "石岡", "新社", "北屯", "西屯", "南屯",
+  "新營", "鹽水", "白河", "麻豆", "佳里", "學甲", "西港", "七股", "新化", "善化", "永康", "歸仁",
+  "關廟", "仁德", "安南", "安平", "玉井",
+  "鳳山", "岡山", "旗山", "美濃", "林園", "大寮", "大樹", "仁武", "大社", "鳥松", "橋頭", "燕巢",
+  "路竹", "茄萣", "鹽埕", "鼓山", "左營", "楠梓", "三民", "前金", "苓雅", "前鎮", "旗津", "小港",
+  "竹北", "竹東", "竹南", "頭份", "員林", "鹿港", "斗六", "虎尾", "朴子", "羅東", "礁溪", "蘇澳",
+  "吉安", "恆春", "東港", "潮州", "埔里", "草屯", "馬公",
+];
+const DISTRICT_PREFIX = new RegExp(`^(${DISTRICT_NAMES.join("|")})(?:區|鎮|鄉)?(.{2,})$`, "u");
+
+const TOPIC_WORDS = new Set([
+  ...Object.keys(SEARCH_TOPICS),
+  ...Object.keys(SEARCH_ALIASES),
+  ...Object.values(SEARCH_TOPICS).flat(),
+]);
+const isTopicWord = (word: string): boolean => TOPIC_WORDS.has(word);
+
+const splitDistrict = (term: string): string[] => {
+  const m = DISTRICT_PREFIX.exec(term);
+  if (!m) return [term];
+  const rest = stripCaseSuffix(stripLeadingHave(m[2]));
+  return isTopicWord(rest) ? [m[1], rest] : [term];
+};
+
 export interface SearchQuery {
   raw: string;
   terms: string[];
@@ -54,7 +87,7 @@ export function parseSearchQuery(text: string): SearchQuery {
     .replace(/(^|[\s\p{P}])(?:查(?!獲|緝|扣)|找)/gu, "$1");
   const terms = [...new Set(cleaned.split(/[\s\p{P}\p{S}]+/u).filter(Boolean)
     .map(term => term.replace(/(\d+)/gu, (_, i) => literals[Number(i)]))
-    .flatMap(splitRegion).map(stripTrailingLe).map(stripLeadingHave).map(stripCaseSuffix)
+    .flatMap(splitRegion).map(stripTrailingLe).map(stripLeadingHave).map(stripCaseSuffix).flatMap(splitDistrict)
     // 「請告訴我…」「請幫我查…」清完請求語後只剩單字「請」；單獨一個「請」丟掉，「申請」「請願」等含請的詞照字面保留。
     .filter(term => term !== "請"))];
   // 只有主題名（如「交通」）才擴大成同義詞；具體詞（如「車禍」）照字面搜，避免被放大成整個主題。
