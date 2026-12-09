@@ -25,13 +25,16 @@ describe("docs/govintel-discovery-feed.md 狀態欄位與 CORS 文件", () => {
   });
 
   it("章節順序：跨站讀取（CORS）在最後、狀態欄位在 Consumer 規則之前", () => {
-    expect(doc.indexOf("## 跨站讀取（CORS）")).toBeGreaterThan(
-      doc.indexOf("## 不變更既有 pipeline"),
-    );
-    expect(doc.indexOf("## 狀態欄位（status）")).toBeGreaterThan(-1);
-    expect(doc.indexOf("## 狀態欄位（status）")).toBeLessThan(
-      doc.indexOf("## Consumer 規則"),
-    );
+    const corsIndex = doc.indexOf("## 跨站讀取（CORS）");
+    const pipelineIndex = doc.indexOf("## 不變更既有 pipeline");
+    const statusIndex = doc.indexOf("## 狀態欄位（status）");
+    const consumerIndex = doc.indexOf("## Consumer 規則");
+    expect(pipelineIndex).toBeGreaterThanOrEqual(0);
+    expect(consumerIndex).toBeGreaterThanOrEqual(0);
+    expect(corsIndex).toBeGreaterThanOrEqual(0);
+    expect(statusIndex).toBeGreaterThanOrEqual(0);
+    expect(corsIndex).toBeGreaterThan(pipelineIndex);
+    expect(statusIndex).toBeLessThan(consumerIndex);
   });
 
   it("文件不寫 Access-Control-Allow-Origin: *", () => {
