@@ -71,5 +71,12 @@
   { "query": "有毒品嗎", "minHits": 1, "sameHitsAs": "毒品" },
   { "query": "最近有地震嗎", "sameHitsAs": "最近 地震" },
   { "query": "桃園有槍擊案嗎", "minHits": 1, "top10Contains": ["桃園"], "sameHitsAs": "桃園 槍擊" },
-  { "query": "台中有詐騙案件嗎", "top10Contains": ["台中里長候選人"], "sameHitsAs": "臺中 詐騙" }
+  { "query": "台中有詐騙案件嗎", "top10Contains": ["台中里長候選人"], "sameHitsAs": "臺中 詐騙" },
+  { "query": "砍人", "minHits": 3, "top10Relevant": { "terms": ["砍", "刀", "刺"], "min": 3 }, "neverContains": ["紅皮刀", "砍評等", "砍成零元"], "note": "砍人主題：新聞寫砍人／遭砍／中刀／刺傷" },
+  { "query": "被砍", "minHits": 3, "sameHitsAs": "砍人", "note": "口語：新聞寫遭砍，不寫被砍" },
+  { "query": "拿刀砍人", "minHits": 3, "sameHitsAs": "砍人" },
+  { "query": "持刀傷人", "minHits": 3, "sameHitsAs": "砍人" },
+  { "query": "砍人案", "minHits": 3, "sameHitsAs": "砍人" },
+  { "query": "新北砍人", "minHits": 1, "sameHitsAs": "新北 砍人" },
+  { "query": "最近有沒有砍人案", "sameHitsAs": "最近 砍人" }
 ]
