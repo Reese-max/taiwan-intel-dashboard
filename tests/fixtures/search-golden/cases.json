@@ -134,5 +134,12 @@
   { "query": "請幫我查地震", "minHits": 1, "sameHitsAs": "地震" },
   { "query": "虐童", "minHits": 4, "top10Relevant": { "terms": ["兒虐"], "min": 2 } },
   { "query": "虐童案", "minHits": 4, "sameHitsAs": "虐童" },
-  { "query": "台北 虐童", "minHits": 3 }
+  { "query": "台北 虐童", "minHits": 3 },
+  { "query": "肇逃", "minHits": 3, "note": "肇逃主題：新聞寫肇逃／撞人逃逸，少寫肇事逃逸" },
+  { "query": "肇事逃逸", "minHits": 3, "sameHitsAs": "肇逃", "note": "口語：新聞寫肇逃" },
+  { "query": "撞人逃跑", "minHits": 3, "sameHitsAs": "肇逃" },
+  { "query": "撞了就跑", "minHits": 3, "sameHitsAs": "肇逃" },
+  { "query": "肇事逃逸案", "minHits": 3, "sameHitsAs": "肇逃" },
+  { "query": "台中肇事逃逸", "minHits": 1, "sameHitsAs": "台中 肇逃" },
+  { "query": "最近有沒有肇事逃逸", "sameHitsAs": "最近 肇逃" }
 ]
