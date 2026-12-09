@@ -141,5 +141,17 @@
   { "query": "撞了就跑", "minHits": 3, "sameHitsAs": "肇逃" },
   { "query": "肇事逃逸案", "minHits": 3, "sameHitsAs": "肇逃" },
   { "query": "台中肇事逃逸", "minHits": 1, "sameHitsAs": "台中 肇逃" },
-  { "query": "最近有沒有肇事逃逸", "sameHitsAs": "最近 肇逃" }
+  { "query": "最近有沒有肇事逃逸", "sameHitsAs": "最近 肇逃" },
+  { "query": "有人被砍", "minHits": 3, "sameHitsAs": "砍人", "note": "句首「有人」／「有沒有人」不當成關鍵字" },
+  { "query": "有人被砍嗎", "minHits": 3, "sameHitsAs": "砍人" },
+  { "query": "新北有人被砍", "minHits": 1, "sameHitsAs": "新北 砍人" },
+  { "query": "最近有沒有人被砍", "sameHitsAs": "最近 砍人" },
+  { "query": "有人被騙嗎", "minHits": 3, "sameHitsAs": "被騙" },
+  { "query": "有沒有人被騙", "minHits": 3, "sameHitsAs": "被騙" },
+  { "query": "是不是有人被騙", "minHits": 3, "sameHitsAs": "被騙" },
+  { "query": "台中有人被詐騙", "minHits": 1, "sameHitsAs": "台中 詐騙" },
+  { "query": "有人肇事逃逸嗎", "minHits": 3, "sameHitsAs": "肇逃" },
+  { "query": "有人酒駕嗎", "minHits": 3, "sameHitsAs": "酒駕" },
+  { "query": "有人開槍嗎", "minHits": 1, "top10Contains": ["開槍"], "sameHitsAs": "開槍" },
+  { "query": "有人員傷亡", "sameHitsAs": "人員傷亡", "note": "「有人員」照舊只去掉「有」" }
 ]
