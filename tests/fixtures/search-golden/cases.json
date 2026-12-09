@@ -354,5 +354,16 @@
   { "query": "最近有沒有貪汙", "sameHitsAs": "最近 貪污" },
   { "query": "汙染", "minHits": 1, "sameHitsAs": "污染" },
   { "query": "異物汙染", "minHits": 1, "sameHitsAs": "異物污染" },
-  { "query": "秘密錄製", "minHits": 1, "sameHitsAs": "祕密錄製" }
+  { "query": "秘密錄製", "minHits": 1, "sameHitsAs": "祕密錄製" },
+  { "query": "貪污", "minHits": 3, "top10Contains": ["貪污", "行賄"], "note": "貪污主題：新聞寫貪污／行賄／賄賂，口語說貪官、收賄" },
+  { "query": "貪官", "minHits": 3, "top10Contains": ["貪污"], "sameHitsAs": "貪污", "note": "口語：新聞寫貪污，不寫貪官" },
+  { "query": "貪官污吏", "minHits": 3, "sameHitsAs": "貪污" },
+  { "query": "貪官汙吏", "minHits": 3, "sameHitsAs": "貪污" },
+  { "query": "收賄", "minHits": 3, "sameHitsAs": "貪污" },
+  { "query": "受賄", "minHits": 3, "sameHitsAs": "貪污" },
+  { "query": "貪腐", "minHits": 3, "sameHitsAs": "貪污" },
+  { "query": "收賄案", "minHits": 3, "sameHitsAs": "貪污" },
+  { "query": "有沒有貪官", "minHits": 3, "sameHitsAs": "貪污" },
+  { "query": "新北貪官", "minHits": 1, "sameHitsAs": "新北 貪污" },
+  { "query": "最近有沒有人收賄", "sameHitsAs": "最近 貪污" }
 ]
