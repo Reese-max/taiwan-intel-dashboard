@@ -88,5 +88,13 @@
   { "query": "被騙", "minHits": 3, "top10Relevant": { "terms": ["詐", "騙", "車手"], "min": 8 }, "note": "口語：新聞寫詐騙／詐欺，少寫被騙" },
   { "query": "受騙", "minHits": 3, "top10Relevant": { "terms": ["詐", "騙", "車手"], "min": 8 } },
   { "query": "被詐騙", "minHits": 3, "sameHitsAs": "詐騙" },
-  { "query": "台中被詐騙", "minHits": 1, "sameHitsAs": "台中 詐騙" }
+  { "query": "台中被詐騙", "minHits": 1, "sameHitsAs": "台中 詐騙" },
+  { "query": "毒駕", "minHits": 5, "top10Relevant": { "terms": ["毒駕"], "min": 7 }, "note": "毒駕主題：新聞寫毒駕，不寫吸毒開車" },
+  { "query": "吸毒開車", "minHits": 5, "sameHitsAs": "毒駕", "note": "口語：新聞寫毒駕" },
+  { "query": "嗑藥開車", "minHits": 5, "sameHitsAs": "毒駕" },
+  { "query": "吸毒駕車", "minHits": 5, "sameHitsAs": "毒駕" },
+  { "query": "毒後開車", "minHits": 5, "sameHitsAs": "毒駕" },
+  { "query": "毒駕案", "minHits": 5, "sameHitsAs": "毒駕" },
+  { "query": "彰化吸毒開車", "minHits": 1, "sameHitsAs": "彰化 毒駕" },
+  { "query": "最近有沒有吸毒開車", "sameHitsAs": "最近 毒駕" }
 ]
