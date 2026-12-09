@@ -199,5 +199,16 @@
   { "query": "尋人啟事", "minHits": 3, "sameHitsAs": "失蹤" },
   { "query": "有人走丟嗎", "minHits": 3, "sameHitsAs": "失蹤" },
   { "query": "最近有沒有人走丟", "sameHitsAs": "最近 失蹤" },
-  { "query": "嘉義老人走失", "minHits": 1, "sameHitsAs": "嘉義 失蹤" }
+  { "query": "嘉義老人走失", "minHits": 1, "sameHitsAs": "嘉義 失蹤" },
+  { "query": "山難", "minHits": 5, "top10Contains": ["台東消防"], "note": "山難主題：新聞寫登山脫隊受困／山友迷途受困，不寫山難或迷路" },
+  { "query": "登山迷路", "minHits": 5, "sameHitsAs": "山難", "note": "口語：新聞寫迷途受困／脫隊受困" },
+  { "query": "爬山迷路", "minHits": 5, "sameHitsAs": "山難" },
+  { "query": "山上迷路", "minHits": 5, "sameHitsAs": "山難" },
+  { "query": "登山受困", "minHits": 5, "sameHitsAs": "山難" },
+  { "query": "爬山受困", "minHits": 5, "sameHitsAs": "山難" },
+  { "query": "有人爬山迷路嗎", "minHits": 5, "sameHitsAs": "山難" },
+  { "query": "台東登山迷路", "minHits": 3, "sameHitsAs": "台東 山難" },
+  { "query": "最近有沒有人爬山迷路", "sameHitsAs": "最近 山難" },
+  { "query": "迷路", "minHits": 5, "sameHitsAs": "失蹤", "note": "口語：新聞寫迷途／走失，不寫迷路" },
+  { "query": "老人迷路", "minHits": 5, "sameHitsAs": "失蹤" }
 ]
