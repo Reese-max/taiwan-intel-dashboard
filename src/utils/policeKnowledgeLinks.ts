@@ -27,3 +27,12 @@ export function searchOfficialLinkHtml(query: unknown): string {
   const display = decodeURIComponent(url.slice(OFFICIAL_DATA_SEARCH_BASE.length));
   return `<a class="official-data-link search-official-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="到警察工作知識查詢查議會質詢、答復、立法院議案與採購">查官方資料「${esc(display)}」 ↗</a>`;
 }
+
+/** 讀取網址 hash 的 q 參數（警察工作知識查詢以 #q=<encodeURIComponent 關鍵字> 連進本站，參數名不可改）。 */
+export function readHashQuery(hash: unknown): string | undefined {
+  if (typeof hash !== "string") return undefined;
+  const rest = hash.startsWith("#") ? hash.slice(1) : hash;
+  const value = new URLSearchParams(rest).get("q");
+  if (value === null || !value.trim()) return undefined;
+  return value;
+}

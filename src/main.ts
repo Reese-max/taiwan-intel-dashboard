@@ -32,7 +32,7 @@ import { corroborationOf } from "./utils/corroboration";
 import { collapseSameIncident } from "./utils/collapse";
 import { stalenessNotice } from "./utils/staleness";
 import { loadManifest, createManifestLoader, scopeDataVersion, type CohortManifest } from "./data/manifest";
-import { POLICE_KNOWLEDGE_HOME_URL, POLICE_KNOWLEDGE_NAME, searchOfficialLinkHtml } from "./utils/policeKnowledgeLinks";
+import { POLICE_KNOWLEDGE_HOME_URL, POLICE_KNOWLEDGE_NAME, readHashQuery, searchOfficialLinkHtml } from "./utils/policeKnowledgeLinks";
 
 const REFRESH_MS = 300000;
 const TIP_KEY = "taiwan-intel-link-tip-dismissed";
@@ -614,7 +614,7 @@ function applyHash(): void {
     newsAuthority: scope === "domestic" && isNewsAuthority(newsRaw) ? newsRaw : undefined,
     sinceDays,
     day,
-    query: params.get("q") || undefined,
+    query: readHashQuery(location.hash),
   });
   setActiveScopeTab(scope);
   syncFilterBar(document.getElementById("filterbar")!, getState(), cache[scope] ?? []);
