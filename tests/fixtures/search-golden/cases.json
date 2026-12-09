@@ -52,5 +52,11 @@
   { "query": "毒品案", "minHits": 1, "sameHitsAs": "毒品" },
   { "query": "竊盜案", "minHits": 1, "sameHitsAs": "竊盜" },
   { "query": "桃園槍擊案", "minHits": 1, "top10Contains": ["桃園"], "sameHitsAs": "桃園 槍擊" },
-  { "query": "最近有沒有詐騙案", "sameHitsAs": "最近 詐騙" }
+  { "query": "最近有沒有詐騙案", "sameHitsAs": "最近 詐騙" },
+  { "query": "命案", "minHits": 3, "top10Relevant": { "terms": ["命案", "殺"], "min": 3 }, "note": "命案主題：新聞寫命案／殺人／殺害" },
+  { "query": "兇殺案", "minHits": 3, "top10Relevant": { "terms": ["命案", "殺"], "min": 3 }, "sameHitsAs": "命案", "note": "口語：新聞寫命案，不寫兇殺案" },
+  { "query": "凶殺案", "minHits": 3, "sameHitsAs": "命案" },
+  { "query": "謀殺案", "minHits": 3, "sameHitsAs": "命案" },
+  { "query": "新北兇殺案", "minHits": 1, "sameHitsAs": "新北 命案" },
+  { "query": "最近有沒有兇殺案", "sameHitsAs": "最近 命案" }
 ]
