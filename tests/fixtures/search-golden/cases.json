@@ -78,5 +78,15 @@
   { "query": "持刀傷人", "minHits": 3, "sameHitsAs": "砍人" },
   { "query": "砍人案", "minHits": 3, "sameHitsAs": "砍人" },
   { "query": "新北砍人", "minHits": 1, "sameHitsAs": "新北 砍人" },
-  { "query": "最近有沒有砍人案", "sameHitsAs": "最近 砍人" }
+  { "query": "最近有沒有砍人案", "sameHitsAs": "最近 砍人" },
+  { "query": "撞車", "minHits": 3, "top10Relevant": { "terms": ["車禍", "撞", "酒駕", "交通事故", "肇事", "翻覆", "騎士"], "min": 7 }, "note": "口語：新聞寫車禍／追撞，不寫撞車" },
+  { "query": "出車禍", "minHits": 3, "top10Relevant": { "terms": ["車禍", "撞", "酒駕", "交通事故", "肇事", "翻覆", "騎士"], "min": 7 }, "note": "口語：新聞寫車禍，不寫出車禍" },
+  { "query": "被車撞", "minHits": 3, "sameHitsAs": "交通" },
+  { "query": "台北出車禍", "sameHitsAs": "台北 交通" },
+  { "query": "高雄被車撞", "minHits": 1, "sameHitsAs": "高雄 交通" },
+  { "query": "最近有沒有出車禍", "sameHitsAs": "最近 交通" },
+  { "query": "被騙", "minHits": 3, "top10Relevant": { "terms": ["詐", "騙", "車手"], "min": 8 }, "note": "口語：新聞寫詐騙／詐欺，少寫被騙" },
+  { "query": "受騙", "minHits": 3, "top10Relevant": { "terms": ["詐", "騙", "車手"], "min": 8 } },
+  { "query": "被詐騙", "minHits": 3, "sameHitsAs": "詐騙" },
+  { "query": "台中被詐騙", "minHits": 1, "sameHitsAs": "台中 詐騙" }
 ]
