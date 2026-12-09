@@ -55,6 +55,18 @@ const TOPIC_WORDS = new Set([
 ]);
 const isTopicWord = (word: string): boolean => TOPIC_WORDS.has(word);
 
+// 站內只收國內事件，「台灣／全台／國內／全國」是多餘的範圍詞。
+const COUNTRY_WORD = "(?:全台灣|全臺灣|台灣|臺灣|全台|全臺|全國|國內)";
+const COUNTRY_PREFIX = new RegExp(`^在?${COUNTRY_WORD}(.{2,})$`, "u");
+const COUNTRY_ONLY = new RegExp(`^在?${COUNTRY_WORD}$`, "u");
+// 句首範圍詞只在剩下的（去掉有／了／多寡結尾／案件後）是已知主題、別名或同義詞時才去掉；「台灣大哥大」「台灣大學」「國內線」照字面保留。
+const stripCountryPrefix = (term: string): string => {
+  const m = COUNTRY_PREFIX.exec(term);
+  if (!m) return term;
+  const cleaned = stripCaseSuffix(stripTrendSuffix(stripLeadingHave(stripTrailingLe(m[1]))));
+  return isTopicWord(cleaned) ? m[1] : term;
+};
+
 // 句尾問多寡與趨勢的說法兩層去掉：先整段比對「越來越多／多不多／嚴不嚴重／很多／最多」等結尾（剩下的至少兩字，懶惰比對讓最長結尾優先）；
 // 再比對單字「多／嚴重／增加」結尾，只在剩下的是已知主題詞時才去（「車禍多」→「車禍」），「厄瓜多」「台北多」「許多」照字面保留。
 const stripTrendSuffix = (term: string): string => {
@@ -116,11 +128,14 @@ export function parseSearchQuery(text: string): SearchQuery {
     .replace(/請問|出了什麼事情|出了什麼事|出了甚麼事|出什麼事|出甚麼事|什麼事情|什麼事(?!件)|甚麼事情|甚麼事(?!件)|怎麼回事|怎麼樣了|怎麼樣|怎麼了|怎樣了|後來|可不可以|能不能|能否|可以|我想問|想問|麻煩|拜託|謝謝|我想知道|想知道|告訴我|我要看|關於|有關|最新|報導|情況|狀況|情形|是不是有人(?!員)|是不是有|有沒有人(?!員)|有沒有|是否有人(?!員)|是否有|哪裡有|我想看|想看|有哪些|有什麼|有甚麼|給我|幫我|相關|新聞|消息|發生了|發生|一下|的|嗎|呢|有幾起|有幾件|有多少起|有多少件|有多少|幾起|幾件|多少起|多少件|多少|在哪裡|在哪邊|在哪兒|在哪|哪裡|哪邊|附近|那邊|這邊|那裡|這裡/gu, " ")
     // 保留「查獲」等實際關鍵字；單字指令只在詞首或獨立出現時移除。
     .replace(/(^|[\s\p{P}])(?:查(?!獲|緝|扣)|找)/gu, "$1");
-  const terms = [...new Set(cleaned.split(/[\s\p{P}\p{S}]+/u).filter(Boolean)
+  const allTerms = [...new Set(cleaned.split(/[\s\p{P}\p{S}]+/u).filter(Boolean)
     .map(term => term.replace(/(\d+)/gu, (_, i) => literals[Number(i)]))
+    .map(stripCountryPrefix)
     .map(stripLeadingAt).flatMap(splitRegion).map(stripTrailingLe).map(stripLeadingHave).map(stripTrendSuffix).map(stripCaseSuffix).flatMap(splitDistrict)
     // 「請告訴我…」「請幫我查…」清完請求語後只剩單字「請」；泛問語清完也可能剩「事／了／事情／出事」，這些殘字丟掉，「申請」「事故」「事件」等照字面保留。
     .filter(term => !LEFTOVER_FILLERS.has(term)))];
+  const scoped = allTerms.filter(term => !COUNTRY_ONLY.test(term));
+  const terms = scoped.length ? scoped : allTerms;
   // 只有主題名（如「交通」）才擴大成同義詞；具體詞（如「車禍」）照字面搜，避免被放大成整個主題。
   // 口語說法（如「小偷」）先映射到主題名（「竊盜」）再擴充；首詞仍是使用者輸入的詞。
   // 未知詞以「被／遭」開頭（如「被性侵」）時，同組再加去掉它後的詞（「性侵」）及其主題同義詞，對上「遭性侵」的寫法。

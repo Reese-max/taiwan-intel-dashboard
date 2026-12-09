@@ -296,5 +296,18 @@
   { "query": "三峽車禍多嗎", "minHits": 3, "sameHitsAs": "三峽 車禍" },
   { "query": "毒品嚴不嚴重", "minHits": 1, "sameHitsAs": "毒品" },
   { "query": "地震變多了", "minHits": 1, "sameHitsAs": "地震" },
-  { "query": "槍擊案很多嗎", "minHits": 1, "sameHitsAs": "槍擊" }
+  { "query": "槍擊案很多嗎", "minHits": 1, "sameHitsAs": "槍擊" },
+  { "query": "台灣有地震嗎", "minHits": 1, "sameHitsAs": "地震", "note": "「台灣／全台／國內／全國」是多餘範圍詞，不當成關鍵字" },
+  { "query": "台灣地震", "minHits": 1, "sameHitsAs": "地震" },
+  { "query": "臺灣的地震", "minHits": 1, "sameHitsAs": "地震" },
+  { "query": "台灣最近有地震嗎", "sameHitsAs": "最近 地震" },
+  { "query": "全台詐騙案", "minHits": 1, "sameHitsAs": "詐騙" },
+  { "query": "台灣詐騙越來越多", "minHits": 1, "sameHitsAs": "詐騙" },
+  { "query": "國內車禍", "minHits": 1, "sameHitsAs": "車禍" },
+  { "query": "在台灣有車禍嗎", "minHits": 1, "sameHitsAs": "車禍" },
+  { "query": "全國毒品案件", "minHits": 1, "sameHitsAs": "毒品" },
+  { "query": "國內有沒有槍擊案", "minHits": 1, "sameHitsAs": "槍擊" },
+  { "query": "台灣有人被騙嗎", "minHits": 3, "sameHitsAs": "被騙" },
+  { "query": "全台火災", "minHits": 1, "sameHitsAs": "火災" },
+  { "query": "台灣", "minHits": 1, "note": "只輸入範圍詞時照字面搜尋" }
 ]

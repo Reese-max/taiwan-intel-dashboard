@@ -68,6 +68,21 @@ describe("自然語句搜尋解析", () => {
     expect(parseSearchQuery("嚴重車禍").terms).toEqual(["嚴重車禍"]);
   });
 
+  it("國內範圍詞（台灣／全台／國內／全國）不當成關鍵字", () => {
+    expect(parseSearchQuery("台灣有地震嗎").terms).toEqual(["地震"]);
+    expect(parseSearchQuery("台灣 地震").terms).toEqual(["地震"]);
+    expect(parseSearchQuery("臺灣的地震").terms).toEqual(["地震"]);
+    expect(parseSearchQuery("全台詐騙案").terms).toEqual(["詐騙"]);
+    expect(parseSearchQuery("在台灣有車禍嗎").terms).toEqual(["車禍"]);
+    expect(parseSearchQuery("國內有沒有槍擊案").terms).toEqual(["槍擊"]);
+    expect(parseSearchQuery("台灣有人被騙嗎").terms).toEqual(["被騙"]);
+    expect(parseSearchQuery("台灣大哥大").terms).toEqual(["台灣大哥大"]);
+    expect(parseSearchQuery("台灣大學").terms).toEqual(["台灣大學"]);
+    expect(parseSearchQuery("國內線").terms).toEqual(["國內線"]);
+    expect(parseSearchQuery("台灣").terms).toEqual(["台灣"]);
+    expect(parseSearchQuery("台灣最近有地震嗎").windowDays).toBe(7);
+  });
+
   it("媒體名稱裡的時間詞與填充詞不被拆掉", () => {
     expect(parseSearchQuery("今日新聞")).toMatchObject({ terms: ["今日新聞"], windowDays: null });
     expect(parseSearchQuery("NOWnews今日新聞 毒品")).toMatchObject({ terms: ["NOWnews今日新聞", "毒品"], windowDays: null });
