@@ -28,7 +28,21 @@
     },
     "stale": {
       "type": "boolean",
-      "description": "operating_state != ACTIVE 時為 true；consumer 見 true 不得把資料當新鮮。"
+      "description": "operating_state != ACTIVE、沒有任何 item、或最新一筆資料超過 max data age 時為 true；consumer 見 true 不得把資料當新鮮。"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["ok", "stale"],
+      "description": "feed 整體狀態；consumer 應在 status 非 \"ok\" 時隱藏本 feed。"
+    },
+    "stale_reasons": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["operating_state", "no_items", "data_too_old"] },
+      "description": "stale 的原因列表（固定順序：operating_state、no_items、data_too_old）；status 為 ok 時為空陣列。"
+    },
+    "newest_observed_at": {
+      "type": ["string", "null"],
+      "description": "items 中最新一筆的 observed_at（缺時 fallback event_time）；無 item 或全部無法解析時為 null。"
     },
     "operating_state_source": {
       "type": "string",

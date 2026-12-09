@@ -343,7 +343,8 @@ describe("CLI end-to-end", () => {
       const feed = JSON.parse(readFileSync(join(dir, "govintel-discovery.json"), "utf8"));
       expect(feed.schema_version).toBe(1);
       expect(["ACTIVE", "DEGRADED", "RESTORING", "PAUSED"]).toContain(feed.operating_state);
-      expect(feed.stale).toBe(feed.operating_state !== "ACTIVE");
+      if (feed.operating_state !== "ACTIVE") expect(feed.stale).toBe(true);
+      expect(feed.status).toBe(feed.stale ? "stale" : "ok");
       if (!hasRealSnapshot) expect(feed.items.length).toBeGreaterThan(0);
       for (const it2 of feed.items) {
         expect(it2.discovery_id).toMatch(/^gd-[0-9a-f]{16}$/);
@@ -353,6 +354,62 @@ describe("CLI end-to-end", () => {
       }
     } finally {
       rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("feed status / freshness", () => {
+  it("ACTIVE + 新鮮資料 → status=ok、stale_reasons 為空、回報最新 observed_at", () => {
+    const feed = buildDiscoveryFeed({ domestic: [item()], operatingState: ACTIVE, now: NOW });
+    expect(feed.status).toBe("ok");
+    expect(feed.stale).toBe(false);
+    expect(feed.stale_reasons).toEqual([]);
+    expect(feed.newest_observed_at).toBe("2026-09-16T09:30:00.000Z");
+  });
+
+  it("最新資料超過 maxDataAgeHours → stale + data_too_old，item 仍保留在 feed", () => {
+    const old = item({
+      timestamp: "2026-09-16T05:00:00Z",
+      source: { ...item().source, fetchedAt: "2026-09-16T05:30:00Z" },
+    });
+    const feed = buildDiscoveryFeed({ domestic: [old], operatingState: ACTIVE, now: NOW });
+    expect(feed.status).toBe("stale");
+    expect(feed.stale).toBe(true);
+    expect(feed.stale_reasons).toEqual(["data_too_old"]);
+    expect(feed.items).toHaveLength(1);
+  });
+
+  it("放寬 maxDataAgeHours → 同一舊資料回到 ok", () => {
+    const old = item({
+      timestamp: "2026-09-16T05:00:00Z",
+      source: { ...item().source, fetchedAt: "2026-09-16T05:30:00Z" },
+    });
+    const feed = buildDiscoveryFeed({ domestic: [old], operatingState: ACTIVE, now: NOW, maxDataAgeHours: 12 });
+    expect(feed.status).toBe("ok");
+  });
+
+  it("domestic 為空 → stale + no_items、newest_observed_at 為 null", () => {
+    const feed = buildDiscoveryFeed({ domestic: [], operatingState: ACTIVE, now: NOW });
+    expect(feed.status).toBe("stale");
+    expect(feed.stale_reasons).toEqual(["no_items"]);
+    expect(feed.newest_observed_at).toBeNull();
+  });
+
+  it("PAUSED → stale_reasons 只有 operating_state", () => {
+    const feed = buildDiscoveryFeed({ domestic: [item()], operatingState: PAUSED, now: NOW });
+    expect(feed.stale_reasons).toEqual(["operating_state"]);
+    expect(feed.status).toBe("stale");
+  });
+
+  it("maxDataAgeHours <= 0 → throw", () => {
+    expect(() => buildDiscoveryFeed({ domestic: [], operatingState: ACTIVE, now: NOW, maxDataAgeHours: 0 })).toThrow();
+  });
+
+  it("schema 收錄 status/stale_reasons/newest_observed_at 但不列入 required", () => {
+    const schema = JSON.parse(readFileSync(join("schemas", "govintel-discovery.v1.schema.json"), "utf8"));
+    for (const key of ["status", "stale_reasons", "newest_observed_at"]) {
+      expect(schema.properties).toHaveProperty(key);
+      expect(schema.required).not.toContain(key);
     }
   });
 });

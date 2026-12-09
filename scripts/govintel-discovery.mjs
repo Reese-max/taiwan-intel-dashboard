@@ -6,6 +6,7 @@
 //   DISCOVERY_WINDOW_HOURS  預設 72
 //   DISCOVERY_MAX_ITEMS     預設 200
 //   DISCOVERY_MAX_BYTES     預設 262144（256KB size gate）
+//   DISCOVERY_MAX_DATA_AGE_HOURS  預設 3（最新一筆資料超過此時數即標 stale）
 //   DISCOVERY_CATEGORIES    逗號分隔類別白名單，預設 治安,反詐,災防,交通,資安
 //   DISCOVERY_DATA_DIR      覆寫 public/data 路徑（測試用）
 //   DISCOVERY_STATE_PATH    覆寫 ops/operating-state.json 路徑（測試用）
@@ -25,6 +26,7 @@ export const DEFAULT_CATEGORIES = ["治安", "反詐", "災防", "交通", "資�
 export const DEFAULT_WINDOW_HOURS = 72;
 export const DEFAULT_MAX_ITEMS = 200;
 export const DEFAULT_MAX_BYTES = 256 * 1024;
+export const DEFAULT_MAX_DATA_AGE_HOURS = 3;
 // 與 audit-coverage.mjs / domain-coverage.mjs 同一個官方來源定義：
 // fetcher 不寫 source.authority；官方性由 source.type 判定。
 export const OFFICIAL_TYPES = new Set(["gov-open-data", "cwa"]);
@@ -165,6 +167,7 @@ export function buildDiscoveryFeed({
   windowHours = DEFAULT_WINDOW_HOURS,
   maxItems = DEFAULT_MAX_ITEMS,
   maxBytes = DEFAULT_MAX_BYTES,
+  maxDataAgeHours = DEFAULT_MAX_DATA_AGE_HOURS,
   categories = DEFAULT_CATEGORIES,
   now = new Date(),
   snapshotHash = null,
@@ -175,6 +178,7 @@ export function buildDiscoveryFeed({
   if (!Number.isFinite(windowHours) || windowHours <= 0) throw new Error("invalid windowHours");
   if (!Number.isFinite(maxItems) || maxItems <= 0) throw new Error("invalid maxItems");
   if (!Number.isFinite(maxBytes) || maxBytes <= 0) throw new Error("invalid maxBytes");
+  if (!Number.isFinite(maxDataAgeHours) || maxDataAgeHours <= 0) throw new Error("invalid maxDataAgeHours");
 
   const windowMs = windowHours * 3600e3;
   const allow = new Set(categories);
@@ -226,6 +230,22 @@ export function buildDiscoveryFeed({
   }
   const projected = [...byIdentity.values()];
 
+  // 資料新鮮度：取各 item 的 observed_at（缺時 fallback event_time）最大值；
+  // 兩者皆無法解析的 item 略過，全部無效時 newestMs 保持 null。
+  let newestMs = null;
+  for (const it of projected) {
+    const obsTs = Date.parse(it.observed_at);
+    const basisTs = Number.isFinite(obsTs) ? obsTs : Date.parse(it.event_time);
+    if (!Number.isFinite(basisTs)) continue;
+    if (newestMs === null || basisTs > newestMs) newestMs = basisTs;
+  }
+  const staleReasons = [];
+  if (operatingState.stale) staleReasons.push("operating_state");
+  if (projected.length === 0) staleReasons.push("no_items");
+  if (projected.length > 0 && (newestMs === null || nowMs - newestMs > maxDataAgeHours * 3600e3)) {
+    staleReasons.push("data_too_old");
+  }
+
   // deterministic sort：event_time 新→舊（null 排最後），同時刻以 discovery_id 字典序。
   projected.sort((a, b) => {
     const ta = a.event_time ? Date.parse(a.event_time) : 0;
@@ -247,7 +267,10 @@ export function buildDiscoveryFeed({
     schema_version: SCHEMA_VERSION,
     generated_at: now.toISOString(),
     operating_state: operatingState.state,
-    stale: operatingState.stale,
+    stale: staleReasons.length > 0,
+    status: staleReasons.length > 0 ? "stale" : "ok",
+    stale_reasons: staleReasons,
+    newest_observed_at: newestMs === null ? null : new Date(newestMs).toISOString(),
     operating_state_source: operatingState.origin,
     source_snapshot_hash: snapshotHash,
     window: { since_hours: windowHours },
@@ -323,6 +346,7 @@ function main() {
     windowHours: parsePositiveInt(process.env.DISCOVERY_WINDOW_HOURS, DEFAULT_WINDOW_HOURS),
     maxItems: parsePositiveInt(process.env.DISCOVERY_MAX_ITEMS, DEFAULT_MAX_ITEMS),
     maxBytes: parsePositiveInt(process.env.DISCOVERY_MAX_BYTES, DEFAULT_MAX_BYTES),
+    maxDataAgeHours: parsePositiveInt(process.env.DISCOVERY_MAX_DATA_AGE_HOURS, DEFAULT_MAX_DATA_AGE_HOURS),
     categories: categories.length ? categories : DEFAULT_CATEGORIES,
     now,
     snapshotHash: hashSnapshot(buf),
@@ -335,7 +359,7 @@ function main() {
   writeFileSync(tmpPath, JSON.stringify(feed) + "\n");
   renameSync(tmpPath, outPath);
   console.log(
-    `govintel-discovery: state=${feed.operating_state}(${feed.operating_state_source}) ` +
+    `govintel-discovery: state=${feed.operating_state}(${feed.operating_state_source}) status=${feed.status} ` +
     `items=${feed.item_count} truncated=${feed.truncated} ` +
     `excluded=${JSON.stringify(feed.excluded_counts)} -> ${outPath}`,
   );
