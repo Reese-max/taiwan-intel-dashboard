@@ -343,5 +343,16 @@
   { "query": "綁人", "minHits": 5, "sameHitsAs": "綁架" },
   { "query": "有人被綁架嗎", "minHits": 5, "sameHitsAs": "綁架" },
   { "query": "台中綁架", "minHits": 1, "sameHitsAs": "台中 綁架" },
-  { "query": "最近有沒有人被綁架", "sameHitsAs": "最近 綁架" }
+  { "query": "最近有沒有人被綁架", "sameHitsAs": "最近 綁架" },
+  { "query": "貪汙", "minHits": 3, "top10Contains": ["貪污"], "sameHitsAs": "貪污", "note": "異體字：汙／污、祕／秘 視為同字" },
+  { "query": "貪汙案件", "minHits": 3, "sameHitsAs": "貪污" },
+  { "query": "貪汙的新聞", "minHits": 3, "sameHitsAs": "貪污" },
+  { "query": "有人貪汙嗎", "minHits": 3, "sameHitsAs": "貪污" },
+  { "query": "新北貪汙", "minHits": 1, "sameHitsAs": "新北 貪污" },
+  { "query": "議員 貪汙", "minHits": 1, "sameHitsAs": "議員 貪污" },
+  { "query": "貪汙無罪", "minHits": 1, "sameHitsAs": "貪污無罪" },
+  { "query": "最近有沒有貪汙", "sameHitsAs": "最近 貪污" },
+  { "query": "汙染", "minHits": 1, "sameHitsAs": "污染" },
+  { "query": "異物汙染", "minHits": 1, "sameHitsAs": "異物污染" },
+  { "query": "秘密錄製", "minHits": 1, "sameHitsAs": "祕密錄製" }
 ]

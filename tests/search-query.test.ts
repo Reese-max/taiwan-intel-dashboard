@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseSearchQuery } from "../src/search-query";
+import { fold, parseSearchQuery } from "../src/search-query";
 
 describe("自然語句搜尋解析", () => {
   it("解析時間、填充詞並擴充電信主題", () => {
@@ -87,5 +87,14 @@ describe("自然語句搜尋解析", () => {
     expect(parseSearchQuery("今日新聞")).toMatchObject({ terms: ["今日新聞"], windowDays: null });
     expect(parseSearchQuery("NOWnews今日新聞 毒品")).toMatchObject({ terms: ["NOWnews今日新聞", "毒品"], windowDays: null });
     expect(parseSearchQuery("今日 毒品").windowDays).toBe(1);
+  });
+
+  it("異體字視為同字", () => {
+    expect(fold("貪汙")).toBe(fold("貪污"));
+    expect(fold("祕密")).toBe("秘密");
+    expect(fold("啓動")).toBe("啟動");
+    expect(fold("這裏")).toBe("這裡");
+    expect(fold("臺北")).toBe("台北");
+    expect(fold("ABC")).toBe("abc");
   });
 });

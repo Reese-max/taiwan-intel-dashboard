@@ -147,8 +147,9 @@ export function parseSearchQuery(text: string): SearchQuery {
   return { raw: text, terms, expanded: [...new Set(groups.flat())], groups, windowDays: windows.length ? Math.min(...windows) : null };
 }
 
-// 「臺北」與「台北」視為同字。
-export const fold = (text: string) => text.toLocaleLowerCase("zh-TW").replaceAll("臺", "台");
+// 異體字視為同字：臺／台、汙／污、祕／秘、啓／啟、裏／裡（如「貪汙」對上「貪污」、「祕密」對上「秘密」）。
+const VARIANT_FOLD: Record<string, string> = { 臺: "台", 汙: "污", 祕: "秘", 啓: "啟", 裏: "裡" };
+export const fold = (text: string) => text.toLocaleLowerCase("zh-TW").replace(/[臺汙祕啓裏]/gu, ch => VARIANT_FOLD[ch]);
 
 /** 事件是否符合解析後的搜尋：時間窗內，且每個詞（含同義詞）都命中。回傳不符原因，符合回 null。 */
 export function searchMismatch(e: IntelEvent, parsed: SearchQuery, now = Date.now()): "time" | "terms" | null {
