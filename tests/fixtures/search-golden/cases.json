@@ -284,5 +284,17 @@
   { "query": "從樓上掉下來", "minHits": 2, "sameHitsAs": "墜樓" },
   { "query": "新北跳樓", "minHits": 2, "sameHitsAs": "新北 墜樓" },
   { "query": "三重跳樓", "minHits": 1, "top10Contains": ["三重"], "sameHitsAs": "三重 墜樓" },
-  { "query": "最近有沒有人跳樓", "sameHitsAs": "最近 墜樓" }
+  { "query": "最近有沒有人跳樓", "sameHitsAs": "最近 墜樓" },
+  { "query": "最近詐騙很多嗎", "sameHitsAs": "最近 詐騙", "minHits": 1, "note": "句尾問多寡／趨勢（很多／多不多／變多／越來越多／最多／嚴不嚴重）不當成關鍵字" },
+  { "query": "詐騙有沒有變多", "minHits": 1, "sameHitsAs": "詐騙" },
+  { "query": "詐騙是不是越來越多", "minHits": 1, "sameHitsAs": "詐騙" },
+  { "query": "車禍越來越多", "minHits": 1, "sameHitsAs": "車禍" },
+  { "query": "台北車禍多不多", "top10Contains": ["南港連環車禍"], "sameHitsAs": "台北 車禍" },
+  { "query": "高雄車禍很多嗎", "minHits": 1, "sameHitsAs": "高雄 車禍" },
+  { "query": "哪裡車禍最多", "minHits": 1, "sameHitsAs": "車禍" },
+  { "query": "車禍多嗎", "minHits": 1, "sameHitsAs": "車禍" },
+  { "query": "三峽車禍多嗎", "minHits": 3, "sameHitsAs": "三峽 車禍" },
+  { "query": "毒品嚴不嚴重", "minHits": 1, "sameHitsAs": "毒品" },
+  { "query": "地震變多了", "minHits": 1, "sameHitsAs": "地震" },
+  { "query": "槍擊案很多嗎", "minHits": 1, "sameHitsAs": "槍擊" }
 ]

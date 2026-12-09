@@ -53,6 +53,21 @@ describe("自然語句搜尋解析", () => {
     expect(parseSearchQuery("高雄交通").expanded).toEqual(expect.arrayContaining(["車禍"]));
   });
 
+  it("去掉句尾問多寡與趨勢的說法", () => {
+    expect(parseSearchQuery("最近詐騙很多嗎").terms).toEqual(["詐騙"]);
+    expect(parseSearchQuery("詐騙有沒有變多").terms).toEqual(["詐騙"]);
+    expect(parseSearchQuery("台北車禍多不多").terms).toEqual(["台北", "車禍"]);
+    expect(parseSearchQuery("哪裡車禍最多").terms).toEqual(["車禍"]);
+    expect(parseSearchQuery("車禍多嗎").terms).toEqual(["車禍"]);
+    expect(parseSearchQuery("三峽車禍多嗎").terms).toEqual(["三峽", "車禍"]);
+    expect(parseSearchQuery("槍擊案很多嗎").terms).toEqual(["槍擊"]);
+    expect(parseSearchQuery("地震變多了").terms).toEqual(["地震"]);
+    expect(parseSearchQuery("偷拍很多").terms).toEqual(["偷拍"]);
+    expect(parseSearchQuery("厄瓜多").terms).toEqual(["厄瓜多"]);
+    expect(parseSearchQuery("許多").terms).toEqual(["許多"]);
+    expect(parseSearchQuery("嚴重車禍").terms).toEqual(["嚴重車禍"]);
+  });
+
   it("媒體名稱裡的時間詞與填充詞不被拆掉", () => {
     expect(parseSearchQuery("今日新聞")).toMatchObject({ terms: ["今日新聞"], windowDays: null });
     expect(parseSearchQuery("NOWnews今日新聞 毒品")).toMatchObject({ terms: ["NOWnews今日新聞", "毒品"], windowDays: null });

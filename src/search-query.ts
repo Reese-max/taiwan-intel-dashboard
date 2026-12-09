@@ -55,10 +55,19 @@ const TOPIC_WORDS = new Set([
 ]);
 const isTopicWord = (word: string): boolean => TOPIC_WORDS.has(word);
 
+// 句尾問多寡與趨勢的說法兩層去掉：先整段比對「越來越多／多不多／嚴不嚴重／很多／最多」等結尾（剩下的至少兩字，懶惰比對讓最長結尾優先）；
+// 再比對單字「多／嚴重／增加」結尾，只在剩下的是已知主題詞時才去（「車禍多」→「車禍」），「厄瓜多」「台北多」「許多」照字面保留。
+const stripTrendSuffix = (term: string): string => {
+  const m = /^(.{2,}?)(?:是不是越來越多|是不是越來越嚴重|越來越多|越來越嚴重|是不是變多|變多|變嚴重|多不多|嚴不嚴重|很嚴重|很多|好多|最多|比較多)$/u.exec(term);
+  if (m) return m[1];
+  const tail = /^(.{2,}?)(?:嚴重|增加|多)$/u.exec(term);
+  return tail && isTopicWord(tail[1]) ? tail[1] : term;
+};
+
 const splitDistrict = (term: string): string[] => {
   const m = DISTRICT_PREFIX.exec(term);
   if (!m) return [term];
-  const rest = stripCaseSuffix(stripLeadingHave(m[2]));
+  const rest = stripCaseSuffix(stripTrendSuffix(stripLeadingHave(m[2])));
   return isTopicWord(rest) ? [m[1], rest] : [term];
 };
 
@@ -74,7 +83,7 @@ const expandTopic = (word: string): string[] => {
 
 // 泛問語清完後剩下的單字殘渣（如「有什麼事」剩「事」、「發生什麼事了」剩「了」、「出事了嗎」剩「出事」）整個丟掉；
 // 只做完全比對，「事故」「事件」「出事地點」「申請」等詞照字面保留。
-const LEFTOVER_FILLERS = new Set(["請", "了", "事", "事情", "出事", "在"]);
+const LEFTOVER_FILLERS = new Set(["請", "了", "事", "事情", "出事", "在", "變多", "越來越多", "越來越嚴重", "變嚴重", "多不多", "嚴不嚴重", "很嚴重", "很多", "好多", "最多", "比較多"]);
 
 export interface SearchQuery {
   raw: string;
@@ -109,7 +118,7 @@ export function parseSearchQuery(text: string): SearchQuery {
     .replace(/(^|[\s\p{P}])(?:查(?!獲|緝|扣)|找)/gu, "$1");
   const terms = [...new Set(cleaned.split(/[\s\p{P}\p{S}]+/u).filter(Boolean)
     .map(term => term.replace(/(\d+)/gu, (_, i) => literals[Number(i)]))
-    .map(stripLeadingAt).flatMap(splitRegion).map(stripTrailingLe).map(stripLeadingHave).map(stripCaseSuffix).flatMap(splitDistrict)
+    .map(stripLeadingAt).flatMap(splitRegion).map(stripTrailingLe).map(stripLeadingHave).map(stripTrendSuffix).map(stripCaseSuffix).flatMap(splitDistrict)
     // 「請告訴我…」「請幫我查…」清完請求語後只剩單字「請」；泛問語清完也可能剩「事／了／事情／出事」，這些殘字丟掉，「申請」「事故」「事件」等照字面保留。
     .filter(term => !LEFTOVER_FILLERS.has(term)))];
   // 只有主題名（如「交通」）才擴大成同義詞；具體詞（如「車禍」）照字面搜，避免被放大成整個主題。
