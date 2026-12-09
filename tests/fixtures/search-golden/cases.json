@@ -96,5 +96,17 @@
   { "query": "毒後開車", "minHits": 5, "sameHitsAs": "毒駕" },
   { "query": "毒駕案", "minHits": 5, "sameHitsAs": "毒駕" },
   { "query": "彰化吸毒開車", "minHits": 1, "sameHitsAs": "彰化 毒駕" },
-  { "query": "最近有沒有吸毒開車", "sameHitsAs": "最近 毒駕" }
+  { "query": "最近有沒有吸毒開車", "sameHitsAs": "最近 毒駕" },
+  { "query": "我想知道台北的車禍", "top10Contains": ["南港連環車禍"], "sameHitsAs": "台北 車禍", "note": "句首請求語、句尾泛稱（最新／報導／狀況）不當成關鍵字" },
+  { "query": "告訴我最近的詐騙", "minHits": 1, "sameHitsAs": "最近 詐騙" },
+  { "query": "最新地震", "minHits": 1, "sameHitsAs": "地震" },
+  { "query": "台北車禍最新消息", "top10Contains": ["南港連環車禍"], "sameHitsAs": "台北 車禍" },
+  { "query": "關於毒品的新聞", "minHits": 1, "sameHitsAs": "毒品" },
+  { "query": "有關詐騙的報導", "minHits": 1, "sameHitsAs": "詐騙" },
+  { "query": "我要看高雄車禍", "minHits": 1, "sameHitsAs": "高雄 車禍" },
+  { "query": "想看槍擊案", "minHits": 1, "sameHitsAs": "槍擊" },
+  { "query": "地震狀況", "minHits": 1, "sameHitsAs": "地震" },
+  { "query": "高雄車禍情況", "minHits": 1, "sameHitsAs": "高雄 車禍" },
+  { "query": "想知道桃園槍擊事件", "minHits": 1, "top10Contains": ["桃園"], "sameHitsAs": "桃園 槍擊" },
+  { "query": "火災情形", "minHits": 1, "sameHitsAs": "火災" }
 ]

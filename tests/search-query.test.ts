@@ -35,6 +35,11 @@ describe("自然語句搜尋解析", () => {
     expect(parseSearchQuery("最近有沒有槍擊").windowDays).toBe(7);
   });
 
+  it("移除請求語與句尾泛稱，拆出真正關鍵字", () => {
+    expect(parseSearchQuery("我想知道台北的車禍").terms).toEqual(["台北", "車禍"]);
+    expect(parseSearchQuery("地震狀況").terms).toEqual(["地震"]);
+  });
+
   it("沒空格的縣市＋關鍵詞拆成兩個詞", () => {
     expect(parseSearchQuery("高雄車禍").terms).toEqual(["高雄", "車禍"]);
     expect(parseSearchQuery("臺中詐騙").terms).toEqual(["臺中", "詐騙"]);
