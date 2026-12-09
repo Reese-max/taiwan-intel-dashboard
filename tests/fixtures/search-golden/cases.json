@@ -248,5 +248,17 @@
   { "query": "有人掉進水裡嗎", "minHits": 3, "sameHitsAs": "溺水" },
   { "query": "溺水事件", "minHits": 3, "sameHitsAs": "溺水" },
   { "query": "八里溺水", "minHits": 1, "top10Contains": ["八里"], "sameHitsAs": "八里 溺水" },
-  { "query": "最近有沒有人溺水", "sameHitsAs": "最近 溺水" }
+  { "query": "最近有沒有人溺水", "sameHitsAs": "最近 溺水" },
+  { "query": "台北發生什麼事", "minHits": 1, "sameHitsAs": "台北", "note": "「發生什麼事／怎麼了／怎麼回事／後來」等泛問不當成關鍵字" },
+  { "query": "台北發生什麼事了", "minHits": 1, "sameHitsAs": "台北" },
+  { "query": "今天發生什麼事", "minHits": 1, "sameHitsAs": "今天" },
+  { "query": "最近有什麼事", "minHits": 1, "sameHitsAs": "最近" },
+  { "query": "高雄怎麼了", "minHits": 1, "sameHitsAs": "高雄" },
+  { "query": "桃園發生甚麼事", "minHits": 1, "sameHitsAs": "桃園" },
+  { "query": "淡水出了什麼事", "minHits": 1, "sameHitsAs": "淡水" },
+  { "query": "台中出事了嗎", "minHits": 1, "sameHitsAs": "台中" },
+  { "query": "南港車禍怎麼回事", "top10Contains": ["南港連環車禍"], "sameHitsAs": "南港 車禍" },
+  { "query": "台北車禍怎麼樣了", "top10Contains": ["南港連環車禍"], "sameHitsAs": "台北 車禍" },
+  { "query": "南港車禍後來怎麼了", "top10Contains": ["南港連環車禍"], "sameHitsAs": "南港 車禍" },
+  { "query": "最近有什麼事件", "sameHitsAs": "最近 事件", "note": "「事件」不被「什麼事」吃掉" }
 ]
