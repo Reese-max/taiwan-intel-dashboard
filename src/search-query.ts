@@ -71,13 +71,17 @@ export function parseSearchQuery(text: string): SearchQuery {
   const windows: number[] = [];
   const timeWords: Record<string, number> = {
     今天: 1, 今日: 1, 昨天: 2,
+    剛剛: 1, 剛才: 1, 今早: 1, 今晚: 1, 昨晚: 2, 這兩天: 2, 前天: 3,
     最近: 7, 近期: 7, 這幾天: 7, 本週: 7, 這週: 7, 這禮拜: 7,
+    近日: 7, 這陣子: 7, 最近幾天: 7, 這星期: 7, 本星期: 7,
+    上週: 14, 上禮拜: 14, 上星期: 14,
     本月: 30, 這個月: 30,
   };
   const literals: string[] = [];
   const protectedText = LITERAL_NAMES.reduce((acc, name) => acc.split(name).join(` ${literals.push(name) - 1} `), text);
   const cleaned = protectedText
-    .replace(/近\s*(\d+)\s*天|(\d+)\s*天內|今天|今日|昨天|最近|近期|這幾天|本週|這週|這禮拜|本月|這個月/gu, (word, before, after) => {
+    // 時間詞換成時間窗（天），多個命中取最小窗口；「最近幾天」放在「最近」前面，長詞先匹配，避免剩下「幾天」變成關鍵字。
+    .replace(/近\s*(\d+)\s*天|(\d+)\s*天內|剛剛|剛才|今早|今晚|昨晚|這兩天|前天|近日|這陣子|最近幾天|這星期|本星期|上週|上禮拜|上星期|今天|今日|昨天|最近|近期|這幾天|本週|這週|這禮拜|本月|這個月/gu, (word, before, after) => {
       windows.push(before || after ? Math.max(1, Math.min(30, Number(before || after))) : timeWords[word]);
       return " ";
     })

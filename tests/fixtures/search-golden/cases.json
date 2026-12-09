@@ -171,5 +171,16 @@
   { "query": "豐原火警", "minHits": 2, "sameHitsAs": "豐原 火警" },
   { "query": "蘆竹火警", "minHits": 2, "sameHitsAs": "蘆竹 火警" },
   { "query": "西港火警", "minHits": 1, "sameHitsAs": "西港 火警" },
-  { "query": "中壢詐騙", "minHits": 1, "sameHitsAs": "中壢 詐騙" }
+  { "query": "中壢詐騙", "minHits": 1, "sameHitsAs": "中壢 詐騙" },
+  { "query": "剛剛有車禍嗎", "minHits": 1, "sameHitsAs": "今天 車禍", "note": "更多時間詞：剛剛／剛才／今早／昨晚／前天／這兩天／近日／這星期／上週" },
+  { "query": "剛才有沒有車禍", "minHits": 1, "sameHitsAs": "今天 車禍" },
+  { "query": "今早有車禍嗎", "minHits": 1, "sameHitsAs": "今天 車禍" },
+  { "query": "昨晚車禍", "minHits": 1, "sameHitsAs": "昨天 車禍" },
+  { "query": "前天的車禍", "minHits": 1, "sameHitsAs": "近3天 車禍" },
+  { "query": "這兩天有沒有詐騙", "sameHitsAs": "近2天 詐騙" },
+  { "query": "近日毒品", "minHits": 1, "sameHitsAs": "最近 毒品" },
+  { "query": "最近幾天有毒品案嗎", "minHits": 1, "sameHitsAs": "最近 毒品" },
+  { "query": "這星期有詐騙嗎", "minHits": 1, "sameHitsAs": "最近 詐騙" },
+  { "query": "上週毒品案", "minHits": 1, "sameHitsAs": "近14天 毒品" },
+  { "query": "上禮拜台北車禍", "sameHitsAs": "近14天 台北 車禍" }
 ]
