@@ -60,7 +60,7 @@ Schema：`schemas/govintel-discovery.v1.schema.json`（`schema_version: 1`）。
   `evidence.restoreReceipt` → fail closed 為 `PAUSED` + `stale:true`。
 - 注意：`協尋`（失蹤人口）不在預設白名單——其 `source.url` 是當事人照片連結，
   要用 `DISCOVERY_CATEGORIES` 打開前需先過隱私評估。
-- 預設類別白名單：`治安, 反詐, 災防, 交通, 資安`（可用 `DISCOVERY_CATEGORIES` 覆寫）。
+- 預設類別白名單：`治安, 警政政策, 反詐, 災防, 交通, 資安, 資安政策`（可用 `DISCOVERY_CATEGORIES` 覆寫）。警政政策／資安政策是從治安／資安拆出的政策類新聞，一併收錄以免漏掉警政制度與人事消息。
 - 缺 source URL 且缺 record identity 的項目 fail closed：不進 feed，計入 `excluded_counts.no_source_identity`。
 - 排序 deterministic：`event_time` 新→舊（null 排最後），同刻以 `discovery_id` 字典序；
   同一輸入快照重跑得到相同 item IDs/order（`generated_at` 除外）。

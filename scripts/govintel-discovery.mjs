@@ -7,7 +7,7 @@
 //   DISCOVERY_MAX_ITEMS     預設 200
 //   DISCOVERY_MAX_BYTES     預設 262144（256KB size gate）
 //   DISCOVERY_MAX_DATA_AGE_HOURS  預設 3（最新一筆資料超過此時數即標 stale）
-//   DISCOVERY_CATEGORIES    逗號分隔類別白名單，預設 治安,反詐,災防,交通,資安
+//   DISCOVERY_CATEGORIES    逗號分隔類別白名單，預設 治安,警政政策,反詐,災防,交通,資安,資安政策
 //   DISCOVERY_DATA_DIR      覆寫 public/data 路徑（測試用）
 //   DISCOVERY_STATE_PATH    覆寫 ops/operating-state.json 路徑（測試用）
 //   DISCOVERY_NOW           覆寫現在時間（ISO8601，測試用）
@@ -22,7 +22,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 export const SCHEMA_VERSION = 1;
 export const VALID_OPERATING_STATES = ["PAUSED", "RESTORING", "ACTIVE", "DEGRADED"];
-export const DEFAULT_CATEGORIES = ["治安", "反詐", "災防", "交通", "資安"];
+export const DEFAULT_CATEGORIES = ["治安", "警政政策", "反詐", "災防", "交通", "資安", "資安政策"];
 export const DEFAULT_WINDOW_HOURS = 72;
 export const DEFAULT_MAX_ITEMS = 200;
 export const DEFAULT_MAX_BYTES = 256 * 1024;

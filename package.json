@@ -43,6 +43,7 @@
     "test:feed-cors": "vitest run tests/feed-cors.test.ts",
     "test:official-link": "vitest run tests/event-card-official-link.test.ts",
     "test:search-official-link": "vitest run tests/search-official-link.test.ts",
+    "test:govintel-policy": "vitest run tests/govintel-policy-categories.test.ts",
     "test:e2e": "playwright test",
     "check": "npm run test && npm run build",
     "feed:govintel": "node scripts/govintel-discovery.mjs"
