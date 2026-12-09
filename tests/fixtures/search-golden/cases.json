@@ -260,5 +260,17 @@
   { "query": "南港車禍怎麼回事", "top10Contains": ["南港連環車禍"], "sameHitsAs": "南港 車禍" },
   { "query": "台北車禍怎麼樣了", "top10Contains": ["南港連環車禍"], "sameHitsAs": "台北 車禍" },
   { "query": "南港車禍後來怎麼了", "top10Contains": ["南港連環車禍"], "sameHitsAs": "南港 車禍" },
-  { "query": "最近有什麼事件", "sameHitsAs": "最近 事件", "note": "「事件」不被「什麼事」吃掉" }
+  { "query": "最近有什麼事件", "sameHitsAs": "最近 事件", "note": "「事件」不被「什麼事」吃掉" },
+  { "query": "在台北有車禍嗎", "top10Contains": ["南港連環車禍"], "sameHitsAs": "台北 車禍", "note": "句首介系詞「在」＋地名、「在哪（裡／邊）」不當成關鍵字" },
+  { "query": "在高雄有車禍嗎", "minHits": 1, "sameHitsAs": "高雄 車禍" },
+  { "query": "在台中有詐騙嗎", "top10Contains": ["台中里長候選人"], "sameHitsAs": "臺中 詐騙" },
+  { "query": "在桃園有槍擊案嗎", "minHits": 1, "top10Contains": ["桃園"], "sameHitsAs": "桃園 槍擊" },
+  { "query": "在淡水有人被砍嗎", "minHits": 1, "sameHitsAs": "淡水 砍人" },
+  { "query": "在新北有沒有人被砍", "minHits": 1, "sameHitsAs": "新北 砍人" },
+  { "query": "在三峽發生車禍", "minHits": 3, "sameHitsAs": "三峽 車禍" },
+  { "query": "車禍發生在台北", "top10Contains": ["南港連環車禍"], "sameHitsAs": "台北 車禍" },
+  { "query": "車禍在哪裡", "minHits": 1, "sameHitsAs": "車禍" },
+  { "query": "車禍發生在哪裡", "minHits": 1, "sameHitsAs": "車禍" },
+  { "query": "地震在哪", "minHits": 1, "sameHitsAs": "地震" },
+  { "query": "火災在哪邊", "minHits": 1, "sameHitsAs": "火災" }
 ]
