@@ -30,5 +30,12 @@
   { "query": "臺中有沒有詐騙", "top10Contains": ["台中里長候選人"], "sameHitsAs": "臺中 詐騙" },
   { "query": "最近有沒有毒品", "minHits": 1, "sameHitsAs": "最近 毒品" },
   { "query": "高雄哪裡有車禍呢", "minHits": 1, "sameHitsAs": "高雄 車禍" },
-  { "query": "是否有地震", "minHits": 1, "sameHitsAs": "地震" }
+  { "query": "是否有地震", "minHits": 1, "sameHitsAs": "地震" },
+  { "query": "詐騙案件", "minHits": 1, "sameHitsAs": "詐騙", "note": "句尾 案件／事件 不當成關鍵字" },
+  { "query": "車禍事件", "minHits": 1, "sameHitsAs": "車禍" },
+  { "query": "毒品案子", "minHits": 1, "sameHitsAs": "毒品" },
+  { "query": "台北詐騙案件", "minHits": 1, "sameHitsAs": "台北 詐騙" },
+  { "query": "桃園槍擊事件", "minHits": 1, "top10Contains": ["桃園"], "sameHitsAs": "桃園 槍擊" },
+  { "query": "台北發生車禍", "top10Contains": ["南港連環車禍"], "sameHitsAs": "台北 車禍" },
+  { "query": "台北最近有沒有詐騙案件", "sameHitsAs": "台北 最近 詐騙" }
 ]
