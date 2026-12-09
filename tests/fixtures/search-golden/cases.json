@@ -272,5 +272,17 @@
   { "query": "車禍在哪裡", "minHits": 1, "sameHitsAs": "車禍" },
   { "query": "車禍發生在哪裡", "minHits": 1, "sameHitsAs": "車禍" },
   { "query": "地震在哪", "minHits": 1, "sameHitsAs": "地震" },
-  { "query": "火災在哪邊", "minHits": 1, "sameHitsAs": "火災" }
+  { "query": "火災在哪邊", "minHits": 1, "sameHitsAs": "火災" },
+  { "query": "墜樓", "minHits": 2, "top10Contains": ["三重女國中生墜樓"], "note": "墜樓主題：新聞寫墜樓，口語說跳樓／摔下樓" },
+  { "query": "跳樓", "minHits": 2, "sameHitsAs": "墜樓", "note": "口語：新聞寫墜樓，不寫跳樓" },
+  { "query": "有人跳樓嗎", "minHits": 2, "sameHitsAs": "墜樓" },
+  { "query": "跳樓了", "minHits": 2, "sameHitsAs": "墜樓" },
+  { "query": "跳樓案", "minHits": 2, "sameHitsAs": "墜樓" },
+  { "query": "墜樓事件", "minHits": 2, "sameHitsAs": "墜樓" },
+  { "query": "摔下樓", "minHits": 2, "sameHitsAs": "墜樓" },
+  { "query": "從樓上摔下來", "minHits": 2, "sameHitsAs": "墜樓" },
+  { "query": "從樓上掉下來", "minHits": 2, "sameHitsAs": "墜樓" },
+  { "query": "新北跳樓", "minHits": 2, "sameHitsAs": "新北 墜樓" },
+  { "query": "三重跳樓", "minHits": 1, "top10Contains": ["三重"], "sameHitsAs": "三重 墜樓" },
+  { "query": "最近有沒有人跳樓", "sameHitsAs": "最近 墜樓" }
 ]
