@@ -309,5 +309,17 @@
   { "query": "國內有沒有槍擊案", "minHits": 1, "sameHitsAs": "槍擊" },
   { "query": "台灣有人被騙嗎", "minHits": 3, "sameHitsAs": "被騙" },
   { "query": "全台火災", "minHits": 1, "sameHitsAs": "火災" },
-  { "query": "台灣", "minHits": 1, "note": "只輸入範圍詞時照字面搜尋" }
+  { "query": "台灣", "minHits": 1, "note": "只輸入範圍詞時照字面搜尋" },
+  { "query": "鬥毆", "minHits": 4, "top10Contains": ["淡水"], "note": "鬥毆主題：新聞寫打架／互毆／痛毆／毆打，口語說打架、被打、打人" },
+  { "query": "打架", "minHits": 4, "sameHitsAs": "鬥毆", "note": "口語：打架／打人／被打／打群架都對到鬥毆主題" },
+  { "query": "打人", "minHits": 4, "sameHitsAs": "鬥毆" },
+  { "query": "被打", "minHits": 4, "sameHitsAs": "鬥毆" },
+  { "query": "打群架", "minHits": 4, "sameHitsAs": "鬥毆" },
+  { "query": "互毆", "minHits": 4, "sameHitsAs": "鬥毆" },
+  { "query": "被圍毆", "minHits": 4, "sameHitsAs": "鬥毆" },
+  { "query": "有人打架嗎", "minHits": 4, "sameHitsAs": "鬥毆" },
+  { "query": "打架事件", "minHits": 4, "sameHitsAs": "鬥毆" },
+  { "query": "淡水打架", "minHits": 1, "top10Contains": ["淡水"], "sameHitsAs": "淡水 鬥毆" },
+  { "query": "新北有人打架", "minHits": 1, "sameHitsAs": "新北 鬥毆" },
+  { "query": "最近有沒有人打架", "sameHitsAs": "最近 鬥毆" }
 ]
