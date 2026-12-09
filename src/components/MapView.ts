@@ -23,6 +23,7 @@ const RISK_LABEL: Record<RiskLevel, string> = {
 const RISK_RANK: Record<RiskLevel, number> = { low: 0, medium: 1, high: 2, critical: 3 };
 // 取自 tokens.css、關聯網與熱圖既有色票，同色系延伸不同明度以區分類別。
 const CATEGORY_COLOR = new Map(Object.entries({
+  警政政策: "#93b4ff", 資安政策: "#b39ddb",
   治安: "#3b82f6", 社會: "#b388ff", 反詐: "#f5b820", 災防: "#fb7a3c",
   國防: "#4cc38a", 海事: "#38cdf5", 司法判決: "#7a8296", 消防: "#ef4444",
   採購: "#a3a9b8", 協尋: "#ff8f8f", 交通: "#e6a23c", 食安: "#67c23a",

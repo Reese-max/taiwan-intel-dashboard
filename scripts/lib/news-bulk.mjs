@@ -259,8 +259,24 @@ const CAT_RULES = [
   [/^(?=.*(?:國道|機車|貨車|騎士)).*(?:毒品|安非他命|海洛因|愷他命|販毒|緝毒|掃黑|賄|起訴|遭逮|逮捕|查獲|通緝|命案|殺人|棄屍|竊|搶(?!救)|失聯移工|失物|尋回)/s, "治安"],
   [/國道|機車|貨車|騎士/, "交通"],
 ];
+const POLICY_INCIDENT_RE = /逮|落網|查獲|查扣|破獲|破案|起訴|羈押|移送|送辦|偵辦|拘提|通緝|嫌犯|嫌疑|命案|殺|砍|槍擊|開槍|搶|竊|偷|車禍|撞|酒駕|毒駕|詐騙集團|車手|遭駭|被駭|駭入|入侵|外洩|勒索|攻擊|中毒|漏洞|死|傷|失蹤|火警|火災/;
+const POLICE_CONTEXT_RE = /警政|警察|員警|警員|警力|警界|警專|警大|刑事局|保安警察|派出所|分局長/;
+const POLICE_POLICY_RE = /政策|新制|制度|修法|修正|草案|條例|法案|三讀|初審|上路|施行|實施|改革|變革|人事|調動|升任|接任|布達|佈達|交接|署長|編制|員額|預算|勤務|招考|招生|待遇|加給|退休|公告|規定|規範|辦法|要點/;
+const CYBER_CONTEXT_RE = /資安|資通安全|數位發展部|數發部|個資法|個人資料保護|個資保護/;
+const CYBER_POLICY_RE = /政策|新制|制度|修法|修正|草案|條例|法案|三讀|初審|上路|施行|實施|改革|人事|署長|部長|預算|計畫|策略|戰略|指引|規範|標準|辦法|公告|禁用|納管|委員會/;
+
+export function policyCategoryFromTitle(title) {
+  const s = String(title || "");
+  if (POLICY_INCIDENT_RE.test(s)) return null;
+  if (POLICE_CONTEXT_RE.test(s) && POLICE_POLICY_RE.test(s)) return "警政政策";
+  if (CYBER_CONTEXT_RE.test(s) && CYBER_POLICY_RE.test(s)) return "資安政策";
+  return null;
+}
+
 export function categoryFromItem(title, hint) {
   const s = String(title || "");
+  const policy = policyCategoryFromTitle(s);
+  if (policy) return { category: policy, basis: `rule:${policy}` };
   for (const [re, c] of CAT_RULES) {
     if (re.test(s)) return { category: c, basis: `rule:${c}` };
   }
