@@ -230,5 +230,13 @@
   { "query": "最近有沒有人買票", "sameHitsAs": "最近 賄選" },
   { "query": "桃園買票", "minHits": 1, "sameHitsAs": "桃園 賄選" },
   { "query": "龍潭買票", "minHits": 1, "sameHitsAs": "龍潭 賄選" },
-  { "query": "台北買票", "minHits": 1, "sameHitsAs": "台北 賄選" }
+  { "query": "台北買票", "minHits": 1, "sameHitsAs": "台北 賄選" },
+  { "query": "搶劫", "minHits": 5, "top10Contains": ["洗劫"], "note": "搶劫主題：新聞寫強盜／搶奪／洗劫，口語說搶劫、搶案" },
+  { "query": "搶案", "minHits": 5, "sameHitsAs": "搶劫", "note": "口語：新聞寫強盜／搶奪，不寫搶案" },
+  { "query": "搶劫案", "minHits": 5, "sameHitsAs": "搶劫" },
+  { "query": "被搶", "minHits": 5, "sameHitsAs": "搶劫" },
+  { "query": "被搶劫", "minHits": 5, "sameHitsAs": "搶劫" },
+  { "query": "有人被搶嗎", "minHits": 5, "sameHitsAs": "搶劫" },
+  { "query": "台中搶劫", "minHits": 1, "sameHitsAs": "台中 搶劫" },
+  { "query": "最近有沒有搶劫", "sameHitsAs": "最近 搶劫" }
 ]
