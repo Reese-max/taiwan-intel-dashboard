@@ -220,5 +220,15 @@
   { "query": "這裡有地震嗎", "minHits": 1, "sameHitsAs": "地震" },
   { "query": "員林附近火災", "minHits": 2, "sameHitsAs": "員林 火災" },
   { "query": "觀音那邊車禍", "minHits": 2, "sameHitsAs": "觀音 車禍" },
-  { "query": "新北附近有人被砍嗎", "minHits": 1, "sameHitsAs": "新北 砍人" }
+  { "query": "新北附近有人被砍嗎", "minHits": 1, "sameHitsAs": "新北 砍人" },
+  { "query": "賄選", "minHits": 3, "top10Relevant": { "terms": ["賄"], "min": 3 }, "note": "賄選主題：新聞寫賄選／涉賄／查賄，口語說買票" },
+  { "query": "買票", "minHits": 3, "sameHitsAs": "賄選", "note": "口語：新聞寫賄選，不寫買票" },
+  { "query": "買選票", "minHits": 3, "sameHitsAs": "賄選" },
+  { "query": "選舉買票", "minHits": 3, "sameHitsAs": "賄選" },
+  { "query": "賄選案", "minHits": 3, "sameHitsAs": "賄選" },
+  { "query": "有人買票嗎", "minHits": 3, "sameHitsAs": "賄選" },
+  { "query": "最近有沒有人買票", "sameHitsAs": "最近 賄選" },
+  { "query": "桃園買票", "minHits": 1, "sameHitsAs": "桃園 賄選" },
+  { "query": "龍潭買票", "minHits": 1, "sameHitsAs": "龍潭 賄選" },
+  { "query": "台北買票", "minHits": 1, "sameHitsAs": "台北 賄選" }
 ]
