@@ -1,3 +1,5 @@
+import { esc } from "./escape";
+
 export const POLICE_KNOWLEDGE_HOME_URL = "https://reese-max.github.io/taichung-police-intel/";
 export const POLICE_KNOWLEDGE_NAME = "警察工作知識查詢";
 
@@ -16,4 +18,12 @@ export function officialDataSearchUrl(query: unknown): string | null {
   if (!q) return null;
   // 只用 encodeURIComponent（space→%20），不用 URLSearchParams（會把空格變成 +）。
   return `${OFFICIAL_DATA_SEARCH_BASE}${encodeURIComponent(q)}`;
+}
+
+/** 搜尋結果旁的「查官方資料」連結；非字串或空白查詢回空字串。顯示文字與送出的查詢一致。 */
+export function searchOfficialLinkHtml(query: unknown): string {
+  const url = officialDataSearchUrl(query);
+  if (url === null) return "";
+  const display = decodeURIComponent(url.slice(OFFICIAL_DATA_SEARCH_BASE.length));
+  return `<a class="official-data-link search-official-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="到警察工作知識查詢查議會質詢、答復、立法院議案與採購">查官方資料「${esc(display)}」 ↗</a>`;
 }

@@ -32,7 +32,7 @@ import { corroborationOf } from "./utils/corroboration";
 import { collapseSameIncident } from "./utils/collapse";
 import { stalenessNotice } from "./utils/staleness";
 import { loadManifest, createManifestLoader, scopeDataVersion, type CohortManifest } from "./data/manifest";
-import { POLICE_KNOWLEDGE_HOME_URL, POLICE_KNOWLEDGE_NAME } from "./utils/policeKnowledgeLinks";
+import { POLICE_KNOWLEDGE_HOME_URL, POLICE_KNOWLEDGE_NAME, searchOfficialLinkHtml } from "./utils/policeKnowledgeLinks";
 
 const REFRESH_MS = 300000;
 const TIP_KEY = "taiwan-intel-link-tip-dismissed";
@@ -1124,7 +1124,7 @@ async function refresh(): Promise<void> {
   const askQuery = s.query?.trim() ?? "";
   updateAskAi.updateSearch(askQuery);
   askSearchButton.hidden = !askQuery;
-  askSearchButton.innerHTML = askQuery ? `<button type="button" class="ask-ai-button ask-ai-secondary" data-ask-search="${esc(askQuery)}">用 AI 回答「${esc(askQuery)}」</button>` : "";
+  askSearchButton.innerHTML = askQuery ? `<button type="button" class="ask-ai-button ask-ai-secondary" data-ask-search="${esc(askQuery)}">用 AI 回答「${esc(askQuery)}」</button>${searchOfficialLinkHtml(askQuery)}` : "";
   // 聚焦時於清單上方畫關聯網圖：單一事件＝放射狀；情報群＝以核心成員展開（一般清單不畫；錯誤時清空）。
   if (net.state === "error") {
     relationGraph.clear();
