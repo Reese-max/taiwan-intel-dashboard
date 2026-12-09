@@ -43,11 +43,12 @@ Schema：`schemas/govintel-discovery.v1.schema.json`（`schema_version: 1`）。
 3. **同源去重**：以 `original_source_identity` 去重——direct 官方取得與 Dashboard 取得的
    同一筆 CWA/NCDR/警政紀錄會有相同 identity，只計一個來源。
    聚合新聞（如 Google News RSS）的 identity 是 `media:<publisher>:<title-hash>`。
-4. **LLM 欄位**：`summary / risk_level / entities / topic` 是 discovery metadata，
+4. **LLM 欄位**：`risk_level / entities / topic` 是 discovery metadata，
    不可直接變成 verified fact 或公務優先級。
 5. **truncated=true**：表示達到 item/byte 上限，consumer 不得假設已見全部事件。
 6. **rights_status**：`OPEN_DATA` 可引用；`REVIEW_REQUIRED`（媒體與無授權標示的來源）
    不得全文轉散布，走 link-only。
+7. **不含摘要**：items 不提供 summary、摘錄、全文或圖片；媒體來源只顯示標題（title）、媒體名稱（publisher_name）、時間（event_time）、原文連結（source_url）與分類（category）。
 
 ## 選擇政策
 

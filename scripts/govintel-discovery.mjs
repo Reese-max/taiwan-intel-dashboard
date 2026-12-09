@@ -111,6 +111,7 @@ export function projectItem(item) {
     ? new Date(item.timestamp).toISOString()
     : null;
   const authority = isOfficialSource(s) ? "official" : "media";
+  // 刻意永不投影摘要/摘錄/全文/圖片：下游網站只允許顯示標題與連結。
   return {
     discovery_id: discoveryId(item),
     title: item.title || null,
@@ -123,7 +124,6 @@ export function projectItem(item) {
     category: item.category || null,
     // Dashboard 語意保留，但僅為 discovery metadata，下游不得當正式公務優先級。
     risk_level: item.riskLevel || null,
-    summary: item.summary || null,
     entities: item.aiEntities || item.entities || null,
     topic: item.aiTopic || item.topic || null,
     source_url: url,

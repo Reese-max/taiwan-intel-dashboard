@@ -167,6 +167,13 @@ describe("identity / provenance", () => {
     const research = item({ source: { ...item().source, license: "觀光署公開資料鏡像（非 data.gov.tw OGDL；研究用途）" } });
     expect(projectItem(research).rights_status).toBe("REVIEW_REQUIRED");
   });
+
+  it("projectItem 不輸出 summary（只給標題與連結）", () => {
+    const result = projectItem(item());
+    expect(Object.prototype.hasOwnProperty.call(result, "summary")).toBe(false);
+    expect(result.title).toBe("測試事件");
+    expect(result.source_url).toBe("https://example.com/news/1");
+  });
 });
 
 describe("buildDiscoveryFeed", () => {
@@ -275,6 +282,18 @@ describe("buildDiscoveryFeed", () => {
     expect(feed.items[0].authority).toBe("media");
   });
 
+  it("feed 全文不含摘要內容", () => {
+    const feed = buildDiscoveryFeed({
+      domestic: [item({ summary: "這是一段不該外流的摘要文字" })],
+      operatingState: ACTIVE,
+      now: NOW,
+    });
+    expect(feed.items).toHaveLength(1);
+    const text = JSON.stringify(feed);
+    expect(text).not.toContain("這是一段不該外流的摘要文字");
+    expect(text).not.toContain("\"summary\"");
+  });
+
   it("非法參數直接 throw（NaN now / 零 window / 零 maxBytes）", () => {
     expect(() => buildDiscoveryFeed({ domestic: [], operatingState: ACTIVE, now: new Date("bad") })).toThrow();
     expect(() => buildDiscoveryFeed({ domestic: [], operatingState: ACTIVE, now: NOW, windowHours: 0 })).toThrow();
@@ -330,6 +349,7 @@ describe("CLI end-to-end", () => {
         expect(it2.discovery_id).toMatch(/^gd-[0-9a-f]{16}$/);
         expect(["official", "media"]).toContain(it2.authority);
         expect(it2.original_source_identity || it2.source_url).toBeTruthy();
+        expect(it2).not.toHaveProperty("summary");
       }
     } finally {
       rmSync(dir, { recursive: true, force: true });
