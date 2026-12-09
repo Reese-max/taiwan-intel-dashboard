@@ -333,5 +333,15 @@
   { "query": "最近有沒有黑社會", "sameHitsAs": "最近 黑道" },
   { "query": "台北黑道", "minHits": 1, "sameHitsAs": "台北 黑道" },
   { "query": "高雄黑社會", "minHits": 1, "sameHitsAs": "高雄 黑道" },
-  { "query": "中山黑社會", "minHits": 1, "sameHitsAs": "中山 黑道" }
+  { "query": "中山黑社會", "minHits": 1, "sameHitsAs": "中山 黑道" },
+  { "query": "綁架", "minHits": 5, "top10Contains": ["柬埔寨"], "neverContains": ["勒索軟體"], "note": "綁架主題：新聞寫擄人勒贖／勒贖／拘禁／囚禁，口語說綁架" },
+  { "query": "被綁架", "minHits": 5, "sameHitsAs": "綁架", "note": "口語：新聞寫擄人勒贖，不寫綁架" },
+  { "query": "綁架案", "minHits": 5, "sameHitsAs": "綁架" },
+  { "query": "綁架事件", "minHits": 5, "sameHitsAs": "綁架" },
+  { "query": "擄人勒贖", "minHits": 5, "sameHitsAs": "綁架" },
+  { "query": "綁票", "minHits": 5, "sameHitsAs": "綁架" },
+  { "query": "綁人", "minHits": 5, "sameHitsAs": "綁架" },
+  { "query": "有人被綁架嗎", "minHits": 5, "sameHitsAs": "綁架" },
+  { "query": "台中綁架", "minHits": 1, "sameHitsAs": "台中 綁架" },
+  { "query": "最近有沒有人被綁架", "sameHitsAs": "最近 綁架" }
 ]
