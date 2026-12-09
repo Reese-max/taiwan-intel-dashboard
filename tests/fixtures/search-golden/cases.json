@@ -58,5 +58,11 @@
   { "query": "凶殺案", "minHits": 3, "sameHitsAs": "命案" },
   { "query": "謀殺案", "minHits": 3, "sameHitsAs": "命案" },
   { "query": "新北兇殺案", "minHits": 1, "sameHitsAs": "新北 命案" },
-  { "query": "最近有沒有兇殺案", "sameHitsAs": "最近 命案" }
+  { "query": "最近有沒有兇殺案", "sameHitsAs": "最近 命案" },
+  { "query": "喝酒開車", "minHits": 3, "top10Relevant": { "terms": ["酒駕", "酒測"], "min": 3 }, "sameHitsAs": "酒駕", "note": "口語：新聞寫酒駕／酒測，不寫喝酒開車" },
+  { "query": "酒後開車", "minHits": 3, "sameHitsAs": "酒駕" },
+  { "query": "台北喝酒開車", "sameHitsAs": "台北 酒駕" },
+  { "query": "交通意外", "minHits": 3, "top10Relevant": { "terms": ["車禍", "撞", "酒駕", "交通事故", "肇事", "翻覆", "騎士"], "min": 7 }, "sameHitsAs": "交通", "note": "口語：新聞寫車禍／交通事故，不寫交通意外" },
+  { "query": "高雄交通意外", "minHits": 1, "sameHitsAs": "高雄 交通" },
+  { "query": "最近有沒有交通意外", "sameHitsAs": "最近 交通" }
 ]
