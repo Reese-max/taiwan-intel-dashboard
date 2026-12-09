@@ -8,6 +8,9 @@ const LITERAL_NAMES = ["NOWnews今日新聞", "今日新聞"];
 const REGION_PREFIX = /^((?:[台臺][北中南東]|新北|桃園|高雄|基隆|新竹|苗栗|彰化|南投|雲林|嘉義|屏東|宜蘭|花蓮|澎湖|金門|連江|馬祖)[市縣]?)(.{2,})$/u;
 const splitRegion = (term: string): string[] => { const m = REGION_PREFIX.exec(term); return m ? [m[1], m[2]] : [term]; };
 
+// 句首單字「有」（如「有車禍」）去掉；剩不到兩字（如「有毒」「有」）照字面保留。
+const stripLeadingHave = (term: string): string => /^有.{2,}$/u.test(term) ? term.slice(1) : term;
+
 // 句尾「案件／事件／案子」只在去掉後仍剩兩字以上時才去掉；單獨一個「案」只在剩下的是主題或口語別名時才去掉（如「詐騙案」→「詐騙」），「命案」「弊案」「竊案」仍照字面。
 const stripCaseSuffix = (term: string): string => {
   const m = /^(.{2,}?)(?:案件|事件|案子)$/u.exec(term);
@@ -45,7 +48,7 @@ export function parseSearchQuery(text: string): SearchQuery {
     .replace(/(^|[\s\p{P}])(?:查(?!獲|緝|扣)|找)/gu, "$1");
   const terms = [...new Set(cleaned.split(/[\s\p{P}\p{S}]+/u).filter(Boolean)
     .map(term => term.replace(/(\d+)/gu, (_, i) => literals[Number(i)]))
-    .flatMap(splitRegion).map(stripCaseSuffix))];
+    .flatMap(splitRegion).map(stripLeadingHave).map(stripCaseSuffix))];
   // 只有主題名（如「交通」）才擴大成同義詞；具體詞（如「車禍」）照字面搜，避免被放大成整個主題。
   // 口語說法（如「小偷」）先映射到主題名（「竊盜」）再擴充；首詞仍是使用者輸入的詞。
   const groups = terms.map(term => {
