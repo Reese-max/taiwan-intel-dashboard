@@ -120,5 +120,16 @@
   { "query": "台中有幾件詐騙案", "top10Contains": ["台中里長候選人"], "sameHitsAs": "臺中 詐騙" },
   { "query": "最近有多少毒品案", "minHits": 1, "sameHitsAs": "最近 毒品" },
   { "query": "詐騙有多少件", "minHits": 1, "sameHitsAs": "詐騙" },
-  { "query": "槍擊案有幾起", "minHits": 1, "sameHitsAs": "槍擊" }
+  { "query": "槍擊案有幾起", "minHits": 1, "sameHitsAs": "槍擊" },
+  { "query": "可以告訴我台北的車禍嗎", "top10Contains": ["南港連環車禍"], "sameHitsAs": "台北 車禍", "note": "客套請求語（可以／能不能／麻煩／請／謝謝）不當成關鍵字" },
+  { "query": "能不能告訴我地震的消息", "minHits": 1, "sameHitsAs": "地震" },
+  { "query": "可不可以幫我查高雄車禍", "minHits": 1, "sameHitsAs": "高雄 車禍" },
+  { "query": "麻煩幫我找詐騙案件", "minHits": 1, "sameHitsAs": "詐騙" },
+  { "query": "請告訴我台中的詐騙", "top10Contains": ["台中里長候選人"], "sameHitsAs": "臺中 詐騙" },
+  { "query": "我想問槍擊案", "minHits": 1, "sameHitsAs": "槍擊" },
+  { "query": "想問一下桃園槍擊事件", "minHits": 1, "top10Contains": ["桃園"], "sameHitsAs": "桃園 槍擊" },
+  { "query": "拜託告訴我火災的新聞", "minHits": 1, "sameHitsAs": "火災" },
+  { "query": "毒品新聞謝謝", "minHits": 1, "sameHitsAs": "毒品" },
+  { "query": "能否給我台北車禍的報導", "top10Contains": ["南港連環車禍"], "sameHitsAs": "台北 車禍" },
+  { "query": "請幫我查地震", "minHits": 1, "sameHitsAs": "地震" }
 ]
