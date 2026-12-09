@@ -21,6 +21,9 @@ Schema：`schemas/govintel-discovery.v1.schema.json`（`schema_version: 1`）。
   "generated_at": "ISO8601",
   "operating_state": "ACTIVE|DEGRADED|RESTORING|PAUSED",
   "stale": true,
+  "status": "ok|stale",
+  "stale_reasons": [],
+  "newest_observed_at": "ISO8601|null",
   "operating_state_source": "contract|contract-missing-or-invalid",
   "source_snapshot_hash": "sha256:...",
   "window": {"since_hours": 72},
@@ -30,6 +33,16 @@ Schema：`schemas/govintel-discovery.v1.schema.json`（`schema_version: 1`）。
   "items": []
 }
 ```
+
+## 狀態欄位（status）
+
+- `status` 只有在 `stale_reasons` 為空陣列時才是 `"ok"`；否則為 `"stale"`，且此時 `stale` 同時為 `true`。
+- `stale_reasons` 是依固定順序列出的字串陣列，只包含實際成立的原因：
+  1. `operating_state`：operating-state 契約不是 `ACTIVE`，或契約缺失、無效。
+  2. `no_items`：過濾後沒有任何項目留下。
+  3. `data_too_old`：最新一筆項目的 `observed_at`（缺 `observed_at` 時用 `event_time`）比 `DISCOVERY_MAX_DATA_AGE_HOURS`（預設 3 小時）還舊；所有項目都沒有可解析的時間時也會標記此原因。
+- `newest_observed_at` 是該最新時間的 ISO8601 字串；沒有任何項目有可解析的時間時為 `null`。
+- Consumer（警察工作知識查詢）必須在 `status !== "ok"` 時自動隱藏此 feed；抓取失敗或回應不是 JSON 時，也必須視為隱藏。
 
 ## Consumer 規則（GovIntel 必讀）
 
@@ -75,3 +88,11 @@ Schema：`schemas/govintel-discovery.v1.schema.json`（`schema_version: 1`）。
 
 此 feed 是獨立產出物；`fetch-live.mjs`、UI、`domestic.json` 行為不變。
 網站建置（`scripts/build-site.mjs`）會在 `build-network` 後、`build-static` 前產生 feed，讓每次資料更新發布至 https://taiwan-intel-dashboard.pages.dev/data/govintel-discovery.json。產生失敗時只記錄警告，不會阻擋網站部署。此變更須依 `docs/operations/release-gate.md` 經 owner 核准程式碼版本後才會正式上線。
+
+## 跨站讀取（CORS）
+
+- 公開 URL：`https://taiwan-intel-dashboard.pages.dev/data/govintel-discovery.json`。
+- `static/_worker.js` 只對這一個路徑加上回應標頭 `Access-Control-Allow-Origin: https://reese-max.github.io`，且涵蓋所有情況：brotli `.br` 回應、回退到原檔的回應，以及 304 條件式回應。這讓 `https://reese-max.github.io/taichung-police-intel/` 底下的頁面可以直接在瀏覽器用 `fetch()` 讀取此 feed。
+- 其他 `/data/*.json` 檔案不會帶 CORS 標頭，且此標頭的值永遠不是 `*`。
+- 若警察工作知識查詢改在建置時（server side）抓取此 feed，就不需要 CORS。
+- 相關測試在 `tests/feed-cors.test.ts`。
