@@ -131,5 +131,8 @@
   { "query": "拜託告訴我火災的新聞", "minHits": 1, "sameHitsAs": "火災" },
   { "query": "毒品新聞謝謝", "minHits": 1, "sameHitsAs": "毒品" },
   { "query": "能否給我台北車禍的報導", "top10Contains": ["南港連環車禍"], "sameHitsAs": "台北 車禍" },
-  { "query": "請幫我查地震", "minHits": 1, "sameHitsAs": "地震" }
+  { "query": "請幫我查地震", "minHits": 1, "sameHitsAs": "地震" },
+  { "query": "虐童", "minHits": 4, "top10Relevant": { "terms": ["兒虐"], "min": 2 } },
+  { "query": "虐童案", "minHits": 4, "sameHitsAs": "虐童" },
+  { "query": "台北 虐童", "minHits": 3 }
 ]
