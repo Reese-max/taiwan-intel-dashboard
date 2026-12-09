@@ -321,5 +321,17 @@
   { "query": "打架事件", "minHits": 4, "sameHitsAs": "鬥毆" },
   { "query": "淡水打架", "minHits": 1, "top10Contains": ["淡水"], "sameHitsAs": "淡水 鬥毆" },
   { "query": "新北有人打架", "minHits": 1, "sameHitsAs": "新北 鬥毆" },
-  { "query": "最近有沒有人打架", "sameHitsAs": "最近 鬥毆" }
+  { "query": "最近有沒有人打架", "sameHitsAs": "最近 鬥毆" },
+  { "query": "黑道", "minHits": 10, "top10Relevant": { "terms": ["天道盟", "竹聯", "幫派", "掃黑", "黑道"], "min": 5 }, "neverContains": ["頭燈"], "note": "黑道主題：新聞寫天道盟／竹聯幫／幫派／掃黑，口語說黑道、黑社會" },
+  { "query": "黑社會", "minHits": 10, "sameHitsAs": "黑道", "note": "口語：新聞寫幫派／天道盟，不寫黑社會" },
+  { "query": "黑幫", "minHits": 10, "sameHitsAs": "黑道" },
+  { "query": "流氓", "minHits": 10, "sameHitsAs": "黑道" },
+  { "query": "黑道份子", "minHits": 10, "sameHitsAs": "黑道" },
+  { "query": "有黑道嗎", "minHits": 10, "sameHitsAs": "黑道" },
+  { "query": "黑道案件", "minHits": 10, "sameHitsAs": "黑道" },
+  { "query": "有沒有黑社會", "minHits": 10, "sameHitsAs": "黑道" },
+  { "query": "最近有沒有黑社會", "sameHitsAs": "最近 黑道" },
+  { "query": "台北黑道", "minHits": 1, "sameHitsAs": "台北 黑道" },
+  { "query": "高雄黑社會", "minHits": 1, "sameHitsAs": "高雄 黑道" },
+  { "query": "中山黑社會", "minHits": 1, "sameHitsAs": "中山 黑道" }
 ]
