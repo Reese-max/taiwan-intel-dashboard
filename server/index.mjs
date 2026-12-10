@@ -47,5 +47,5 @@ const server = createServer((req, res) => {
 });
 
 server.listen(PORT, "127.0.0.1", () => {
-  console.log(`台灣情報儀表板：http://127.0.0.1:${PORT}/`);
+  console.log(`警察工作知識查詢｜新聞：http://127.0.0.1:${PORT}/`);
 });

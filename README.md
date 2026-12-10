@@ -1,4 +1,4 @@
-# 台灣情報儀表板（Taiwan Intel Dashboard）
+# 警察工作知識查詢｜新聞（Taiwan Intel Dashboard）
 
 聚合台灣國內外多源公開資料，以規則正規化、風險評級、關聯分析，呈現為互動式情報視覺化網站；搜尋可解析自然語句並即時補上站外 Google News。
 
@@ -7,6 +7,13 @@
 - 營運狀態契約：[`ops/operating-state.json`](ops/operating-state.json)｜[`docs/operations/operating-state.md`](docs/operations/operating-state.md)
 - 復原程序：[`docs/operations/pause-and-restore.md`](docs/operations/pause-and-restore.md)
 - 技術棧：Vite + Vanilla TypeScript + Leaflet｜資料層 Node.js ESM 腳本｜LLM 走 OpenAI 相容端點｜部署 Cloudflare Pages｜CI GitHub Actions
+
+## 與警察工作知識查詢的整合
+
+- 本站是「警察工作知識查詢」的新聞與地圖部分；知識查詢站為 <https://reese-max.github.io/taichung-police-intel/>，由獨立 repo `Reese-max/taichung-police-intel` 維護。
+- 統一入口網址為 <https://police-knowledge.pages.dev>：其下 `/news` 是本站；在統一網址下，頁首導覽與「查官方資料」連結使用相對路徑，舊網址下仍用絕對網址，判斷邏輯集中於 `src/utils/policeKnowledgeLinks.ts`。
+- 警政新聞 feed 發布於 <https://taiwan-intel-dashboard.pages.dev/data/govintel-discovery.json>：每筆僅含標題、媒體/機關、日期、來源網址與分類，不含摘要與圖片；格式、狀態欄位與 CORS 見 [`docs/govintel-discovery-feed.md`](docs/govintel-discovery-feed.md)。
+- `#q=<encodeURIComponent 關鍵字>` 深連結參數供知識查詢站連入使用，不得更名。
 
 ## 資料管線（`scripts/fetch-live.mjs` 主控，`--sources=` 選擇）
 
