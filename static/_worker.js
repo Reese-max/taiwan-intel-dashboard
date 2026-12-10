@@ -386,8 +386,9 @@ async function askPlan(request, env) {
 // 和 build-static.mjs 寫進 _headers 的 /data/*.json 規則一致（_headers 的萬用字元比對不到 .json.br）。
 const DATA_CACHE_CONTROL = "public, max-age=120, stale-while-revalidate=600";
 const FEED_PATH = "/data/govintel-discovery.json";
-// 警察工作知識查詢（GitHub Pages）在瀏覽器直接讀警政新聞 feed；只開這個檔、只開這個來源。
-const FEED_CORS_ORIGIN = "https://reese-max.github.io";
+// 警察工作知識查詢（GitHub Pages 與統一入口 police-knowledge.pages.dev）在瀏覽器直接讀警政新聞 feed；只開這個檔、只開這兩個來源。
+const FEED_CORS_DEFAULT_ORIGIN = "https://reese-max.github.io";
+const FEED_CORS_ORIGINS = ["https://reese-max.github.io", "https://police-knowledge.pages.dev"];
 
 // 用戶端是否接受 br：要明列 br 且 q 值大於 0（br;q=0 表示拒絕）。
 function acceptsBrotli(header) {
@@ -399,10 +400,19 @@ function acceptsBrotli(header) {
   });
 }
 
+// 請求 Origin 精確命中白名單才回傳原值；其餘（含未帶 Origin）一律回預設來源，不做後綴或子網域比對、不用 *。
+function feedCorsOrigin(request) {
+  const origin = request.headers.get("Origin");
+  return typeof origin === "string" && FEED_CORS_ORIGINS.includes(origin) ? origin : FEED_CORS_DEFAULT_ORIGIN;
+}
+
 // ASSETS 回應的 headers 可能不可變，複製一份再加 CORS。
-function withFeedCors(response) {
+function withFeedCors(response, origin) {
   const headers = new Headers(response.headers);
-  headers.set("Access-Control-Allow-Origin", FEED_CORS_ORIGIN);
+  headers.set("Access-Control-Allow-Origin", origin);
+  const vary = headers.get("Vary");
+  if (!vary) headers.set("Vary", "Origin");
+  else if (!vary.split(",").some(token => token.trim().toLowerCase() === "origin")) headers.set("Vary", `${vary}, Origin`);
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
@@ -410,16 +420,17 @@ function withFeedCors(response) {
 async function serveData(request, env) {
   const url = new URL(request.url);
   const isFeed = url.pathname === FEED_PATH;
+  const corsOrigin = isFeed ? feedCorsOrigin(request) : null;
   if (request.method !== "GET" || !url.pathname.endsWith(".json") || request.headers.has("Range") ||
-    !acceptsBrotli(request.headers.get("Accept-Encoding"))) return isFeed ? withFeedCors(await env.ASSETS.fetch(request)) : env.ASSETS.fetch(request);
+    !acceptsBrotli(request.headers.get("Accept-Encoding"))) return isFeed ? withFeedCors(await env.ASSETS.fetch(request), corsOrigin) : env.ASSETS.fetch(request);
   const asset = await env.ASSETS.fetch(new Request(`${url.origin}${url.pathname}.br${url.search}`, { headers: request.headers }));
-  if (asset.status !== 200 && asset.status !== 304) return isFeed ? withFeedCors(await env.ASSETS.fetch(request)) : env.ASSETS.fetch(request);
+  if (asset.status !== 200 && asset.status !== 304) return isFeed ? withFeedCors(await env.ASSETS.fetch(request), corsOrigin) : env.ASSETS.fetch(request);
   const headers = new Headers(asset.headers);
   headers.set("Content-Type", "application/json; charset=utf-8");
   headers.set("Content-Encoding", "br");
   headers.set("Cache-Control", DATA_CACHE_CONTROL);
-  headers.set("Vary", "Accept-Encoding");
-  if (isFeed) headers.set("Access-Control-Allow-Origin", FEED_CORS_ORIGIN);
+  headers.set("Vary", isFeed ? "Accept-Encoding, Origin" : "Accept-Encoding");
+  if (isFeed) headers.set("Access-Control-Allow-Origin", corsOrigin);
   return new Response(asset.status === 304 ? null : asset.body, { status: asset.status, headers, encodeBody: "manual" });
 }
 

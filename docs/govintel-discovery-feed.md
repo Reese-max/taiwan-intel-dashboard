@@ -92,7 +92,7 @@ Schema：`schemas/govintel-discovery.v1.schema.json`（`schema_version: 1`）。
 ## 跨站讀取（CORS）
 
 - 公開 URL：`https://taiwan-intel-dashboard.pages.dev/data/govintel-discovery.json`。
-- `static/_worker.js` 只對這一個路徑加上回應標頭 `Access-Control-Allow-Origin: https://reese-max.github.io`，且涵蓋所有情況：brotli `.br` 回應、回退到原檔的回應，以及 304 條件式回應。這讓 `https://reese-max.github.io/taichung-police-intel/` 底下的頁面可以直接在瀏覽器用 `fetch()` 讀取此 feed。
+- `static/_worker.js` 只對這一個路徑設定 `Access-Control-Allow-Origin`：當請求的 Origin 恰為 `https://reese-max.github.io` 或 `https://police-knowledge.pages.dev`（警察工作知識查詢的統一入口）時回傳該 Origin，其餘一律回傳 `https://reese-max.github.io`，並附加 `Vary: Origin`。涵蓋所有情況：brotli `.br` 回應、回退到原檔的回應，以及 304 條件式回應。這讓 `https://reese-max.github.io/taichung-police-intel/` 與 `https://police-knowledge.pages.dev/taichung-police-intel/` 底下的頁面都可以直接在瀏覽器用 `fetch()` 讀取此 feed。
 - 其他 `/data/*.json` 檔案不會帶 CORS 標頭，且此標頭的值永遠不是 `*`。
 - 若警察工作知識查詢改在建置時（server side）抓取此 feed，就不需要 CORS。
 - 相關測試在 `tests/feed-cors.test.ts`。
