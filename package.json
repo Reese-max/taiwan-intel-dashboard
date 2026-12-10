@@ -40,6 +40,7 @@
     "serve": "node --env-file=.env server/index.mjs",
     "test": "vitest run",
     "test:search": "vitest run tests/search-golden.test.ts",
+    "test:feed-brand": "vitest run tests/feed-brand.test.ts",
     "test:feed-cors": "vitest run tests/feed-cors.test.ts",
     "test:official-link": "vitest run tests/event-card-official-link.test.ts",
     "test:search-official-link": "vitest run tests/search-official-link.test.ts",
