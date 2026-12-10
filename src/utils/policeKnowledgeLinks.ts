@@ -3,6 +3,7 @@ import { esc } from "./escape";
 export const POLICE_KNOWLEDGE_HOME_URL = "https://reese-max.github.io/taichung-police-intel/";
 export const POLICE_KNOWLEDGE_NAME = "警察工作知識查詢";
 export const UNIFIED_HOSTNAME = "police-knowledge.pages.dev";
+export const NEWS_SITE_URL = "https://taiwan-intel-dashboard.pages.dev/";
 
 const OFFICIAL_DATA_SEARCH_BASE = `${POLICE_KNOWLEDGE_HOME_URL}national/?q=`;
 const UNIFIED_HOME_BASE = "/taichung-police-intel/";
@@ -30,6 +31,44 @@ export function policeKnowledgeHomeUrl(hostname?: unknown): string {
 /** 頁首回警察工作知識查詢的連結；統一入口下用相對路徑，其餘主機用 GitHub Pages 絕對網址。 */
 export function policeKnowledgeHomeLinkHtml(hostname?: unknown): string {
   return `<a class="police-knowledge-home" href="${esc(policeKnowledgeHomeUrl(hostname))}" rel="noopener">${esc(POLICE_KNOWLEDGE_NAME)}</a>`;
+}
+
+export interface SharedNavItem {
+  label: string;
+  href: string;
+  current: boolean;
+}
+
+/** 兩站共用的頁首導覽項目；統一入口下用相對路徑，其餘主機用絕對網址。本站無獨立地圖路由，地圖與新聞同網址。 */
+export function sharedNavItems(hostname?: unknown): SharedNavItem[] {
+  if (isUnifiedHost(hostname)) {
+    return [
+      { label: "查詢", href: "/taichung-police-intel/national/", current: false },
+      { label: "問一句", href: "/taichung-police-intel/national/#national-question", current: false },
+      { label: "議會備詢", href: "/taichung-police-intel/national/?kind=council_qa", current: false },
+      { label: "新聞", href: "/news", current: true },
+      { label: "地圖", href: "/news", current: false },
+    ];
+  }
+  const national = `${POLICE_KNOWLEDGE_HOME_URL}national/`;
+  return [
+    { label: "查詢", href: national, current: false },
+    { label: "問一句", href: `${national}#national-question`, current: false },
+    { label: "議會備詢", href: `${national}?kind=council_qa`, current: false },
+    { label: "新聞", href: NEWS_SITE_URL, current: true },
+    { label: "地圖", href: NEWS_SITE_URL, current: false },
+  ];
+}
+
+/** 共用頁首導覽的 HTML：五個項目以全形「｜」分隔，同頁籤開啟（無 target），本站項目標 aria-current="page"。 */
+export function sharedNavHtml(hostname?: unknown): string {
+  const sep = '<span class="shared-nav-sep" aria-hidden="true">｜</span>';
+  const links = sharedNavItems(hostname).map((item) =>
+    item.current
+      ? `<a class="shared-nav-link" href="${esc(item.href)}" aria-current="page">${esc(item.label)}</a>`
+      : `<a class="shared-nav-link" href="${esc(item.href)}">${esc(item.label)}</a>`,
+  );
+  return `<nav class="shared-nav" aria-label="警察工作知識查詢導覽">${links.join(sep)}</nav>`;
 }
 
 /** 產生「查官方資料」連結；非字串或空白查詢不產生網址。空白（含全形）折疊成單一半形空格。 */

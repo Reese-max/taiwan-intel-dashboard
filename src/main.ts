@@ -32,7 +32,7 @@ import { corroborationOf } from "./utils/corroboration";
 import { collapseSameIncident } from "./utils/collapse";
 import { stalenessNotice } from "./utils/staleness";
 import { loadManifest, createManifestLoader, scopeDataVersion, type CohortManifest } from "./data/manifest";
-import { policeKnowledgeHomeLinkHtml, readHashQuery, searchOfficialLinkHtml } from "./utils/policeKnowledgeLinks";
+import { policeKnowledgeHomeLinkHtml, readHashQuery, searchOfficialLinkHtml, sharedNavHtml } from "./utils/policeKnowledgeLinks";
 
 const REFRESH_MS = 300000;
 const TIP_KEY = "taiwan-intel-link-tip-dismissed";
@@ -70,6 +70,7 @@ app.innerHTML = `
       <h1>${t.appTitle}</h1>
       <p class="subtitle">${t.subtitle}</p>
     </div>
+    ${sharedNavHtml()}
     <nav class="tabs" role="tablist">
       <button type="button" data-scope="domestic" class="active" role="tab" aria-selected="true">${t.tabDomestic}</button>
       <button type="button" data-scope="international" role="tab" aria-selected="false">${t.tabInternational}</button>
