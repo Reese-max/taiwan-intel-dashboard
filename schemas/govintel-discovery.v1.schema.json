@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://taiwan-intel-dashboard.pages.dev/schemas/govintel-discovery.v1.schema.json",
   "title": "GovIntel Discovery Feed v1",
-  "description": "Taiwan Intel Dashboard 產出的唯讀 discovery feed（issue #25）。下游 GovIntel 據此做事件發現，不得把 summary/risk_level 等 LLM 欄位當 verified fact。",
+  "description": "警察工作知識查詢｜新聞 產出的唯讀警政新聞 discovery feed（issue #25）。items 只放標題、媒體或發布機關、日期、原文網址與分類等 metadata，不含摘要、摘錄、全文或圖片；下游不得把 risk_level／entities／topic 等 LLM 欄位當 verified fact。",
   "type": "object",
   "required": [
     "schema_version",
@@ -111,10 +111,6 @@
           "type": ["string", "null"],
           "description": "Dashboard 語意；僅 discovery metadata，GovIntel 不可當正式公務優先級。"
         },
-        "summary": {
-          "type": ["string", "null"],
-          "description": "discovery text；不是 canonical GovIntel claim。"
-        },
         "entities": {},
         "topic": { "type": ["string", "null"] },
         "source_url": {
@@ -138,8 +134,18 @@
         "rights_status": {
           "type": "string",
           "enum": ["OPEN_DATA", "REVIEW_REQUIRED"],
-          "description": "依 #19：有政府開放授權標示為 OPEN_DATA；其餘（含媒體摘要）一律 REVIEW_REQUIRED，下游不得全文轉散布。"
+          "description": "依 #19：有政府開放授權標示為 OPEN_DATA；其餘（含媒體報導）一律 REVIEW_REQUIRED，下游不得全文轉散布。"
         }
+      },
+      "not": {
+        "anyOf": [
+          { "required": ["summary"] },
+          { "required": ["excerpt"] },
+          { "required": ["content"] },
+          { "required": ["full_text"] },
+          { "required": ["image"] },
+          { "required": ["image_url"] }
+        ]
       },
       "additionalProperties": true
     }

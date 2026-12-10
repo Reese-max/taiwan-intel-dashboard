@@ -47,6 +47,7 @@
     "test:map-official-link": "vitest run tests/map-popup-official-link.test.ts",
     "test:govintel-policy": "vitest run tests/govintel-policy-categories.test.ts",
     "test:govintel-doc": "vitest run tests/govintel-discovery-doc.test.ts",
+    "test:govintel-schema": "vitest run tests/govintel-schema-no-summary.test.ts",
     "test:hash-query": "vitest run tests/hash-query-compat.test.ts",
     "test:unified-links": "vitest run tests/unified-host-links.test.ts",
     "test:shared-nav": "vitest run tests/shared-nav.test.ts",
