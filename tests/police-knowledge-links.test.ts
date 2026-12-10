@@ -1,7 +1,7 @@
 import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { POLICE_KNOWLEDGE_HOME_URL, officialDataSearchUrl } from "../src/utils/policeKnowledgeLinks";
+import { POLICE_KNOWLEDGE_HOME_URL, officialDataSearchUrl, policeKnowledgeHomeLinkHtml } from "../src/utils/policeKnowledgeLinks";
 
 describe("警察工作知識查詢連結", () => {
   it("首頁網址固定為知識查詢站", () => {
@@ -35,8 +35,8 @@ describe("警察工作知識查詢連結", () => {
   });
   it("頁首有回知識查詢的連結，且既有 #hash 寫法未被更動", () => {
     const main = readFileSync(new URL("../src/main.ts", import.meta.url), "utf8");
-    assert.ok(main.includes('class="police-knowledge-home"'));
-    assert.ok(main.includes("POLICE_KNOWLEDGE_HOME_URL"));
+    assert.ok(policeKnowledgeHomeLinkHtml("localhost").includes('class="police-knowledge-home"'));
+    assert.ok(main.includes("policeKnowledgeHomeLinkHtml()"));
     assert.ok(main.includes("#${params.toString()}"));
   });
 });

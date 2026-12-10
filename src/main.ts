@@ -32,7 +32,7 @@ import { corroborationOf } from "./utils/corroboration";
 import { collapseSameIncident } from "./utils/collapse";
 import { stalenessNotice } from "./utils/staleness";
 import { loadManifest, createManifestLoader, scopeDataVersion, type CohortManifest } from "./data/manifest";
-import { POLICE_KNOWLEDGE_HOME_URL, POLICE_KNOWLEDGE_NAME, readHashQuery, searchOfficialLinkHtml } from "./utils/policeKnowledgeLinks";
+import { policeKnowledgeHomeLinkHtml, readHashQuery, searchOfficialLinkHtml } from "./utils/policeKnowledgeLinks";
 
 const REFRESH_MS = 300000;
 const TIP_KEY = "taiwan-intel-link-tip-dismissed";
@@ -74,7 +74,7 @@ app.innerHTML = `
       <button type="button" data-scope="domestic" class="active" role="tab" aria-selected="true">${t.tabDomestic}</button>
       <button type="button" data-scope="international" role="tab" aria-selected="false">${t.tabInternational}</button>
     </nav>
-    <a class="police-knowledge-home" href="${POLICE_KNOWLEDGE_HOME_URL}" rel="noopener">${POLICE_KNOWLEDGE_NAME}</a>
+    ${policeKnowledgeHomeLinkHtml()}
     <button id="compact-layout-toggle" class="layout-toggle" type="button" aria-pressed="false">
       收合側欄
     </button>

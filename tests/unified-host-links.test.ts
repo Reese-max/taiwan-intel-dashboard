@@ -1,9 +1,11 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
+import { readFileSync } from "node:fs";
 import {
   isUnifiedHost,
   policeKnowledgeHomeUrl,
   officialDataSearchUrl,
   searchOfficialLinkHtml,
+  policeKnowledgeHomeLinkHtml,
 } from "../src/utils/policeKnowledgeLinks";
 
 afterEach(() => {
@@ -55,6 +57,35 @@ describe("searchOfficialLinkHtml", () => {
     const html = searchOfficialLinkHtml("台中 酒駕", "police-knowledge.pages.dev");
     expect(html).toContain('href="/taichung-police-intel/national/?q=');
     expect(html).toContain("查官方資料「台中 酒駕」");
+  });
+});
+
+describe("policeKnowledgeHomeLinkHtml", () => {
+  it("統一入口（含 preview 子網域）下產生相對路徑的頁首連結", () => {
+    expect(policeKnowledgeHomeLinkHtml("police-knowledge.pages.dev")).toBe(
+      '<a class="police-knowledge-home" href="/taichung-police-intel/" rel="noopener">警察工作知識查詢</a>',
+    );
+    expect(policeKnowledgeHomeLinkHtml("abc123.police-knowledge.pages.dev")).toContain(
+      'href="/taichung-police-intel/"',
+    );
+  });
+  it("其他主機維持 GitHub Pages 絕對網址", () => {
+    expect(policeKnowledgeHomeLinkHtml("taiwan-intel-dashboard.pages.dev")).toBe(
+      '<a class="police-knowledge-home" href="https://reese-max.github.io/taichung-police-intel/" rel="noopener">警察工作知識查詢</a>',
+    );
+  });
+  it("省略 hostname 時讀取 location；Node 無 location 回絕對網址", () => {
+    vi.stubGlobal("location", { hostname: "police-knowledge.pages.dev" });
+    expect(policeKnowledgeHomeLinkHtml()).toContain('href="/taichung-police-intel/"');
+    vi.unstubAllGlobals();
+    expect(policeKnowledgeHomeLinkHtml()).toContain(
+      'href="https://reese-max.github.io/taichung-police-intel/"',
+    );
+  });
+  it("main.ts 頁首改用 policeKnowledgeHomeLinkHtml()", () => {
+    const main = readFileSync(new URL("../src/main.ts", import.meta.url), "utf8");
+    expect(main).toContain("${policeKnowledgeHomeLinkHtml()}");
+    expect(main).not.toContain('href="${POLICE_KNOWLEDGE_HOME_URL}"');
   });
 });
 

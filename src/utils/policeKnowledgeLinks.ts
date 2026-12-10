@@ -27,6 +27,11 @@ export function policeKnowledgeHomeUrl(hostname?: unknown): string {
   return isUnifiedHost(hostname) ? UNIFIED_HOME_BASE : POLICE_KNOWLEDGE_HOME_URL;
 }
 
+/** 頁首回警察工作知識查詢的連結；統一入口下用相對路徑，其餘主機用 GitHub Pages 絕對網址。 */
+export function policeKnowledgeHomeLinkHtml(hostname?: unknown): string {
+  return `<a class="police-knowledge-home" href="${esc(policeKnowledgeHomeUrl(hostname))}" rel="noopener">${esc(POLICE_KNOWLEDGE_NAME)}</a>`;
+}
+
 /** 產生「查官方資料」連結；非字串或空白查詢不產生網址。空白（含全形）折疊成單一半形空格。 */
 export function officialDataSearchUrl(query: unknown, hostname?: unknown): string | null {
   if (typeof query !== "string") return null;
