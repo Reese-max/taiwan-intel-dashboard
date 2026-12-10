@@ -20,4 +20,14 @@ describe("page title rebrand", () => {
   it("header brand uses the product name", () => {
     expect(t.appTitle).toBe("警察工作知識查詢");
   });
+
+  it("meta description uses the merged-site name", () => {
+    for (const path of ["index.html", "scripts/build-static.mjs"]) {
+      const text = read(path);
+      expect(text).toContain(
+        'content="警察工作知識查詢｜新聞：彙整警政、治安與公共安全新聞及官方公告，提供地圖、時間軸與資料源健康檢查。"',
+      );
+      expect(text).not.toContain("台灣公開資料情報儀表板");
+    }
+  });
 });
