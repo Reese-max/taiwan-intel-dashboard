@@ -1,4 +1,4 @@
 {
-  "sha": "6d037509bbeb193484091d0650a33182a8b13e66",
-  "note": "Owner approved on 2026-12-07. main 6d03750 = #218 口語檢驗不合格對上官方查驗不符合、#219 報導概況補進直接同案報導. Includes previously approved 39a9643 (#212–#216) and earlier."
+  "sha": "e18c4238d77118bc91b1d18ecff49a4ff8e12e90",
+  "note": "Owner approval pending (PR). main e18c423 = #223: loop work 2026-12-08..10 (one-sentence search fixes, rename to 警察工作知識查詢｜新聞, 查官方資料 links, police news feed without summaries, feed health patrol). Includes previously approved 6d03750 and earlier."
 }
