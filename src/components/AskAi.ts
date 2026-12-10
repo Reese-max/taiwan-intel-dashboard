@@ -1,6 +1,7 @@
 import type { IntelEvent } from "../types/event";
 import { esc } from "../utils/escape";
 import { isOfficialRecord, type AskPlan, type AskStats } from "../search";
+import { searchOfficialLinkHtml } from "../utils/policeKnowledgeLinks";
 
 type AskEvent = { id: string; title: string; time?: string; place?: string; category?: string; summary?: string; source?: string; reports?: string };
 type Turn = { question: string; events: IntelEvent[]; notes?: Record<string, string>; stats?: AskStats; fallback: boolean; reusedPrevious?: boolean; history: { question: string; answer: string }[]; status: "loading" | "success" | "error" | "empty"; answer?: string; error?: string };
@@ -128,10 +129,11 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
     suggestions.innerHTML = turns.length ? "" : [search ? `依目前搜尋回答：${search}` : "", "今天有哪些高風險事件？", "最近有哪些詐騙案件？", "最近有颱風或豪雨災情嗎？", "最近國防與共軍有什麼動態？"].filter(Boolean).map((q, i) => `<button type="button" data-suggestion="${i}">${esc(q)}</button>`).join("");
     turnsEl.innerHTML = turns.map((turn, index) => {
       const events = turn.events.map(event => toAskEvent(event));
+      const officialLink = searchOfficialLinkHtml(turn.question);
       let response = "";
       if (turn.fallback) response += `<p class="ask-fallback">${turn.reusedPrevious ? `找不到直接相符的事件，沿用上一題的 ${turn.events.length} 則事件回答` : `找不到直接相符的事件，改依目前列表前 ${turn.events.length} 則回答`}</p>`;
       if (turn.status === "loading" && !turn.answer) response += `<p class="empty">${turn.events.length ? "AI 回答產生中…" : "正在找相關事件…"}</p>`;
-      else if (turn.status === "empty") response += `<p class="empty">站內沒有可供回答的事件</p>`;
+      else if (turn.status === "empty") { response += `<p class="empty">站內沒有可供回答的事件</p>`; if (officialLink) response += `<p class="ask-official-link">${officialLink}</p>`; }
       else if (turn.status === "error") response += `<p class="empty">${esc(turn.error || "AI 暫時無法回答，請稍後再試")}</p><button class="ask-neutral" type="button" data-retry="${index}">重試</button>`;
       else if (turn.answer !== undefined) {
         const rendered = renderAskAnswer(turn.answer, events);
@@ -142,6 +144,7 @@ export function createAskAi(container: HTMLElement, onFocus: (id: string) => voi
         response += `${citations.length ? `<div class="ask-sources">${sourceCards}${more ? `<button type="button" class="ask-neutral" data-expand="${index}" aria-expanded="${expandedSources.has(index)}">${expandedSources.has(index) ? "收合來源" : `顯示其他 ${more} 則來源`}</button>` : ""}</div>` : ""}`;
         const timeRange = formatCitationTimeRange(citations.map(n => events[n - 1]!));
         response += `${timeRange ? `<p class="ask-time-range">${esc(timeRange)}</p>` : ""}<div class="ask-answer-body">${rendered.answerHtml}</div><p class="empty ask-disclaimer">AI 依站內 ${turn.events.length} 則事件${turn.stats ? "與統計" : ""}產生，可能有誤，請點引用核對原始報導${turn.stats ? "；數字是站內收錄的新聞與公告數，不是官方統計" : ""}</p>`;
+        if (turn.status === "success" && officialLink) response += `<p class="ask-official-link">${officialLink}</p>`;
       }
       return `<article class="ask-turn" data-turn-index="${index}"><p class="ask-question">${esc(turn.question)}</p><div class="ask-response">${response}</div></article>`;
     }).join("");
