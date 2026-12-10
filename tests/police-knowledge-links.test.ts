@@ -40,3 +40,10 @@ describe("警察工作知識查詢連結", () => {
     assert.ok(main.includes("#${params.toString()}"));
   });
 });
+
+describe("officialDataSearchUrl lone surrogate", () => {
+  it("does not throw on a lone surrogate and still builds a link", () => {
+    const url = officialDataSearchUrl("a\ud83d");
+    assert.ok(url !== null && url.endsWith(encodeURIComponent("a�")));
+  });
+});

@@ -74,7 +74,8 @@ export function sharedNavHtml(hostname?: unknown): string {
 /** 產生「查官方資料」連結；非字串或空白查詢不產生網址。空白（含全形）折疊成單一半形空格。 */
 export function officialDataSearchUrl(query: unknown, hostname?: unknown): string | null {
   if (typeof query !== "string") return null;
-  let q = query.trim().replace(/\s+/g, " ");
+  // 孤立代理字元會讓 encodeURIComponent 丟 URIError，整個列表因此無法渲染；先換成 U+FFFD。
+  let q = query.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "�").trim().replace(/\s+/g, " ");
   if (!q) return null;
   if (Array.from(q).length > MAX_QUERY_CODE_POINTS) {
     q = Array.from(q).slice(0, MAX_QUERY_CODE_POINTS).join("").trim();
