@@ -39,7 +39,7 @@ export interface SharedNavItem {
   current: boolean;
 }
 
-/** 兩站共用的頁首導覽項目；統一入口下用相對路徑，其餘主機用絕對網址。本站無獨立地圖路由，地圖與新聞同網址。 */
+/** 兩站共用的頁首導覽項目；統一入口下用相對路徑，其餘主機用絕對網址。本站無獨立地圖路由，地圖改用新聞網址加 #view=map 切到地圖視圖。 */
 export function sharedNavItems(hostname?: unknown): SharedNavItem[] {
   if (isUnifiedHost(hostname)) {
     return [
@@ -47,7 +47,7 @@ export function sharedNavItems(hostname?: unknown): SharedNavItem[] {
       { label: "問一句", href: "/taichung-police-intel/national/#national-question", current: false },
       { label: "議會備詢", href: "/taichung-police-intel/national/?kind=council_qa", current: false },
       { label: "新聞", href: "/news", current: true },
-      { label: "地圖", href: "/news", current: false },
+      { label: "地圖", href: "/news#view=map", current: false },
     ];
   }
   const national = `${POLICE_KNOWLEDGE_HOME_URL}national/`;
@@ -56,7 +56,7 @@ export function sharedNavItems(hostname?: unknown): SharedNavItem[] {
     { label: "問一句", href: `${national}#national-question`, current: false },
     { label: "議會備詢", href: `${national}?kind=council_qa`, current: false },
     { label: "新聞", href: NEWS_SITE_URL, current: true },
-    { label: "地圖", href: NEWS_SITE_URL, current: false },
+    { label: "地圖", href: `${NEWS_SITE_URL}#view=map`, current: false },
   ];
 }
 
@@ -101,4 +101,11 @@ export function readHashQuery(hash: unknown): string | undefined {
   const value = new URLSearchParams(rest).get("q");
   if (value === null || !value.trim()) return undefined;
   return value;
+}
+
+/** 讀取網址 hash 的 view 參數；只有正好等於 "map" 才回 "map"，其餘一律回 undefined。 */
+export function readHashView(hash: unknown): "map" | undefined {
+  if (typeof hash !== "string") return undefined;
+  const rest = hash.startsWith("#") ? hash.slice(1) : hash;
+  return new URLSearchParams(rest).get("view") === "map" ? "map" : undefined;
 }

@@ -32,7 +32,7 @@ import { corroborationOf } from "./utils/corroboration";
 import { collapseSameIncident } from "./utils/collapse";
 import { stalenessNotice } from "./utils/staleness";
 import { loadManifest, createManifestLoader, scopeDataVersion, type CohortManifest } from "./data/manifest";
-import { policeKnowledgeHomeLinkHtml, readHashQuery, searchOfficialLinkHtml, sharedNavHtml } from "./utils/policeKnowledgeLinks";
+import { policeKnowledgeHomeLinkHtml, readHashQuery, readHashView, searchOfficialLinkHtml, sharedNavHtml } from "./utils/policeKnowledgeLinks";
 
 const REFRESH_MS = 300000;
 const TIP_KEY = "taiwan-intel-link-tip-dismissed";
@@ -372,6 +372,14 @@ function showFocusedListOnMobile(): void {
   setMobileView("list");
 }
 
+function showMapFromNav(): void {
+  if (mobileMedia.matches) {
+    setMobileView("map", { scroll: true });
+    return;
+  }
+  document.getElementById("map")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function revealListFallbackOnMobile(): void {
   if (!mobileMedia.matches) return;
   window.requestAnimationFrame(() => {
@@ -592,6 +600,7 @@ function writeHash(mode: "replace" | "push" = "replace"): void {
 }
 
 function applyHash(): void {
+  const wantMapView = readHashView(location.hash) === "map";
   applyingHash = true;
   missingFocus = false;
   const params = new URLSearchParams(location.hash.replace(/^#/, ""));
@@ -621,6 +630,7 @@ function applyHash(): void {
   syncFilterBar(document.getElementById("filterbar")!, getState(), cache[scope] ?? []);
   applyingHash = false;
   writeHash();
+  if (wantMapView) showMapFromNav();
 }
 
 function relationChip(ref: RelatedRef): { label: string; why: string } {

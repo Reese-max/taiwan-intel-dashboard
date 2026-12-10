@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
-import { sharedNavItems, sharedNavHtml } from "../src/utils/policeKnowledgeLinks";
+import { readHashView, sharedNavItems, sharedNavHtml } from "../src/utils/policeKnowledgeLinks";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -11,7 +11,7 @@ const unifiedItems = [
   { label: "問一句", href: "/taichung-police-intel/national/#national-question", current: false },
   { label: "議會備詢", href: "/taichung-police-intel/national/?kind=council_qa", current: false },
   { label: "新聞", href: "/news", current: true },
-  { label: "地圖", href: "/news", current: false },
+  { label: "地圖", href: "/news#view=map", current: false },
 ];
 
 const absoluteItems = [
@@ -19,7 +19,7 @@ const absoluteItems = [
   { label: "問一句", href: "https://reese-max.github.io/taichung-police-intel/national/#national-question", current: false },
   { label: "議會備詢", href: "https://reese-max.github.io/taichung-police-intel/national/?kind=council_qa", current: false },
   { label: "新聞", href: "https://taiwan-intel-dashboard.pages.dev/", current: true },
-  { label: "地圖", href: "https://taiwan-intel-dashboard.pages.dev/", current: false },
+  { label: "地圖", href: "https://taiwan-intel-dashboard.pages.dev/#view=map", current: false },
 ];
 
 describe("sharedNavItems", () => {
@@ -52,12 +52,34 @@ describe("sharedNavHtml", () => {
     const html = sharedNavHtml("police-knowledge.pages.dev");
     expect(html).toContain('href="/taichung-police-intel/national/?kind=council_qa"');
     expect(html).toContain('href="/news" aria-current="page">新聞</a>');
+    expect(html).toContain('href="/news#view=map">地圖</a>');
+  });
+  it("其他主機的地圖連結帶 #view=map", () => {
+    const html = sharedNavHtml("taiwan-intel-dashboard.pages.dev");
+    expect(html).toContain('href="https://taiwan-intel-dashboard.pages.dev/#view=map">地圖</a>');
   });
   it("省略 hostname 時讀取 location；Node 無 location 回絕對網址", () => {
     vi.stubGlobal("location", { hostname: "police-knowledge.pages.dev" });
     expect(sharedNavHtml()).toContain('href="/news" aria-current="page"');
     vi.unstubAllGlobals();
     expect(sharedNavHtml()).toContain('href="https://reese-max.github.io/taichung-police-intel/national/"');
+  });
+});
+
+describe("readHashView", () => {
+  it('view=map 才回 "map"', () => {
+    expect(readHashView("#view=map")).toBe("map");
+    expect(readHashView("view=map")).toBe("map");
+    expect(readHashView("#scope=domestic&view=map")).toBe("map");
+  });
+  it("其他輸入一律回 undefined", () => {
+    expect(readHashView("#view=list")).toBeUndefined();
+    expect(readHashView("#view=MAP")).toBeUndefined();
+    expect(readHashView("")).toBeUndefined();
+    expect(readHashView("#")).toBeUndefined();
+    expect(readHashView("#q=x")).toBeUndefined();
+    expect(readHashView(null)).toBeUndefined();
+    expect(readHashView(42)).toBeUndefined();
   });
 });
 
@@ -69,6 +91,12 @@ describe("頁首已掛上共用導覽", () => {
     expect(navIndex).toBeGreaterThan(main.indexOf('class="brand"'));
     expect(navIndex).toBeLessThan(main.indexOf('<nav class="tabs"'));
     expect(main).toContain("${policeKnowledgeHomeLinkHtml()}");
+  });
+  it("main.ts 以 readHashView 讀 #view=map 並經 showMapFromNav 切地圖視圖", () => {
+    const main = readFileSync(new URL("../src/main.ts", import.meta.url), "utf8");
+    expect(main).toContain("readHashView(location.hash)");
+    expect(main).toContain("function showMapFromNav");
+    expect(main).toContain('setMobileView("map", { scroll: true })');
   });
   it("global.css 含共用導覽樣式", () => {
     const css = readFileSync(new URL("../src/styles/global.css", import.meta.url), "utf8");
