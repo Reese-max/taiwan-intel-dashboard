@@ -48,6 +48,7 @@
     "test:govintel-policy": "vitest run tests/govintel-policy-categories.test.ts",
     "test:govintel-doc": "vitest run tests/govintel-discovery-doc.test.ts",
     "test:hash-query": "vitest run tests/hash-query-compat.test.ts",
+    "test:unified-links": "vitest run tests/unified-host-links.test.ts",
     "test:e2e": "playwright test",
     "check": "npm run test && npm run build",
     "feed:govintel": "node scripts/govintel-discovery.mjs"
