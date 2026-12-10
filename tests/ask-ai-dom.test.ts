@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAskAi } from "../src/components/AskAi";
+import { officialDataSearchUrl } from "../src/utils/policeKnowledgeLinks";
 import type { IntelEvent } from "../src/types/event";
 
 const event: IntelEvent = {
@@ -180,5 +181,42 @@ describe("問 AI 面板", () => {
     expect(fetcher.mock.calls[2]?.[1]?.body).toBe(original);
   });
 
+  it("站內沒有事件時附查官方資料連結", async () => {
+    const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
+    const { trigger, container, panel } = mount(vi.fn(() => ({ events: [], fallback: false }))); panel.open(trigger);
+    container.querySelector<HTMLTextAreaElement>("textarea")!.value = "台中 酒駕";
+    container.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(container.textContent).toContain("站內沒有可供回答的事件"));
+    const link = container.querySelector<HTMLAnchorElement>(".ask-turn a.official-data-link");
+    expect(link).not.toBeNull();
+    expect(link!.getAttribute("href")).toBe(officialDataSearchUrl("台中 酒駕"));
+    expect(link!.target).toBe("_blank");
+    expect(link!.textContent).toContain("查官方資料");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
 
+  it("回答完成後附查官方資料連結", async () => {
+    const fetcher = vi.fn(async () => ok()); vi.stubGlobal("fetch", fetcher);
+    const { trigger, container, panel } = mount(); panel.open(trigger);
+    container.querySelector<HTMLTextAreaElement>("textarea")!.value = "詐騙";
+    container.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(container.querySelector(".ask-disclaimer")).not.toBeNull());
+    const link = container.querySelector<HTMLAnchorElement>(".ask-turn a.official-data-link");
+    expect(link).not.toBeNull();
+    expect(link!.getAttribute("href")).toBe(officialDataSearchUrl("詐騙"));
+    const disclaimer = container.querySelector<HTMLElement>(".ask-disclaimer")!;
+    const official = container.querySelector<HTMLElement>(".ask-official-link")!;
+    expect(disclaimer.compareDocumentPosition(official) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("回答產生中不顯示連結", async () => {
+    let resolve!: (response: Response) => void;
+    const fetcher = vi.fn(() => new Promise<Response>(done => { resolve = done; })); vi.stubGlobal("fetch", fetcher);
+    const { trigger, container, panel } = mount(); panel.open(trigger);
+    container.querySelector<HTMLTextAreaElement>("textarea")!.value = "問題";
+    container.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
+    expect(container.querySelector(".ask-turn a.official-data-link")).toBeNull();
+    resolve(ok()); await tick(); await tick();
+  });
 });

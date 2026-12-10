@@ -197,7 +197,7 @@ describe("build site orchestration", () => {
 
   it("無正式資料 → 兩個 build 腳本都拿到暫存 BUILD_DATA_DIR 與合成標記，結束後清掉暫存", () => {
     const { dataDir, fixturePath, dispose } = makeWorkspace();
-    const { calls, spawn } = scriptedRunner([0, 0]);
+    const { calls, spawn } = scriptedRunner([0, 0, 0]);
     const lines: string[] = [];
     try {
       const code = buildSite({
@@ -208,10 +208,13 @@ describe("build site orchestration", () => {
       });
 
       expect(code).toBe(0);
-      expect(calls.map((call) => call.script)).toEqual(["build-network.mjs", "build-static.mjs"]);
+      expect(calls.map((call) => call.script)).toEqual(["build-network.mjs", "govintel-discovery.mjs", "build-static.mjs"]);
       const staging = calls[0].env.BUILD_DATA_DIR as string;
-      expect(staging).toBe(calls[1].env.BUILD_DATA_DIR);
-      expect(calls.map((call) => call.env.BUILD_SYNTHETIC_INPUT)).toEqual(["1", "1"]);
+      expect(staging).toBe(calls[2].env.BUILD_DATA_DIR);
+      expect(calls[1].env.DISCOVERY_DATA_DIR).toBe(staging);
+      expect(calls[0].env.DISCOVERY_DATA_DIR).toBeUndefined();
+      expect(calls[2].env.DISCOVERY_DATA_DIR).toBeUndefined();
+      expect(calls.map((call) => call.env.BUILD_SYNTHETIC_INPUT)).toEqual(["1", "1", "1"]);
       expect(existsSync(staging)).toBe(false);
       expect(listDataDir(dataDir)).toBeNull();
       expect(lines.join("\n")).toMatch(/合成/);
@@ -222,7 +225,7 @@ describe("build site orchestration", () => {
 
   it("正式資料存在 → 不注入 BUILD_DATA_DIR／合成標記，子行程沿用 public/data", () => {
     const { dataDir, fixturePath, dispose } = makeWorkspace();
-    const { calls, spawn } = scriptedRunner([0, 0]);
+    const { calls, spawn } = scriptedRunner([0, 0, 0]);
     try {
       writeSnapshot(dataDir, "domestic.json", "real-domestic");
       writeSnapshot(dataDir, "international.json", "real-international");
@@ -230,8 +233,9 @@ describe("build site orchestration", () => {
       const code = buildSite({ root: repoRoot, prepareOptions: { dataDir, fixturePath }, spawn, log: () => {} });
 
       expect(code).toBe(0);
-      expect(calls.map((call) => call.env.BUILD_DATA_DIR)).toEqual([undefined, undefined]);
-      expect(calls.map((call) => call.env.BUILD_SYNTHETIC_INPUT)).toEqual([undefined, undefined]);
+      expect(calls.map((call) => call.env.BUILD_DATA_DIR)).toEqual([undefined, undefined, undefined]);
+      expect(calls.map((call) => call.env.BUILD_SYNTHETIC_INPUT)).toEqual([undefined, undefined, undefined]);
+      expect(calls[1].env.DISCOVERY_DATA_DIR).toBe(dataDir);
     } finally {
       dispose();
     }
@@ -253,12 +257,12 @@ describe("build site orchestration", () => {
 
   it("後段 build 失敗 → 回傳該段失敗碼（非固定 1），暫存一樣清乾淨", () => {
     const { dataDir, fixturePath, dispose } = makeWorkspace();
-    const { calls, spawn } = scriptedRunner([0, 2]);
+    const { calls, spawn } = scriptedRunner([0, 0, 2]);
     try {
       const code = buildSite({ root: repoRoot, prepareOptions: { dataDir, fixturePath }, spawn, log: () => {} });
 
       expect(code).toBe(2);
-      expect(calls.map((call) => call.script)).toEqual(["build-network.mjs", "build-static.mjs"]);
+      expect(calls.map((call) => call.script)).toEqual(["build-network.mjs", "govintel-discovery.mjs", "build-static.mjs"]);
       expect(existsSync(calls[0].env.BUILD_DATA_DIR as string)).toBe(false);
     } finally {
       dispose();
@@ -268,7 +272,7 @@ describe("build site orchestration", () => {
   it("外部殘留的 BUILD_DATA_DIR／BUILD_SYNTHETIC_INPUT 不得蓋過本輪 prepare 的驗證結果", () => {
     const { dataDir, fixturePath, dispose } = makeWorkspace();
     const ambient = mkdtempSync(join(tmpdir(), "build-data-ambient-"));
-    const { calls, spawn } = scriptedRunner([0, 0]);
+    const { calls, spawn } = scriptedRunner([0, 0, 0]);
     try {
       writeSnapshot(dataDir, "domestic.json", "real-domestic");
       writeSnapshot(dataDir, "international.json", "real-international");
@@ -282,11 +286,28 @@ describe("build site orchestration", () => {
       });
 
       expect(code).toBe(0);
-      expect(calls.map((call) => call.env.BUILD_DATA_DIR)).toEqual([undefined, undefined]);
-      expect(calls.map((call) => call.env.BUILD_SYNTHETIC_INPUT)).toEqual([undefined, undefined]);
+      expect(calls.map((call) => call.env.BUILD_DATA_DIR)).toEqual([undefined, undefined, undefined]);
+      expect(calls.map((call) => call.env.BUILD_SYNTHETIC_INPUT)).toEqual([undefined, undefined, undefined]);
       expect(calls[0].env.PATH).toBe(process.env.PATH);
     } finally {
       rmSync(ambient, { recursive: true, force: true });
+      dispose();
+    }
+  });
+
+  it("警政新聞 feed 產生失敗 → 網站照常建置並記錄警告", () => {
+    const { dataDir, fixturePath, dispose } = makeWorkspace();
+    const { calls, spawn } = scriptedRunner([0, 1, 0]);
+    const lines: string[] = [];
+    try {
+      writeSnapshot(dataDir, "domestic.json", "real-domestic");
+      writeSnapshot(dataDir, "international.json", "real-international");
+      const code = buildSite({ root: repoRoot, prepareOptions: { dataDir, fixturePath }, spawn, log: (line: string) => lines.push(line) });
+
+      expect(code).toBe(0);
+      expect(calls.map((call) => call.script)).toEqual(["build-network.mjs", "govintel-discovery.mjs", "build-static.mjs"]);
+      expect(lines.join("\n")).toMatch(/govintel-discovery/);
+    } finally {
       dispose();
     }
   });

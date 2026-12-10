@@ -7,6 +7,7 @@ import { getActionDecision } from "../utils/actionDecision";
 import { locationSearchLink, VAGUE_REGIONS } from "../utils/locationLink";
 import { isValidCoordinate, locationPrecisionLabel, locationRoleLabel } from "../utils/geoPolicy";
 import { hasEventRisk, isElevatedRisk } from "../utils/eventRisk";
+import { officialDataSearchUrl } from "../utils/policeKnowledgeLinks";
 
 export interface RelationChip {
   label: string;
@@ -137,6 +138,10 @@ export function eventCard(
   const ref = e.source.recordRef
     ? `<span class="ref" title="原始識別">編號 ${esc(e.source.recordRef)}</span>`
     : "";
+  const officialUrl = e.scope === "domestic" ? officialDataSearchUrl(e.title) : null;
+  const officialLink = officialUrl
+    ? `<a class="official-data-link src-link" href="${esc(officialUrl)}" target="_blank" rel="noopener noreferrer" title="到警察工作知識查詢查議會質詢、答復、立法院議案與採購">查官方資料 ↗</a>`
+    : "";
   // 情報網：有相連事件時顯示可點按鈕，點擊聚焦該事件的關聯網。
   const rel =
     relatedCount > 0
@@ -184,6 +189,7 @@ export function eventCard(
       <footer>
         <time>${esc(time)}</time>
         ${src}
+        ${officialLink}
         ${ref}
         <span class="fetched" title="抓取時間">擷取於 ${esc(fetched)}</span>
       </footer>

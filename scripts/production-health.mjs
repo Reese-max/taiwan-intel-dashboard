@@ -1,4 +1,4 @@
-// 正式站巡檢：資料新鮮度、每日重建不變量、官方來源停更、站外搜尋、轉發密鑰、LLM 複核。
+// 正式站巡檢：資料新鮮度、每日重建不變量、官方來源停更、站外搜尋、轉發密鑰、警政新聞 feed、LLM 複核。
 // 有失敗就以非零結束碼結束，由 workflow 的 notify job 發通知；警告只寫進 job summary。
 import { setTimeout as sleep } from "node:timers/promises";
 import { appendFileSync, readFileSync } from "node:fs";
@@ -10,6 +10,7 @@ import { isMainModule } from "./lib/is-main.mjs";
 
 export const SITE = "https://taiwan-intel-dashboard.pages.dev";
 export const RELAY = "https://video-mcp-a1.tail930e77.ts.net/gnews";
+export const GOVINTEL_FEED_PATH = "/data/govintel-discovery.json";
 const MAX_AGE_MINUTES = 120; // 75 分鐘內由 refresh-watchdog 補觸發；這裡只抓真正停擺
 const DAILY_MAX_HOURS = 34; // 補跑最晚 20:30Z 才派出、再約 30 分鐘跑完，真實間隔可達約 32 小時；超過 34 代表 cron 與補跑都沒發生
 const DAILY_MARKER_DATASET = "tfda-noncompliant-food";
@@ -20,6 +21,45 @@ export const HEALTH_WORKFLOW = "production-health.yml";
 const SOURCE_OUTAGE_MIN_HOURS = 6;
 export const KNOWN_OUTAGES_FILE = resolve(dirname(fileURLToPath(import.meta.url)), "../ops/known-source-outages.json");
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const GOVINTEL_FORBIDDEN_ITEM_KEYS = ["summary", "excerpt", "content", "full_text", "image", "image_url"];
+
+export function evaluateGovintelFeed(feed, now = Date.now()) {
+  const failures = [];
+  const warnings = [];
+  if (feed === null || feed === undefined || typeof feed !== "object" || Array.isArray(feed)) {
+    return { failures: ["警政新聞 feed 讀不到（/data/govintel-discovery.json）"], warnings };
+  }
+  // 比較用原始值（四捨五入只用於顯示），未來超過容忍度的時間戳視為異常。
+  const ageMs = now - Date.parse(feed.generated_at);
+  if (!Number.isFinite(ageMs)) failures.push("警政新聞 feed generated_at 無效");
+  else if (ageMs < -FUTURE_TOLERANCE_MS) failures.push(`警政新聞 feed 時間在未來 ${Math.round(-ageMs / 60000)} 分鐘，時間戳異常`);
+  else if (ageMs > MAX_AGE_MINUTES * 60000) failures.push(`警政新聞 feed ${Math.round(ageMs / 60000)} 分鐘未更新（上限 ${MAX_AGE_MINUTES} 分鐘）`);
+  if (!Array.isArray(feed.items)) {
+    failures.push("警政新聞 feed items 不是陣列");
+  } else {
+    const found = new Set();
+    let flagged = 0;
+    for (const item of feed.items) {
+      if (item === null || typeof item !== "object") continue;
+      let hit = false;
+      for (const key of GOVINTEL_FORBIDDEN_ITEM_KEYS) {
+        if (Object.hasOwn(item, key)) {
+          found.add(key);
+          hit = true;
+        }
+      }
+      if (hit) flagged += 1;
+    }
+    if (found.size) {
+      const keys = GOVINTEL_FORBIDDEN_ITEM_KEYS.filter((key) => found.has(key));
+      failures.push(`警政新聞 feed 含不得公開的欄位 ${keys.join("、")}（${flagged} 則）`);
+    }
+  }
+  if (feed.stale === true) {
+    warnings.push(`警政新聞 feed 標示 stale（operating_state=${feed.operating_state ?? "未知"}），對方會自動隱藏`);
+  }
+  return { failures, warnings };
+}
 
 // ops/known-source-outages.json：已確認、暫時無法修復的來源停更。登記後在 reviewBy（台北時間當日結束）前
 // 只列警告，過期重新報警；格式錯誤直接丟例外，避免寫壞的登記檔把報警靜音。
@@ -98,7 +138,7 @@ export async function dispatchHealthCheck({
   return { action: "dispatch" };
 }
 
-export function evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages = [], now = Date.now() }) {
+export function evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages = [], govintelFeed, now = Date.now() }) {
   const failures = [];
   const warnings = [];
   // 比較用原始值（四捨五入只用於顯示），未來超過容忍度的時間戳視為異常（與 refresh-watchdog 相同 5 分鐘）。
@@ -120,6 +160,11 @@ export function evaluateProductionHealth({ provenance, searchUpstreams, relaySta
   if (!okSearches) failures.push(`站外搜尋全部失敗：${JSON.stringify(searchUpstreams)}`);
   else if (okSearches < (searchUpstreams || []).length) warnings.push(`站外搜尋部分失敗：${JSON.stringify(searchUpstreams)}`);
   if (relayStatus !== 401) failures.push(`轉發服務不帶密鑰應回 401，實際 ${relayStatus || "連線失敗"}`);
+  if (govintelFeed !== undefined) {
+    const feedResult = evaluateGovintelFeed(govintelFeed, now);
+    failures.push(...feedResult.failures);
+    warnings.push(...feedResult.warnings);
+  }
   const gate = provenance?.pipeline?.twnews?.llmGate || {};
   if (gate.failedBatches > 0 || gate.skippedBatches > 0) {
     warnings.push(`LLM 複核 failedBatches=${gate.failedBatches} skippedBatches=${gate.skippedBatches}（該批照規則保留）`);
@@ -144,7 +189,8 @@ async function main() {
   const relayStatus = await fetch(`${RELAY}?${new URLSearchParams({ q: "詐騙", days: "7" })}`, { signal: AbortSignal.timeout(30_000) })
     .then((r) => r.status).catch(() => 0);
   const knownOutages = parseKnownOutages(JSON.parse(readFileSync(KNOWN_OUTAGES_FILE, "utf8")));
-  const result = evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages });
+  const govintelFeed = await fetchJson(`${SITE}${GOVINTEL_FEED_PATH}`).catch(() => null);
+  const result = evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages, govintelFeed });
   const lines = [
     `## 正式站巡檢：${result.ok ? "正常" : "異常"}`,
     ...result.failures.map((f) => `- ❌ ${f}`),

@@ -1,6 +1,6 @@
-// build 協調器（#47）：準備 build 輸入 → build-network → build-static → 清掉合成暫存。
+// build 協調器（#47）：準備 build 輸入 → build-network → govintel-discovery → build-static → 清掉合成暫存。
 //
-// 有正式資料時 prepare 直接回 public/data，本檔只是依序執行既有兩支腳本，行為與過去相同。
+// 有正式資料時 prepare 直接回 public/data，本檔依序執行建置及 feed 腳本。
 // 乾淨 checkout 的輸入與產物都在 tmpdir，repo 的 public/data 與 dist 全程不被寫入。
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
@@ -11,7 +11,8 @@ import { prepareCleanCheckoutBuild } from "./prepare-build-data.mjs";
 import { isMainModule } from "./lib/is-main.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const BUILD_STEPS = ["build-network.mjs", "build-static.mjs"];
+const BUILD_STEPS = ["build-network.mjs", "govintel-discovery.mjs", "build-static.mjs"];
+const OPTIONAL_STEPS = new Set(["govintel-discovery.mjs"]);
 
 export function buildSite({ root = ROOT, prepareOptions, spawn = spawnSync, log = console.log, env = process.env, previewSnapshot = false } = {}) {
   const prepared = prepareCleanCheckoutBuild(prepareOptions);
@@ -40,9 +41,13 @@ export function buildSite({ root = ROOT, prepareOptions, spawn = spawnSync, log 
     for (const step of BUILD_STEPS) {
       const result = spawn(process.execPath, [join(root, "scripts", step)], {
         stdio: "inherit",
-        env: childEnv,
+        env: OPTIONAL_STEPS.has(step) ? { ...childEnv, DISCOVERY_DATA_DIR: prepared.dataDir } : childEnv,
         ...(buildCwd ? { cwd: buildCwd } : {}),
       });
+      if (OPTIONAL_STEPS.has(step) && (result.error || result.status !== 0)) {
+        log(`警告：govintel-discovery 產生失敗（${result.error?.message ?? `exit ${result.status}`}），網站照常建置，本輪不更新警政新聞 feed`);
+        continue;
+      }
       if (result.error) throw result.error;
       // 前段失敗就不再跑下一段，失敗碼原樣回傳（npm script 才能紅）
       if (result.status !== 0) return result.status ?? 1;

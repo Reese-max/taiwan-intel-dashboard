@@ -41,7 +41,7 @@ export function buildFeeds(events, { site, now = Date.now() }) {
       const label = [region || "全台", category || "全部類別"].join("・");
       const page = `${site}/#${new URLSearchParams({ scope: "domestic", ...(region ? { region } : {}), ...(category ? { category } : {}) })}`;
       const body = items.map((e) => `<item><title>${xml(e.title)}</title><link>${xml(`${site}/#scope=domestic&focus=${encodeURIComponent(e.id)}`)}</link><guid isPermaLink="false">${xml(e.id)}</guid><pubDate>${new Date(e.timestamp).toUTCString()}</pubDate><category>${xml(e.category || "")}</category><description>${xml(`${e.summary && e.summary !== e.title ? `${e.summary}\n` : ""}來源：${e.source?.name || "未提供"}${e.region ? `｜地區：${e.region}` : ""}`)}</description></item>`).join("");
-      out[`feeds/${regionSlug}-${categorySlug}.xml`] = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${xml(`台灣情報儀表板：${label}`)}</title><link>${xml(page)}</link><description>${xml(`近 ${FEED_DAYS} 天站內收錄的${label}事件，每 30 分鐘更新`)}</description><language>zh-TW</language><lastBuildDate>${new Date(now).toUTCString()}</lastBuildDate>${body}</channel></rss>`;
+      out[`feeds/${regionSlug}-${categorySlug}.xml`] = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${xml(`警察工作知識查詢｜新聞：${label}`)}</title><link>${xml(page)}</link><description>${xml(`近 ${FEED_DAYS} 天站內收錄的${label}事件，每 30 分鐘更新`)}</description><language>zh-TW</language><lastBuildDate>${new Date(now).toUTCString()}</lastBuildDate>${body}</channel></rss>`;
     }
   }
   return out;

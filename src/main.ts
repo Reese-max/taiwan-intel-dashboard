@@ -32,6 +32,7 @@ import { corroborationOf } from "./utils/corroboration";
 import { collapseSameIncident } from "./utils/collapse";
 import { stalenessNotice } from "./utils/staleness";
 import { loadManifest, createManifestLoader, scopeDataVersion, type CohortManifest } from "./data/manifest";
+import { policeKnowledgeHomeLinkHtml, readHashQuery, readHashView, searchOfficialLinkHtml, sharedNavHtml } from "./utils/policeKnowledgeLinks";
 
 const REFRESH_MS = 300000;
 const TIP_KEY = "taiwan-intel-link-tip-dismissed";
@@ -69,10 +70,12 @@ app.innerHTML = `
       <h1>${t.appTitle}</h1>
       <p class="subtitle">${t.subtitle}</p>
     </div>
+    ${sharedNavHtml()}
     <nav class="tabs" role="tablist">
       <button type="button" data-scope="domestic" class="active" role="tab" aria-selected="true">${t.tabDomestic}</button>
       <button type="button" data-scope="international" role="tab" aria-selected="false">${t.tabInternational}</button>
     </nav>
+    ${policeKnowledgeHomeLinkHtml()}
     <button id="compact-layout-toggle" class="layout-toggle" type="button" aria-pressed="false">
       收合側欄
     </button>
@@ -369,6 +372,14 @@ function showFocusedListOnMobile(): void {
   setMobileView("list");
 }
 
+function showMapFromNav(): void {
+  if (mobileMedia.matches) {
+    setMobileView("map", { scroll: true });
+    return;
+  }
+  document.getElementById("map")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function revealListFallbackOnMobile(): void {
   if (!mobileMedia.matches) return;
   window.requestAnimationFrame(() => {
@@ -589,6 +600,7 @@ function writeHash(mode: "replace" | "push" = "replace"): void {
 }
 
 function applyHash(): void {
+  const wantMapView = readHashView(location.hash) === "map";
   applyingHash = true;
   missingFocus = false;
   const params = new URLSearchParams(location.hash.replace(/^#/, ""));
@@ -612,12 +624,13 @@ function applyHash(): void {
     newsAuthority: scope === "domestic" && isNewsAuthority(newsRaw) ? newsRaw : undefined,
     sinceDays,
     day,
-    query: params.get("q") || undefined,
+    query: readHashQuery(location.hash),
   });
   setActiveScopeTab(scope);
   syncFilterBar(document.getElementById("filterbar")!, getState(), cache[scope] ?? []);
   applyingHash = false;
   writeHash();
+  if (wantMapView) showMapFromNav();
 }
 
 function relationChip(ref: RelatedRef): { label: string; why: string } {
@@ -1122,7 +1135,7 @@ async function refresh(): Promise<void> {
   const askQuery = s.query?.trim() ?? "";
   updateAskAi.updateSearch(askQuery);
   askSearchButton.hidden = !askQuery;
-  askSearchButton.innerHTML = askQuery ? `<button type="button" class="ask-ai-button ask-ai-secondary" data-ask-search="${esc(askQuery)}">用 AI 回答「${esc(askQuery)}」</button>` : "";
+  askSearchButton.innerHTML = askQuery ? `<button type="button" class="ask-ai-button ask-ai-secondary" data-ask-search="${esc(askQuery)}">用 AI 回答「${esc(askQuery)}」</button>${searchOfficialLinkHtml(askQuery)}` : "";
   // 聚焦時於清單上方畫關聯網圖：單一事件＝放射狀；情報群＝以核心成員展開（一般清單不畫；錯誤時清空）。
   if (net.state === "error") {
     relationGraph.clear();

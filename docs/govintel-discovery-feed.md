@@ -21,6 +21,9 @@ Schema：`schemas/govintel-discovery.v1.schema.json`（`schema_version: 1`）。
   "generated_at": "ISO8601",
   "operating_state": "ACTIVE|DEGRADED|RESTORING|PAUSED",
   "stale": true,
+  "status": "ok|stale",
+  "stale_reasons": [],
+  "newest_observed_at": "ISO8601|null",
   "operating_state_source": "contract|contract-missing-or-invalid",
   "source_snapshot_hash": "sha256:...",
   "window": {"since_hours": 72},
@@ -30,6 +33,16 @@ Schema：`schemas/govintel-discovery.v1.schema.json`（`schema_version: 1`）。
   "items": []
 }
 ```
+
+## 狀態欄位（status）
+
+- `status` 只有在 `stale_reasons` 為空陣列時才是 `"ok"`；否則為 `"stale"`，且此時 `stale` 同時為 `true`。
+- `stale_reasons` 是依固定順序列出的字串陣列，只包含實際成立的原因：
+  1. `operating_state`：operating-state 契約不是 `ACTIVE`，或契約缺失、無效。
+  2. `no_items`：過濾後沒有任何項目留下。
+  3. `data_too_old`：最新一筆項目的 `observed_at`（缺 `observed_at` 時用 `event_time`）比 `DISCOVERY_MAX_DATA_AGE_HOURS`（預設 3 小時）還舊；所有項目都沒有可解析的時間時也會標記此原因。
+- `newest_observed_at` 是該最新時間的 ISO8601 字串；沒有任何項目有可解析的時間時為 `null`。
+- Consumer（警察工作知識查詢）必須在 `status !== "ok"` 時自動隱藏此 feed；抓取失敗或回應不是 JSON 時，也必須視為隱藏。
 
 ## Consumer 規則（GovIntel 必讀）
 
@@ -43,11 +56,12 @@ Schema：`schemas/govintel-discovery.v1.schema.json`（`schema_version: 1`）。
 3. **同源去重**：以 `original_source_identity` 去重——direct 官方取得與 Dashboard 取得的
    同一筆 CWA/NCDR/警政紀錄會有相同 identity，只計一個來源。
    聚合新聞（如 Google News RSS）的 identity 是 `media:<publisher>:<title-hash>`。
-4. **LLM 欄位**：`summary / risk_level / entities / topic` 是 discovery metadata，
+4. **LLM 欄位**：`risk_level / entities / topic` 是 discovery metadata，
    不可直接變成 verified fact 或公務優先級。
 5. **truncated=true**：表示達到 item/byte 上限，consumer 不得假設已見全部事件。
 6. **rights_status**：`OPEN_DATA` 可引用；`REVIEW_REQUIRED`（媒體與無授權標示的來源）
    不得全文轉散布，走 link-only。
+7. **不含摘要**：items 不提供 summary、摘錄、全文或圖片；媒體來源只顯示標題（title）、媒體名稱（publisher_name）、時間（event_time）、原文連結（source_url）與分類（category）。
 
 ## 選擇政策
 
@@ -59,7 +73,7 @@ Schema：`schemas/govintel-discovery.v1.schema.json`（`schema_version: 1`）。
   `evidence.restoreReceipt` → fail closed 為 `PAUSED` + `stale:true`。
 - 注意：`協尋`（失蹤人口）不在預設白名單——其 `source.url` 是當事人照片連結，
   要用 `DISCOVERY_CATEGORIES` 打開前需先過隱私評估。
-- 預設類別白名單：`治安, 反詐, 災防, 交通, 資安`（可用 `DISCOVERY_CATEGORIES` 覆寫）。
+- 預設類別白名單：`治安, 警政政策, 反詐, 災防, 交通, 資安, 資安政策`（可用 `DISCOVERY_CATEGORIES` 覆寫）。警政政策／資安政策是從治安／資安拆出的政策類新聞，一併收錄以免漏掉警政制度與人事消息。
 - 缺 source URL 且缺 record identity 的項目 fail closed：不進 feed，計入 `excluded_counts.no_source_identity`。
 - 排序 deterministic：`event_time` 新→舊（null 排最後），同刻以 `discovery_id` 字典序；
   同一輸入快照重跑得到相同 item IDs/order（`generated_at` 除外）。
@@ -73,5 +87,12 @@ Schema：`schemas/govintel-discovery.v1.schema.json`（`schema_version: 1`）。
 ## 不變更既有 pipeline
 
 此 feed 是獨立產出物；`fetch-live.mjs`、UI、`domestic.json` 行為不變。
-排程整合是 ops 決策：建議在 refresh loop 之後加 `npm run feed:govintel`，
-但須等 #17 operating-state 契約合併後，feed 才能反映真實 ACTIVE 狀態。
+網站建置（`scripts/build-site.mjs`）會在 `build-network` 後、`build-static` 前產生 feed，讓每次資料更新發布至 https://taiwan-intel-dashboard.pages.dev/data/govintel-discovery.json。產生失敗時只記錄警告，不會阻擋網站部署。此變更須依 `docs/operations/release-gate.md` 經 owner 核准程式碼版本後才會正式上線。
+
+## 跨站讀取（CORS）
+
+- 公開 URL：`https://taiwan-intel-dashboard.pages.dev/data/govintel-discovery.json`。
+- `static/_worker.js` 只對這一個路徑設定 `Access-Control-Allow-Origin`：當請求的 Origin 恰為 `https://reese-max.github.io` 或 `https://police-knowledge.pages.dev`（警察工作知識查詢的統一入口）時回傳該 Origin，其餘一律回傳 `https://reese-max.github.io`，並附加 `Vary: Origin`。涵蓋所有情況：brotli `.br` 回應、回退到原檔的回應，以及 304 條件式回應。這讓 `https://reese-max.github.io/taichung-police-intel/` 與 `https://police-knowledge.pages.dev/taichung-police-intel/` 底下的頁面都可以直接在瀏覽器用 `fetch()` 讀取此 feed。
+- 其他 `/data/*.json` 檔案不會帶 CORS 標頭，且此標頭的值永遠不是 `*`。
+- 若警察工作知識查詢改在建置時（server side）抓取此 feed，就不需要 CORS。
+- 相關測試在 `tests/feed-cors.test.ts`。

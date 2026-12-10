@@ -7,6 +7,7 @@ import { locationPrecisionLabel, locationRoleLabel } from "../utils/geoPolicy";
 import { setState } from "../store";
 import { VAGUE_REGIONS } from "../utils/locationLink";
 import { hasEventRisk } from "../utils/eventRisk";
+import { officialDataSearchUrl } from "../utils/policeKnowledgeLinks";
 
 const RISK_COLOR: Record<RiskLevel, string> = {
   low: "#3b82f6",
@@ -23,6 +24,7 @@ const RISK_LABEL: Record<RiskLevel, string> = {
 const RISK_RANK: Record<RiskLevel, number> = { low: 0, medium: 1, high: 2, critical: 3 };
 // 取自 tokens.css、關聯網與熱圖既有色票，同色系延伸不同明度以區分類別。
 const CATEGORY_COLOR = new Map(Object.entries({
+  警政政策: "#93b4ff", 資安政策: "#b39ddb",
   治安: "#3b82f6", 社會: "#b388ff", 反詐: "#f5b820", 災防: "#fb7a3c",
   國防: "#4cc38a", 海事: "#38cdf5", 司法判決: "#7a8296", 消防: "#ef4444",
   採購: "#a3a9b8", 協尋: "#ff8f8f", 交通: "#e6a23c", 食安: "#67c23a",
@@ -161,9 +163,13 @@ export function mapPopupHtml(e: IntelEvent): string {
     : e.locationRole
       ? `<br><span class="map-popup-muted">地點角色：${esc(locationRoleLabel(e.locationRole))}</span>`
       : "";
+  const officialUrl = e.scope === "domestic" ? officialDataSearchUrl(e.title) : null;
+  const officialLink = officialUrl
+    ? ` <a class="official-data-link map-popup-action" href="${esc(officialUrl)}" target="_blank" rel="noopener noreferrer" title="到警察工作知識查詢查議會質詢、答復、立法院議案與採購">查官方資料 ↗</a>`
+    : "";
   return `<b>${esc(e.title)}</b><br>${esc(e.region)}｜${esc(e.category)}<br>來源：${esc(sourceDisplayName(e))}
     ${decisionHtml}
-    ${via}${loc}<br><a class="map-popup-action map-focus-btn" data-map-focus="${esc(e.id)}" href="${esc(eventFocusHash(e))}">查看關聯網 →</a>`;
+    ${via}${loc}<br><a class="map-popup-action map-focus-btn" data-map-focus="${esc(e.id)}" href="${esc(eventFocusHash(e))}">查看關聯網 →</a>${officialLink}`;
 }
 
 export function clusterPopupHtml(events: IntelEvent[]): string {

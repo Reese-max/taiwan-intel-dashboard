@@ -111,6 +111,71 @@ h5 {
   background: var(--surface-2);
   color: var(--color-text);
 }
+.police-knowledge-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.police-knowledge-home:hover {
+  color: var(--color-text);
+}
+.shared-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+.shared-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.shared-nav-link:hover {
+  color: var(--color-text);
+  background: var(--surface-2);
+}
+.shared-nav-link[aria-current="page"] {
+  color: var(--color-text);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+.shared-nav-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.shared-nav-sep {
+  color: var(--color-dim);
+}
+@media (max-width: 1000px), (max-width: 932px) and (max-height: 500px) {
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .shared-nav {
+    order: 6;
+    flex: 1 0 100%;
+  }
+}
+@media (max-width: 640px), (max-width: 932px) and (max-height: 500px) {
+  .shared-nav-link {
+    font-size: 0.85rem;
+    min-height: 44px;
+  }
+}
 .layout-toggle:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
