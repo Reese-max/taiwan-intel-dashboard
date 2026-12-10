@@ -43,6 +43,7 @@
     "test:feed-cors": "vitest run tests/feed-cors.test.ts",
     "test:official-link": "vitest run tests/event-card-official-link.test.ts",
     "test:search-official-link": "vitest run tests/search-official-link.test.ts",
+    "test:map-official-link": "vitest run tests/map-popup-official-link.test.ts",
     "test:govintel-policy": "vitest run tests/govintel-policy-categories.test.ts",
     "test:govintel-doc": "vitest run tests/govintel-discovery-doc.test.ts",
     "test:hash-query": "vitest run tests/hash-query-compat.test.ts",
