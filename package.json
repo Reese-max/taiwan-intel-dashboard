@@ -50,6 +50,7 @@
     "test:hash-query": "vitest run tests/hash-query-compat.test.ts",
     "test:unified-links": "vitest run tests/unified-host-links.test.ts",
     "test:shared-nav": "vitest run tests/shared-nav.test.ts",
+    "test:maintenance-brand": "vitest run tests/maintenance-page-brand.test.ts",
     "test:e2e": "playwright test",
     "check": "npm run test && npm run build",
     "feed:govintel": "node scripts/govintel-discovery.mjs"
