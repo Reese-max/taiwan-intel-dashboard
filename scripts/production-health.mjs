@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { DEFAULT_THRESHOLDS } from "./audit-source-freshness.mjs";
 import { EXPECTED_REPO, githubRequest } from "./dispatch-next-refresh.mjs";
+import { DEFAULT_MAX_DATA_AGE_HOURS } from "./govintel-discovery.mjs";
 import { isMainModule } from "./lib/is-main.mjs";
 
 export const SITE = "https://taiwan-intel-dashboard.pages.dev";
@@ -57,6 +58,28 @@ export function evaluateGovintelFeed(feed, now = Date.now()) {
   }
   if (feed.stale === true) {
     warnings.push(`警政新聞 feed 標示 stale（operating_state=${feed.operating_state ?? "未知"}），對方會自動隱藏`);
+  }
+  // 狀態欄位一致性：對方網站依 status/stale 決定自動隱藏，標成「正常」但資料矛盾或過舊要報警。
+  if (feed.status !== "ok" && feed.status !== "stale") {
+    failures.push(`警政新聞 feed status 無效（${JSON.stringify(feed.status ?? null)}）`);
+  } else {
+    if ((feed.status === "stale") !== (feed.stale === true)) {
+      failures.push(`警政新聞 feed status=${feed.status} 與 stale=${String(feed.stale)} 不一致`);
+    }
+    if (feed.status === "ok" && Array.isArray(feed.items) && feed.items.length === 0) {
+      failures.push("警政新聞 feed 沒有任何新聞卻標成正常");
+    }
+    if (feed.status === "ok") {
+      const newestMs = Date.parse(feed.newest_observed_at);
+      if (!Number.isFinite(newestMs)) {
+        failures.push("警政新聞 feed 標成正常但 newest_observed_at 無效");
+      } else {
+        const generatedMs = Date.parse(feed.generated_at);
+        if (Number.isFinite(generatedMs) && generatedMs - newestMs > DEFAULT_MAX_DATA_AGE_HOURS * 3600e3) {
+          failures.push(`警政新聞 feed 標成正常但最新資料距產生時已 ${((generatedMs - newestMs) / 3600e3).toFixed(1)} 小時（上限 ${DEFAULT_MAX_DATA_AGE_HOURS} 小時）`);
+        }
+      }
+    }
   }
   return { failures, warnings };
 }

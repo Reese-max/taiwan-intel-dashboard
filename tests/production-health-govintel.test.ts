@@ -7,7 +7,9 @@ const NOW = Date.parse("2026-11-26T03:00:00.000Z");
 const feed = (over: Record<string, unknown> = {}) => ({
   schema_version: 1,
   generated_at: "2026-11-26T02:40:00.000Z",
+  newest_observed_at: "2026-11-26T02:30:00.000Z",
   operating_state: "ACTIVE",
+  status: "ok",
   stale: false,
   items: [
     {
@@ -63,7 +65,7 @@ describe("govintel feed", () => {
   });
 
   it("stale 只列警告並帶出 operating_state", () => {
-    const r = evaluateGovintelFeed(feed({ stale: true, operating_state: "PAUSED" }), NOW);
+    const r = evaluateGovintelFeed(feed({ stale: true, status: "stale", operating_state: "PAUSED" }), NOW);
     expect(r.failures).toHaveLength(0);
     expect(r.warnings).toHaveLength(1);
     expect(r.warnings[0]).toMatch(/stale/);
@@ -76,5 +78,39 @@ describe("govintel feed", () => {
     expect(missing.failures.join()).toMatch(/警政新聞 feed/);
     expect(evaluateProductionHealth({ ...healthy, govintelFeed: feed() }).ok).toBe(true);
     expect(evaluateProductionHealth(healthy).ok).toBe(true);
+  });
+});
+
+describe("govintel feed status consistency", () => {
+  it("status 缺失或不是 ok/stale 算失敗", () => {
+    expect(evaluateGovintelFeed(feed({ status: undefined }), NOW).failures.join()).toMatch(/status 無效/);
+    expect(evaluateGovintelFeed(feed({ status: "garbage" }), NOW).failures.join()).toMatch(/status 無效/);
+  });
+
+  it("status 與 stale 旗標矛盾算失敗", () => {
+    expect(evaluateGovintelFeed(feed({ status: "ok", stale: true }), NOW).failures.join()).toMatch(/不一致/);
+    expect(evaluateGovintelFeed(feed({ status: "stale", stale: false }), NOW).failures.join()).toMatch(/不一致/);
+  });
+
+  it("標成正常但沒有任何新聞算失敗", () => {
+    expect(evaluateGovintelFeed(feed({ items: [] }), NOW).failures.join()).toMatch(/沒有任何新聞卻標成正常/);
+  });
+
+  it("標成正常但最新資料超過上限算失敗，時限內放行", () => {
+    const tooOld = evaluateGovintelFeed(feed({ newest_observed_at: "2026-11-25T23:00:00.000Z" }), NOW);
+    expect(tooOld.failures.join()).toMatch(/最新資料/);
+    expect(tooOld.failures.join()).toContain("3.7 小時");
+    expect(evaluateGovintelFeed(feed({ newest_observed_at: "2026-11-25T23:41:00.000Z" }), NOW).failures).toHaveLength(0);
+    expect(evaluateGovintelFeed(feed({ newest_observed_at: null }), NOW).failures.join()).toMatch(/newest_observed_at 無效/);
+  });
+
+  it("stale 且旗標一致時不新增失敗，只有原有警告", () => {
+    const r = evaluateGovintelFeed(feed({ status: "stale", stale: true, items: [], newest_observed_at: null }), NOW);
+    expect(r.failures).toHaveLength(0);
+    expect(r.warnings).toHaveLength(1);
+  });
+
+  it("evaluateProductionHealth 把 status 矛盾列為失敗", () => {
+    expect(evaluateProductionHealth({ ...healthy, govintelFeed: feed({ status: "ok", stale: true }) }).ok).toBe(false);
   });
 });
