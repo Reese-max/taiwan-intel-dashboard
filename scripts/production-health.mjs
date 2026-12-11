@@ -95,7 +95,7 @@ export function evaluateUnifiedEntry(statuses) {
   for (const path of UNIFIED_PROBE_PATHS) {
     const status = statuses[path];
     if (status === 200) continue;
-    const label = typeof status !== "number" || !Number.isFinite(status) || status === 0 ? "連線失敗" : `HTTP ${status}`;
+    const label = typeof status !== "number" || status === 0 ? "連線失敗" : `HTTP ${status}`;
     failures.push(`統一入口 ${UNIFIED_SITE}${path} 回 ${label}（應為 200）`);
   }
   return { failures, warnings };
