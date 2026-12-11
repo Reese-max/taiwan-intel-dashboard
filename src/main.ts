@@ -555,7 +555,7 @@ function renderTopClustersIfChanged(net: NetworkIndex, scope: Scope): void {
   lastTopClustersScope = scope;
   lastTopClustersSummary = summary;
   renderTopClusters(document.getElementById("topclusters")!, net.clusters(), clusterSummariesForScope(summary, scope, net.generatedAt ?? "", net.clusters()), 3,
-    { netState: net.state, netError: net.error });
+    { netState: net.state, netError: net.error, officialLinks: scope === "domestic" });
 }
 
 function isScope(v: string | null): v is Scope {
