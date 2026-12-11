@@ -201,6 +201,11 @@ const dashboardHtml = `<!doctype html>
       name="description"
       content="警察工作知識查詢｜新聞：彙整警政、治安與公共安全新聞及官方公告，提供地圖、時間軸與資料源健康檢查。"
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="警察工作知識查詢" />
+    <meta property="og:title" content="警察工作知識查詢｜新聞" />
+    <meta property="og:description" content="警察工作知識查詢｜新聞：彙整警政、治安與公共安全新聞及官方公告，提供地圖、時間軸與資料源健康檢查。" />
+    <meta property="og:locale" content="zh_TW" />
     <title>警察工作知識查詢｜新聞</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
