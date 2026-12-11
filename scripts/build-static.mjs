@@ -231,7 +231,7 @@ writeFileSync(`${OUT}/classic.html`, dashboardHtml);
 // 頂層 404 會停用 Cloudflare Pages 的 SPA fallback，讓已移除路由真正回傳 404。
 writeFileSync(
   `${OUT}/404.html`,
-  '<!doctype html><html lang="zh-Hant"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>找不到頁面</title><body><main><h1>404</h1><p>找不到此頁面。</p><a href="/">返回儀表板</a></main></body></html>\n',
+  '<!doctype html><html lang="zh-Hant"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>找不到頁面｜警察工作知識查詢｜新聞</title><body><main><h1>404</h1><p>找不到此頁面。</p><p><a href="/">返回首頁</a>｜<a href="https://reese-max.github.io/taichung-police-intel/">警察工作知識查詢</a></p></main></body></html>\n',
 );
 
 // Pages 進階模式沿用既有靜態檔複製流程，僅攔截搜尋端點。

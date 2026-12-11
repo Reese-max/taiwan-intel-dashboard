@@ -56,6 +56,7 @@
     "test:shared-nav": "vitest run tests/shared-nav.test.ts",
     "test:map-nav": "vitest run tests/shared-nav.test.ts",
     "test:maintenance-brand": "vitest run tests/maintenance-page-brand.test.ts",
+    "test:not-found-brand": "vitest run tests/not-found-page-brand.test.ts",
     "test:readme-brand": "vitest run tests/readme-brand.test.ts",
     "test:page-title": "vitest run tests/page-title.test.ts",
     "test:e2e": "playwright test",
