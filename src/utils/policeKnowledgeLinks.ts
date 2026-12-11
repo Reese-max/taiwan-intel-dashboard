@@ -110,3 +110,19 @@ export function readHashView(hash: unknown): "map" | undefined {
   const rest = hash.startsWith("#") ? hash.slice(1) : hash;
   return new URLSearchParams(rest).get("view") === "map" ? "map" : undefined;
 }
+
+/** 「地圖」連結指向目前同一頁時回 true，用來只切地圖、不重設篩選。 */
+export function isSamePageMapNavHref(href: unknown, currentHref: unknown): boolean {
+  if (typeof href !== "string" || !href) return false;
+  if (typeof currentHref !== "string" || !currentHref) return false;
+  try {
+    const target = new URL(href, currentHref);
+    const current = new URL(currentHref);
+    if (target.origin !== current.origin) return false;
+    const normalize = (pathname: string) => (pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname);
+    if (normalize(target.pathname) !== normalize(current.pathname)) return false;
+    return readHashView(target.hash) === "map";
+  } catch {
+    return false;
+  }
+}

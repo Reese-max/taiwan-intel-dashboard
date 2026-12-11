@@ -32,7 +32,7 @@ import { corroborationOf } from "./utils/corroboration";
 import { collapseSameIncident } from "./utils/collapse";
 import { stalenessNotice } from "./utils/staleness";
 import { loadManifest, createManifestLoader, scopeDataVersion, type CohortManifest } from "./data/manifest";
-import { policeKnowledgeHomeLinkHtml, readHashQuery, readHashView, searchOfficialLinkHtml, sharedNavHtml } from "./utils/policeKnowledgeLinks";
+import { isSamePageMapNavHref, policeKnowledgeHomeLinkHtml, readHashQuery, readHashView, searchOfficialLinkHtml, sharedNavHtml } from "./utils/policeKnowledgeLinks";
 
 const REFRESH_MS = 300000;
 const TIP_KEY = "taiwan-intel-link-tip-dismissed";
@@ -171,6 +171,16 @@ app.innerHTML = `
       <span>篩選</span> <span id="mobile-filter-count" class="mobile-filter-count" hidden></span>
     </button>
   </nav>`;
+
+// 同頁「地圖」連結只切地圖視圖、不改網址 hash，避免 hashchange 重建狀態清掉篩選。
+document.querySelector<HTMLElement>(".shared-nav")?.addEventListener("click", (ev) => {
+  const link = (ev.target as Element | null)?.closest?.("a");
+  if (!link) return;
+  if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+  if (!isSamePageMapNavHref(link.getAttribute("href"), location.href)) return;
+  ev.preventDefault();
+  showMapFromNav();
+});
 
 const mobileMedia = window.matchMedia(MOBILE_LAYOUT_QUERY);
 const updateExternalNews = createExternalNews(document.getElementById("external-news")!, focusEvent);
