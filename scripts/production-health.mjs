@@ -1,4 +1,4 @@
-// 正式站巡檢：資料新鮮度、每日重建不變量、官方來源停更、站外搜尋、轉發密鑰、警政新聞 feed、LLM 複核。
+// 正式站巡檢：資料新鮮度、每日重建不變量、官方來源停更、站外搜尋、轉發密鑰、警政新聞 feed、統一入口、LLM 複核。
 // 有失敗就以非零結束碼結束，由 workflow 的 notify job 發通知；警告只寫進 job summary。
 import { setTimeout as sleep } from "node:timers/promises";
 import { appendFileSync, readFileSync } from "node:fs";
@@ -12,6 +12,8 @@ import { isMainModule } from "./lib/is-main.mjs";
 export const SITE = "https://taiwan-intel-dashboard.pages.dev";
 export const RELAY = "https://video-mcp-a1.tail930e77.ts.net/gnews";
 export const GOVINTEL_FEED_PATH = "/data/govintel-discovery.json";
+export const UNIFIED_SITE = "https://police-knowledge.pages.dev";
+export const UNIFIED_PROBE_PATHS = ["/news", "/data/govintel-discovery.json"];
 const MAX_AGE_MINUTES = 120; // 75 分鐘內由 refresh-watchdog 補觸發；這裡只抓真正停擺
 const DAILY_MAX_HOURS = 34; // 補跑最晚 20:30Z 才派出、再約 30 分鐘跑完，真實間隔可達約 32 小時；超過 34 代表 cron 與補跑都沒發生
 const DAILY_MARKER_DATASET = "tfda-noncompliant-food";
@@ -80,6 +82,21 @@ export function evaluateGovintelFeed(feed, now = Date.now()) {
         }
       }
     }
+  }
+  return { failures, warnings };
+}
+
+export function evaluateUnifiedEntry(statuses) {
+  const failures = [];
+  const warnings = [];
+  if (statuses === null || statuses === undefined || typeof statuses !== "object" || Array.isArray(statuses)) {
+    return { failures: ["統一入口巡檢結果讀不到"], warnings };
+  }
+  for (const path of UNIFIED_PROBE_PATHS) {
+    const status = statuses[path];
+    if (status === 200) continue;
+    const label = typeof status !== "number" || !Number.isFinite(status) || status === 0 ? "連線失敗" : `HTTP ${status}`;
+    failures.push(`統一入口 ${UNIFIED_SITE}${path} 回 ${label}（應為 200）`);
   }
   return { failures, warnings };
 }
@@ -161,7 +178,7 @@ export async function dispatchHealthCheck({
   return { action: "dispatch" };
 }
 
-export function evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages = [], govintelFeed, now = Date.now() }) {
+export function evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages = [], govintelFeed, unifiedStatuses, now = Date.now() }) {
   const failures = [];
   const warnings = [];
   // 比較用原始值（四捨五入只用於顯示），未來超過容忍度的時間戳視為異常（與 refresh-watchdog 相同 5 分鐘）。
@@ -188,6 +205,11 @@ export function evaluateProductionHealth({ provenance, searchUpstreams, relaySta
     failures.push(...feedResult.failures);
     warnings.push(...feedResult.warnings);
   }
+  if (unifiedStatuses !== undefined) {
+    const unifiedResult = evaluateUnifiedEntry(unifiedStatuses);
+    failures.push(...unifiedResult.failures);
+    warnings.push(...unifiedResult.warnings);
+  }
   const gate = provenance?.pipeline?.twnews?.llmGate || {};
   if (gate.failedBatches > 0 || gate.skippedBatches > 0) {
     warnings.push(`LLM 複核 failedBatches=${gate.failedBatches} skippedBatches=${gate.skippedBatches}（該批照規則保留）`);
@@ -213,7 +235,16 @@ async function main() {
     .then((r) => r.status).catch(() => 0);
   const knownOutages = parseKnownOutages(JSON.parse(readFileSync(KNOWN_OUTAGES_FILE, "utf8")));
   const govintelFeed = await fetchJson(`${SITE}${GOVINTEL_FEED_PATH}`).catch(() => null);
-  const result = evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages, govintelFeed });
+  const unifiedStatuses = {};
+  for (const path of UNIFIED_PROBE_PATHS) {
+    unifiedStatuses[path] = await fetch(`${UNIFIED_SITE}${path}`, { signal: AbortSignal.timeout(30_000) })
+      .then((response) => {
+        response.body?.cancel();
+        return response.status;
+      })
+      .catch(() => 0);
+  }
+  const result = evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages, govintelFeed, unifiedStatuses });
   const lines = [
     `## 正式站巡檢：${result.ok ? "正常" : "異常"}`,
     ...result.failures.map((f) => `- ❌ ${f}`),
