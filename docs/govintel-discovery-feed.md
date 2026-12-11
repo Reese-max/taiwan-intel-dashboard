@@ -41,8 +41,24 @@ Schema：`schemas/govintel-discovery.v1.schema.json`（`schema_version: 1`）。
   1. `operating_state`：operating-state 契約不是 `ACTIVE`，或契約缺失、無效。
   2. `no_items`：過濾後沒有任何項目留下。
   3. `data_too_old`：最新一筆項目的 `observed_at`（缺 `observed_at` 時用 `event_time`）比 `DISCOVERY_MAX_DATA_AGE_HOURS`（預設 3 小時）還舊；所有項目都沒有可解析的時間時也會標記此原因。
+  4. `news_fetch_failed`：`public/data/provenance.json` 記錄本輪 `pipeline.twnews.ok === false`（本輪新聞抓取失敗）時成立。
 - `newest_observed_at` 是該最新時間的 ISO8601 字串；沒有任何項目有可解析的時間時為 `null`。
 - Consumer（警察工作知識查詢）必須在 `status !== "ok"` 時自動隱藏此 feed；抓取失敗或回應不是 JSON 時，也必須視為隱藏。
+
+## 讀取端相容性（discovery_adapter.py）
+
+本 feed 只會**新增**欄位，不會移除或改名既有欄位。
+
+- v1 原始 envelope 欄位（11 個）：`schema_version`、`generated_at`、`operating_state`、`stale`、`operating_state_source`、`source_snapshot_hash`、`window`、`truncated`、`item_count`、`excluded_counts`、`items`。
+- 後續新增的 envelope 欄位：`status`、`stale_reasons`、`newest_observed_at`。
+- item 欄位固定落在讀取端的 item 白名單內，且永不包含 `summary`。`projectItem` 實際產出的 21 個欄位：`discovery_id`、`title`、`event_time`、`observed_at`、`region`、`lat`、`lng`、`location_precision`、`category`、`risk_level`、`entities`、`topic`、`source_url`、`publisher_name`、`authority`、`source_confidence`、`ingest_method`、`original_dataset_id`、`record_ref`、`original_source_identity`、`rights_status`。
+
+讀取端規則：
+
+1. 必須忽略不認識的 envelope 欄位（forward-compatible），不能因多出欄位而拒收整份 feed。
+2. 顯示／隱藏必須以 `status` 為準（`status !== "ok"` 即隱藏），不能只看 `stale` 或 `operating_state`——`operating_state` 為 `ACTIVE` 時 `stale` 仍可能是 `true`（例如 `no_items`、`data_too_old`、`news_fetch_failed`）。
+
+已知缺口：taichung-police-intel repo 的 `intel_v2/discovery_adapter.py` 目前會以字面錯誤 `feed has unsupported fields` 與 `stale does not match operating_state` 拒收整份 feed；該 repo 須放寬 `validate_feed`（接受上述 3 個新增欄位、不再要求 `stale === (operating_state !== "ACTIVE")`）。本 repo 不修改對方 repo。
 
 ## Consumer 規則（GovIntel 必讀）
 
