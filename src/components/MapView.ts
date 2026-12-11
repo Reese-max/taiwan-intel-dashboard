@@ -196,12 +196,19 @@ export function clusterPopupHtml(events: IntelEvent[]): string {
     })
     .join("");
 
-  const renderItem = (e: IntelEvent, isRemaining = false) => `<li>
+  const renderItem = (e: IntelEvent, isRemaining = false) => {
+    const officialUrl = e.scope === "domestic" ? officialDataSearchUrl(e.title) : null;
+    const officialLink = officialUrl
+      ? `<a class="map-cluster-action official-data-link" href="${esc(officialUrl)}" target="_blank" rel="noopener noreferrer" title="到警察工作知識查詢查議會質詢、答復、立法院議案與採購">查官方資料 ↗</a>`
+      : "";
+    return `<li>
     ${domestic ? "" : `<span class="map-cluster-risk risk-${esc(e.riskLevel)}">${esc(RISK_LABEL[e.riskLevel])}</span>`}
     <span class="${isRemaining ? "map-cluster-remaining-title" : "map-cluster-title"}" title="${esc(e.title)}">${esc(compactClusterTitle(e.title))}</span>
     <span class="map-cluster-meta">${esc(e.region)}｜${esc(e.category)}</span>
     <a class="map-cluster-action map-focus-btn" data-map-focus="${esc(e.id)}" href="${esc(eventFocusHash(e))}">查看</a>
+    ${officialLink}
   </li>`;
+  };
 
   const items = shown.map((e) => renderItem(e, false)).join("");
   const primaryAction = primary
