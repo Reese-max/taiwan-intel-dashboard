@@ -1,0 +1,1039 @@
+{
+  "days": {
+    "2026-09-15": {
+      "total": 6,
+      "byScope": {
+        "domestic": 0,
+        "international": 6
+      },
+      "byRisk": {
+        "low": 3,
+        "medium": 0,
+        "high": 3,
+        "critical": 0
+      },
+      "byCategory": {
+        "地緣政治": 6
+      }
+    },
+    "2026-09-24": {
+      "total": 1,
+      "byScope": {
+        "domestic": 0,
+        "international": 1
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 0,
+        "high": 1,
+        "critical": 0
+      },
+      "byCategory": {
+        "地緣政治": 1
+      }
+    },
+    "2026-09-29": {
+      "total": 2,
+      "byScope": {
+        "domestic": 0,
+        "international": 2
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 0,
+        "high": 1,
+        "critical": 1
+      },
+      "byCategory": {
+        "地緣政治": 2
+      }
+    },
+    "2026-09-30": {
+      "total": 1,
+      "byScope": {
+        "domestic": 0,
+        "international": 1
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 0,
+        "high": 1,
+        "critical": 0
+      },
+      "byCategory": {
+        "地緣政治": 1
+      }
+    },
+    "2026-10-02": {
+      "total": 1,
+      "byScope": {
+        "domestic": 0,
+        "international": 1
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 0,
+        "high": 1,
+        "critical": 0
+      },
+      "byCategory": {
+        "地緣政治": 1
+      }
+    },
+    "2026-10-11": {
+      "total": 1,
+      "byScope": {
+        "domestic": 0,
+        "international": 1
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 0,
+        "high": 1,
+        "critical": 0
+      },
+      "byCategory": {
+        "地緣政治": 1
+      }
+    },
+    "2026-10-12": {
+      "total": 1,
+      "byScope": {
+        "domestic": 0,
+        "international": 1
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 0,
+        "high": 0,
+        "critical": 1
+      },
+      "byCategory": {
+        "地緣政治": 1
+      }
+    },
+    "2026-10-14": {
+      "total": 1,
+      "byScope": {
+        "domestic": 0,
+        "international": 1
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 1,
+        "high": 0,
+        "critical": 0
+      },
+      "byCategory": {
+        "地緣政治": 1
+      }
+    },
+    "2026-10-20": {
+      "total": 2,
+      "byScope": {
+        "domestic": 0,
+        "international": 2
+      },
+      "byRisk": {
+        "low": 2,
+        "medium": 0,
+        "high": 0,
+        "critical": 0
+      },
+      "byCategory": {
+        "地緣政治": 2
+      }
+    },
+    "2026-10-22": {
+      "total": 2,
+      "byScope": {
+        "domestic": 0,
+        "international": 2
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 0,
+        "high": 1,
+        "critical": 1
+      },
+      "byCategory": {
+        "地緣政治": 2
+      }
+    },
+    "2026-10-28": {
+      "total": 1,
+      "byScope": {
+        "domestic": 0,
+        "international": 1
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 0,
+        "high": 0,
+        "critical": 1
+      },
+      "byCategory": {
+        "地緣政治": 1
+      }
+    },
+    "2026-10-29": {
+      "total": 1,
+      "byScope": {
+        "domestic": 1,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 1,
+        "high": 0,
+        "critical": 0
+      },
+      "byCategory": {
+        "災防": 1
+      }
+    },
+    "2026-10-30": {
+      "total": 2,
+      "byScope": {
+        "domestic": 1,
+        "international": 1
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 1,
+        "high": 1,
+        "critical": 0
+      },
+      "byCategory": {
+        "災防": 1,
+        "地緣政治": 1
+      }
+    },
+    "2026-11-01": {
+      "total": 1,
+      "byScope": {
+        "domestic": 1,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 0,
+        "high": 1,
+        "critical": 0
+      },
+      "byCategory": {
+        "災防": 1
+      }
+    },
+    "2026-11-03": {
+      "total": 2,
+      "byScope": {
+        "domestic": 1,
+        "international": 1
+      },
+      "byRisk": {
+        "low": 1,
+        "medium": 1,
+        "high": 0,
+        "critical": 0
+      },
+      "byCategory": {
+        "災防": 1,
+        "地緣政治": 1
+      }
+    },
+    "2026-11-06": {
+      "total": 2,
+      "byScope": {
+        "domestic": 2,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 2,
+        "high": 0,
+        "critical": 0
+      },
+      "byCategory": {
+        "災防": 2
+      }
+    },
+    "2026-11-07": {
+      "total": 1,
+      "byScope": {
+        "domestic": 1,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 0,
+        "high": 1,
+        "critical": 0
+      },
+      "byCategory": {
+        "協尋": 1
+      }
+    },
+    "2026-11-08": {
+      "total": 3,
+      "byScope": {
+        "domestic": 3,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 1,
+        "high": 2,
+        "critical": 0
+      },
+      "byCategory": {
+        "協尋": 3
+      }
+    },
+    "2026-11-09": {
+      "total": 3,
+      "byScope": {
+        "domestic": 3,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 2,
+        "high": 1,
+        "critical": 0
+      },
+      "byCategory": {
+        "災防": 1,
+        "協尋": 2
+      }
+    },
+    "2026-11-10": {
+      "total": 12,
+      "byScope": {
+        "domestic": 12,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 11,
+        "high": 1,
+        "critical": 0
+      },
+      "byCategory": {
+        "食安": 9,
+        "協尋": 3
+      }
+    },
+    "2026-11-11": {
+      "total": 4,
+      "byScope": {
+        "domestic": 4,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 4,
+        "high": 0,
+        "critical": 0
+      },
+      "byCategory": {
+        "協尋": 4
+      }
+    },
+    "2026-11-12": {
+      "total": 6,
+      "byScope": {
+        "domestic": 6,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 4,
+        "high": 2,
+        "critical": 0
+      },
+      "byCategory": {
+        "協尋": 6
+      }
+    },
+    "2026-11-13": {
+      "total": 2,
+      "byScope": {
+        "domestic": 2,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 1,
+        "high": 1,
+        "critical": 0
+      },
+      "byCategory": {
+        "協尋": 2
+      }
+    },
+    "2026-11-14": {
+      "total": 4,
+      "byScope": {
+        "domestic": 4,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 4,
+        "high": 0,
+        "critical": 0
+      },
+      "byCategory": {
+        "協尋": 4
+      }
+    },
+    "2026-11-15": {
+      "total": 3,
+      "byScope": {
+        "domestic": 3,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 2,
+        "high": 1,
+        "critical": 0
+      },
+      "byCategory": {
+        "協尋": 3
+      }
+    },
+    "2026-11-16": {
+      "total": 5,
+      "byScope": {
+        "domestic": 5,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 3,
+        "high": 2,
+        "critical": 0
+      },
+      "byCategory": {
+        "災防": 1,
+        "協尋": 4
+      }
+    },
+    "2026-11-17": {
+      "total": 14,
+      "byScope": {
+        "domestic": 14,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 14,
+        "high": 0,
+        "critical": 0
+      },
+      "byCategory": {
+        "食安": 9,
+        "協尋": 5
+      }
+    },
+    "2026-11-18": {
+      "total": 9,
+      "byScope": {
+        "domestic": 8,
+        "international": 1
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 7,
+        "high": 2,
+        "critical": 0
+      },
+      "byCategory": {
+        "協尋": 8,
+        "地緣政治": 1
+      }
+    },
+    "2026-11-19": {
+      "total": 7,
+      "byScope": {
+        "domestic": 7,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 4,
+        "high": 3,
+        "critical": 0
+      },
+      "byCategory": {
+        "協尋": 7
+      }
+    },
+    "2026-11-20": {
+      "total": 3,
+      "byScope": {
+        "domestic": 3,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 3,
+        "high": 0,
+        "critical": 0
+      },
+      "byCategory": {
+        "資安": 1,
+        "協尋": 2
+      }
+    },
+    "2026-11-21": {
+      "total": 7,
+      "byScope": {
+        "domestic": 7,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 5,
+        "high": 2,
+        "critical": 0
+      },
+      "byCategory": {
+        "協尋": 7
+      }
+    },
+    "2026-11-22": {
+      "total": 5,
+      "byScope": {
+        "domestic": 5,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 3,
+        "high": 2,
+        "critical": 0
+      },
+      "byCategory": {
+        "協尋": 5
+      }
+    },
+    "2026-11-23": {
+      "total": 8,
+      "byScope": {
+        "domestic": 6,
+        "international": 2
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 4,
+        "high": 4,
+        "critical": 0
+      },
+      "byCategory": {
+        "海事": 1,
+        "協尋": 5,
+        "地緣政治": 2
+      }
+    },
+    "2026-11-24": {
+      "total": 16,
+      "byScope": {
+        "domestic": 16,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 16,
+        "high": 0,
+        "critical": 0
+      },
+      "byCategory": {
+        "資安": 1,
+        "食安": 8,
+        "海事": 1,
+        "協尋": 6
+      }
+    },
+    "2026-11-25": {
+      "total": 3,
+      "byScope": {
+        "domestic": 3,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 1,
+        "high": 2,
+        "critical": 0
+      },
+      "byCategory": {
+        "災防": 1,
+        "協尋": 2
+      }
+    },
+    "2026-11-26": {
+      "total": 10,
+      "byScope": {
+        "domestic": 10,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 6,
+        "high": 4,
+        "critical": 0
+      },
+      "byCategory": {
+        "資安": 3,
+        "協尋": 7
+      }
+    },
+    "2026-11-27": {
+      "total": 24,
+      "byScope": {
+        "domestic": 18,
+        "international": 6
+      },
+      "byRisk": {
+        "low": 5,
+        "medium": 14,
+        "high": 5,
+        "critical": 0
+      },
+      "byCategory": {
+        "資安": 3,
+        "海事": 1,
+        "協尋": 14,
+        "地緣政治": 6
+      }
+    },
+    "2026-11-28": {
+      "total": 7,
+      "byScope": {
+        "domestic": 7,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 1,
+        "medium": 6,
+        "high": 1,
+        "critical": 0
+      },
+      "byCategory": {
+        "衛生": 1,
+        "協尋": 7
+      }
+    },
+    "2026-11-29": {
+      "total": 6,
+      "byScope": {
+        "domestic": 6,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 3,
+        "high": 3,
+        "critical": 0
+      },
+      "byCategory": {
+        "協尋": 6
+      }
+    },
+    "2026-11-30": {
+      "total": 13,
+      "byScope": {
+        "domestic": 13,
+        "international": 0
+      },
+      "byRisk": {
+        "low": 0,
+        "medium": 12,
+        "high": 2,
+        "critical": 0
+      },
+      "byCategory": {
+        "資安": 1,
+        "反詐": 1,
+        "海事": 2,
+        "協尋": 9
+      }
+    },
+    "2026-12-01": {
+      "total": 21,
+      "byScope": {
+        "domestic": 20,
+        "international": 1
+      },
+      "byRisk": {
+        "low": 2,
+        "medium": 16,
+        "high": 3,
+        "critical": 0
+      },
+      "byCategory": {
+        "國防": 1,
+        "食安": 8,
+        "協尋": 11,
+        "地緣政治": 1
+      }
+    },
+    "2026-12-02": {
+      "total": 1522,
+      "byScope": {
+        "domestic": 1285,
+        "international": 237
+      },
+      "byRisk": {
+        "low": 493,
+        "medium": 550,
+        "high": 478,
+        "critical": 1
+      },
+      "byCategory": {
+        "治安": 814,
+        "反詐": 125,
+        "災防": 205,
+        "交通": 78,
+        "食安": 9,
+        "資安": 110,
+        "協尋": 60,
+        "環境": 1,
+        "衛生": 1,
+        "國防": 1,
+        "地緣政治": 10,
+        "災害": 66,
+        "金融": 19,
+        "其他": 24
+      }
+    },
+    "2026-12-03": {
+      "total": 2576,
+      "byScope": {
+        "domestic": 2109,
+        "international": 482
+      },
+      "byRisk": {
+        "low": 848,
+        "medium": 1005,
+        "high": 714,
+        "critical": 12
+      },
+      "byCategory": {
+        "治安": 1531,
+        "災防": 144,
+        "反詐": 262,
+        "交通": 104,
+        "食安": 24,
+        "資安": 201,
+        "協尋": 53,
+        "環境": 3,
+        "衛生": 1,
+        "國防": 1,
+        "海事": 1,
+        "地緣政治": 46,
+        "災害": 98,
+        "金融": 55,
+        "其他": 70
+      }
+    },
+    "2026-12-04": {
+      "total": 2608,
+      "byScope": {
+        "domestic": 1754,
+        "international": 875
+      },
+      "byRisk": {
+        "low": 1053,
+        "medium": 915,
+        "high": 629,
+        "critical": 11
+      },
+      "byCategory": {
+        "反詐": 235,
+        "資安": 269,
+        "災防": 51,
+        "治安": 1326,
+        "交通": 152,
+        "食安": 16,
+        "協尋": 58,
+        "衛生": 1,
+        "國防": 1,
+        "海事": 1,
+        "災害": 106,
+        "地緣政治": 121,
+        "金融": 160,
+        "其他": 142
+      }
+    },
+    "2026-12-05": {
+      "total": 1839,
+      "byScope": {
+        "domestic": 1310,
+        "international": 584
+      },
+      "byRisk": {
+        "low": 752,
+        "medium": 653,
+        "high": 414,
+        "critical": 25
+      },
+      "byCategory": {
+        "治安": 776,
+        "交通": 196,
+        "反詐": 159,
+        "災防": 92,
+        "資安": 193,
+        "食安": 7,
+        "協尋": 51,
+        "環境": 1,
+        "國防": 1,
+        "地緣政治": 113,
+        "金融": 127,
+        "災害": 70,
+        "其他": 111,
+        "衛生": 1
+      }
+    },
+    "2026-12-06": {
+      "total": 1383,
+      "byScope": {
+        "domestic": 1067,
+        "international": 401
+      },
+      "byRisk": {
+        "low": 620,
+        "medium": 456,
+        "high": 292,
+        "critical": 19
+      },
+      "byCategory": {
+        "資安": 123,
+        "反詐": 94,
+        "治安": 687,
+        "協尋": 96,
+        "交通": 117,
+        "災防": 86,
+        "環境": 1,
+        "食安": 4,
+        "衛生": 1,
+        "國防": 1,
+        "海事": 1,
+        "地緣政治": 94,
+        "災害": 48,
+        "其他": 76,
+        "金融": 40,
+        "警政政策": 1
+      }
+    },
+    "2026-12-07": {
+      "total": 2512,
+      "byScope": {
+        "domestic": 1495,
+        "international": 1214
+      },
+      "byRisk": {
+        "low": 1289,
+        "medium": 794,
+        "high": 466,
+        "critical": 3
+      },
+      "byCategory": {
+        "資安": 393,
+        "治安": 996,
+        "交通": 127,
+        "災防": 119,
+        "食安": 18,
+        "反詐": 124,
+        "協尋": 80,
+        "衛生": 7,
+        "環境": 2,
+        "國防": 1,
+        "地緣政治": 203,
+        "金融": 301,
+        "其他": 222,
+        "災害": 95,
+        "資安政策": 3,
+        "警政政策": 1
+      }
+    },
+    "2026-12-08": {
+      "total": 2893,
+      "byScope": {
+        "domestic": 1680,
+        "international": 1435
+      },
+      "byRisk": {
+        "low": 1481,
+        "medium": 970,
+        "high": 457,
+        "critical": 13
+      },
+      "byCategory": {
+        "災防": 102,
+        "協尋": 48,
+        "反詐": 284,
+        "治安": 1057,
+        "其他": 313,
+        "金融": 356,
+        "資安": 431,
+        "災害": 100,
+        "地緣政治": 216,
+        "交通": 158,
+        "國防": 1,
+        "食安": 23,
+        "衛生": 3,
+        "環境": 4,
+        "海事": 1,
+        "資安政策": 1
+      }
+    },
+    "2026-12-09": {
+      "total": 3174,
+      "byScope": {
+        "domestic": 1885,
+        "international": 1499
+      },
+      "byRisk": {
+        "low": 1568,
+        "medium": 1162,
+        "high": 452,
+        "critical": 19
+      },
+      "byCategory": {
+        "災防": 136,
+        "治安": 1158,
+        "反詐": 372,
+        "地緣政治": 244,
+        "其他": 304,
+        "金融": 352,
+        "災害": 97,
+        "資安": 412,
+        "交通": 178,
+        "協尋": 62,
+        "環境": 5,
+        "國防": 1,
+        "食安": 15,
+        "警政政策": 4,
+        "資安政策": 1
+      }
+    },
+    "2026-12-10": {
+      "total": 2992,
+      "byScope": {
+        "domestic": 1661,
+        "international": 1488
+      },
+      "byRisk": {
+        "low": 1530,
+        "medium": 1052,
+        "high": 407,
+        "critical": 28
+      },
+      "byCategory": {
+        "資安": 390,
+        "反詐": 196,
+        "治安": 1109,
+        "其他": 295,
+        "災害": 110,
+        "金融": 351,
+        "災防": 86,
+        "協尋": 70,
+        "地緣政治": 283,
+        "交通": 196,
+        "海事": 2,
+        "食安": 24,
+        "國防": 1,
+        "環境": 2,
+        "衛生": 1,
+        "資安政策": 2,
+        "警政政策": 5
+      }
+    },
+    "2026-12-11": {
+      "total": 2681,
+      "byScope": {
+        "domestic": 1508,
+        "international": 1306
+      },
+      "byRisk": {
+        "low": 1395,
+        "medium": 917,
+        "high": 381,
+        "critical": 14
+      },
+      "byCategory": {
+        "治安": 1064,
+        "反詐": 140,
+        "交通": 119,
+        "協尋": 78,
+        "災防": 57,
+        "地緣政治": 226,
+        "金融": 303,
+        "災害": 89,
+        "其他": 257,
+        "資安": 414,
+        "食安": 18,
+        "國防": 1,
+        "警政政策": 3,
+        "資安政策": 1,
+        "衛生": 1,
+        "海事": 1,
+        "環境": 1
+      }
+    },
+    "2026-12-12": {
+      "total": 1794,
+      "byScope": {
+        "domestic": 887,
+        "international": 933
+      },
+      "byRisk": {
+        "low": 886,
+        "medium": 542,
+        "high": 336,
+        "critical": 46
+      },
+      "byCategory": {
+        "反詐": 68,
+        "治安": 587,
+        "交通": 141,
+        "地緣政治": 193,
+        "資安": 242,
+        "金融": 196,
+        "災害": 86,
+        "其他": 174,
+        "災防": 84,
+        "協尋": 31,
+        "食安": 14,
+        "國防": 1
+      }
+    },
+    "2026-12-13": {
+      "total": 55,
+      "byScope": {
+        "domestic": 9,
+        "international": 46
+      },
+      "byRisk": {
+        "low": 39,
+        "medium": 12,
+        "high": 1,
+        "critical": 3
+      },
+      "byCategory": {
+        "災防": 3,
+        "治安": 11,
+        "反詐": 2,
+        "災害": 4,
+        "地緣政治": 7,
+        "其他": 12,
+        "金融": 8,
+        "資安": 8
+      }
+    }
+  }
+}

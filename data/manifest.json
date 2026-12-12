@@ -1,0 +1,47 @@
+{
+  "manifestVersion": 1,
+  "snapshotId": "cohort-20261212-c990cfba",
+  "generatedAt": "2026-12-12T16:26:59.587Z",
+  "rulesVersion": "correlate-v1",
+  "scopes": {
+    "domestic": {
+      "events": "domestic.json",
+      "map": "domestic.json",
+      "network": "network.json",
+      "eventCount": 7794,
+      "sha256": "d721c593950e9f3adbec6e5cdbcc16989922f5c46a6267e448cda19f05a2608b"
+    },
+    "international": {
+      "events": "international.json",
+      "map": "international.json",
+      "network": "network.json",
+      "eventCount": 3200,
+      "sha256": "7ed045454e0c0ecf0594bcdd5804f027c57bbb128b2a8e6bedd19c331ea4bd7e"
+    }
+  },
+  "files": {
+    "domestic.json": {
+      "path": "domestic.json",
+      "sha256": "d721c593950e9f3adbec6e5cdbcc16989922f5c46a6267e448cda19f05a2608b",
+      "bytes": 14461131,
+      "count": 7794
+    },
+    "international.json": {
+      "path": "international.json",
+      "sha256": "7ed045454e0c0ecf0594bcdd5804f027c57bbb128b2a8e6bedd19c331ea4bd7e",
+      "bytes": 4761917,
+      "count": 3200
+    },
+    "network.json": {
+      "path": "network.json",
+      "sha256": "e2cdc941abea99a8a67d5ef5397a1ecf06d06302ab33f93d6df351ccef693dee",
+      "bytes": 15565429,
+      "snapshotId": "cohort-20261212-c990cfba"
+    },
+    "summary.json": {
+      "path": "summary.json",
+      "sha256": "2e4dd3cd5669bae7fb8edf47dc09293f30402e7d01ce91528d310c5df97ba716",
+      "bytes": 18167
+    }
+  }
+}
