@@ -64,6 +64,7 @@
     "test:maintenance-brand": "vitest run tests/maintenance-page-brand.test.ts",
     "test:server-brand": "vitest run tests/server-brand.test.ts",
     "test:not-found-brand": "vitest run tests/not-found-page-brand.test.ts",
+    "test:not-found-unified": "vitest run tests/not-found-page-unified-host.test.ts",
     "test:readme-brand": "vitest run tests/readme-brand.test.ts",
     "test:page-title": "vitest run tests/page-title.test.ts",
     "test:e2e": "playwright test",
