@@ -105,7 +105,7 @@ describe("govintel feed status consistency", () => {
   });
 
   it("stale 且旗標一致時不新增失敗，只有原有警告", () => {
-    const r = evaluateGovintelFeed(feed({ status: "stale", stale: true, items: [], newest_observed_at: null }), NOW);
+    const r = evaluateGovintelFeed(feed({ status: "stale", stale: true, newest_observed_at: null }), NOW);
     expect(r.failures).toHaveLength(0);
     expect(r.warnings).toHaveLength(1);
   });

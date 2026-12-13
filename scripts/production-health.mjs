@@ -25,6 +25,7 @@ const SOURCE_OUTAGE_MIN_HOURS = 6;
 export const KNOWN_OUTAGES_FILE = resolve(dirname(fileURLToPath(import.meta.url)), "../ops/known-source-outages.json");
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const GOVINTEL_FORBIDDEN_ITEM_KEYS = ["summary", "excerpt", "content", "full_text", "image", "image_url"];
+export const GOVINTEL_MAX_CONTENT_AGE_HOURS = 6;
 
 export function evaluateGovintelFeed(feed, now = Date.now()) {
   const failures = [];
@@ -81,6 +82,15 @@ export function evaluateGovintelFeed(feed, now = Date.now()) {
           failures.push(`警政新聞 feed 標成正常但最新資料距產生時已 ${((generatedMs - newestMs) / 3600e3).toFixed(1)} 小時（上限 ${DEFAULT_MAX_DATA_AGE_HOURS} 小時）`);
         }
       }
+    }
+  }
+  if (Array.isArray(feed.items) && feed.items.length === 0) {
+    failures.push("警政新聞 feed 沒有任何新聞（對方會隱藏整個新聞區）");
+  }
+  if (typeof feed.newest_observed_at === "string") {
+    const contentAgeMs = now - Date.parse(feed.newest_observed_at);
+    if (Number.isFinite(contentAgeMs) && contentAgeMs > GOVINTEL_MAX_CONTENT_AGE_HOURS * 3600e3) {
+      failures.push(`警政新聞 feed 已 ${(contentAgeMs / 3600e3).toFixed(1)} 小時沒有新內容（上限 ${GOVINTEL_MAX_CONTENT_AGE_HOURS} 小時）`);
     }
   }
   return { failures, warnings };
