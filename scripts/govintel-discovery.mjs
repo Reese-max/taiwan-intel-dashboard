@@ -148,11 +148,15 @@ export function projectItem(item) {
 }
 
 // ---------------------------------------------------------------------------
-// dedupe winner：同一 original_source_identity 多筆時，優先 official、其次非聚合，
-// 再平手取較小 discovery_id —— 與輸入順序無關，重跑可重播。
+// dedupe winner：同一 original_source_identity 多筆時，優先可顯示（有標題與連結）、
+// 其次 official、再非聚合，再平手取較小 discovery_id —— 與輸入順序無關，重跑可重播。
 // ---------------------------------------------------------------------------
+function isDisplayable(item) {
+  return typeof item.title === "string" && item.title.trim() !== "" && typeof item.source_url === "string" && item.source_url !== "";
+}
+
 function dedupeScore(item) {
-  return (item.authority === "official" ? 2 : 0) + (item.ingest_method?.includes("google-news") ? 0 : 1);
+  return (isDisplayable(item) ? 4 : 0) + (item.authority === "official" ? 2 : 0) + (item.ingest_method?.includes("google-news") ? 0 : 1);
 }
 
 function preferCandidate(a, b) {
@@ -233,7 +237,19 @@ export function buildDiscoveryFeed({
     }
     byIdentity.set(dedupeKey, item);
   }
-  const projected = [...byIdentity.values()];
+  // 只發布下游能顯示的項目：標題須為非空字串、source_url 須為 http(s) 連結。
+  // 無標題 → malformed；有標題但無連結 → no_source_identity。
+  const projected = [...byIdentity.values()].filter((it) => {
+    if (typeof it.title !== "string" || it.title.trim() === "") {
+      excluded.malformed += 1;
+      return false;
+    }
+    if (typeof it.source_url !== "string") {
+      excluded.no_source_identity += 1;
+      return false;
+    }
+    return true;
+  });
 
   // 資料新鮮度：取各 item 的 observed_at（缺時 fallback event_time）最大值；
   // 兩者皆無法解析的 item 略過，全部無效時 newestMs 保持 null。
