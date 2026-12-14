@@ -51,6 +51,7 @@
     "test:govintel-cors": "vitest run tests/production-health-govintel-cors.test.ts",
     "test:govintel-policy": "vitest run tests/govintel-policy-categories.test.ts",
     "test:govintel-doc": "vitest run tests/govintel-discovery-doc.test.ts",
+    "test:govintel-doc-generator-failed": "vitest run tests/govintel-doc-generator-failed.test.ts",
     "test:govintel-schema": "vitest run tests/govintel-schema-no-summary.test.ts",
     "test:govintel-health": "vitest run tests/production-health-govintel.test.ts",
     "test:govintel-freshness": "vitest run tests/production-health-govintel-freshness.test.ts",

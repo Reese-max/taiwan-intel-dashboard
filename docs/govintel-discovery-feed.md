@@ -42,6 +42,7 @@ Schema：`schemas/govintel-discovery.v1.schema.json`（`schema_version: 1`）。
   2. `no_items`：過濾後沒有任何項目留下。
   3. `data_too_old`：最新一筆項目的 `observed_at`（缺 `observed_at` 時用 `event_time`）比 `DISCOVERY_MAX_DATA_AGE_HOURS`（預設 3 小時）還舊；所有項目都沒有可解析的時間時也會標記此原因。
   4. `news_fetch_failed`：`public/data/provenance.json` 記錄本輪 `pipeline.twnews.ok === false`（本輪新聞抓取失敗）時成立。
+  5. `generator_failed`：網站建置過程中 feed 產生器失敗時，`scripts/build-site.mjs` 沿用上一版 feed，將其 `status` 設為 `"stale"`、`stale` 設為 `true`，並把 `generator_failed` 附加到 `stale_reasons` 末端；`generated_at` 與 `items` 維持上一版 feed 的內容，若沒有上一版 feed 則不發布 feed 檔。
 - `newest_observed_at` 是該最新時間的 ISO8601 字串；沒有任何項目有可解析的時間時為 `null`。
 - Consumer（警察工作知識查詢）必須在 `status !== "ok"` 時自動隱藏此 feed；抓取失敗或回應不是 JSON 時，也必須視為隱藏。
 
@@ -56,7 +57,7 @@ Schema：`schemas/govintel-discovery.v1.schema.json`（`schema_version: 1`）。
 讀取端規則：
 
 1. 必須忽略不認識的 envelope 欄位（forward-compatible），不能因多出欄位而拒收整份 feed。
-2. 顯示／隱藏必須以 `status` 為準（`status !== "ok"` 即隱藏），不能只看 `stale` 或 `operating_state`——`operating_state` 為 `ACTIVE` 時 `stale` 仍可能是 `true`（例如 `no_items`、`data_too_old`、`news_fetch_failed`）。
+2. 顯示／隱藏必須以 `status` 為準（`status !== "ok"` 即隱藏），不能只看 `stale` 或 `operating_state`——`operating_state` 為 `ACTIVE` 時 `stale` 仍可能是 `true`（例如 `no_items`、`data_too_old`、`news_fetch_failed`、`generator_failed`）。
 
 已知缺口：taichung-police-intel repo 的 `intel_v2/discovery_adapter.py` 目前會以字面錯誤 `feed has unsupported fields` 與 `stale does not match operating_state` 拒收整份 feed；該 repo 須放寬 `validate_feed`（接受上述 3 個新增欄位、不再要求 `stale === (operating_state !== "ACTIVE")`）。本 repo 不修改對方 repo。
 
@@ -103,7 +104,7 @@ Schema：`schemas/govintel-discovery.v1.schema.json`（`schema_version: 1`）。
 ## 不變更既有 pipeline
 
 此 feed 是獨立產出物；`fetch-live.mjs`、UI、`domestic.json` 行為不變。
-網站建置（`scripts/build-site.mjs`）會在 `build-network` 後、`build-static` 前產生 feed，讓每次資料更新發布至 https://taiwan-intel-dashboard.pages.dev/data/govintel-discovery.json。產生失敗時只記錄警告，不會阻擋網站部署。此變更須依 `docs/operations/release-gate.md` 經 owner 核准程式碼版本後才會正式上線。
+網站建置（`scripts/build-site.mjs`）會在 `build-network` 後、`build-static` 前產生 feed，讓每次資料更新發布至 https://taiwan-intel-dashboard.pages.dev/data/govintel-discovery.json。產生失敗時不會阻擋網站部署，但會沿用上一版 feed 並將其標記為 `status: "stale"`、在 `stale_reasons` 末端附加 `generator_failed`，使讀取端依 `status` 隱藏該 feed。此變更須依 `docs/operations/release-gate.md` 經 owner 核准程式碼版本後才會正式上線。
 
 ## 跨站讀取（CORS）
 
