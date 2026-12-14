@@ -37,8 +37,8 @@
     },
     "stale_reasons": {
       "type": "array",
-      "items": { "type": "string", "enum": ["operating_state", "no_items", "data_too_old", "news_fetch_failed"] },
-      "description": "stale 的原因列表（固定順序：operating_state、no_items、data_too_old、news_fetch_failed）；status 為 ok 時為空陣列。"
+      "items": { "type": "string", "enum": ["operating_state", "no_items", "data_too_old", "generator_failed", "news_fetch_failed"] },
+      "description": "stale 的原因列表（固定順序：operating_state、no_items、data_too_old、generator_failed；既有 news_fetch_failed 依產生器規則附加）；generator_failed 由 build-site.mjs 在本輪產生失敗且沿用上一版 feed 時加入；status 為 ok 時為空陣列。"
     },
     "newest_observed_at": {
       "type": ["string", "null"],
