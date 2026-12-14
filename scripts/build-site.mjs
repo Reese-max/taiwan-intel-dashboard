@@ -65,7 +65,9 @@ export function buildSite({ root = ROOT, prepareOptions, spawn = spawnSync, log 
         ...(buildCwd ? { cwd: buildCwd } : {}),
       });
       if (OPTIONAL_STEPS.has(step) && (result.error || result.status !== 0)) {
-        log(`警告：govintel-discovery 產生失敗（${result.error?.message ?? `exit ${result.status}`}），網站照常建置，本輪不更新警政新聞 feed`);
+        const markedStale = markGovintelFeedGeneratorFailed(prepared.dataDir);
+        const staleNote = markedStale ? "，已將上一版 feed 標為 stale（generator_failed）" : "";
+        log(`警告：govintel-discovery 產生失敗（${result.error?.message ?? `exit ${result.status}`}），網站照常建置，本輪不更新警政新聞 feed` + staleNote);
         continue;
       }
       if (result.error) throw result.error;
