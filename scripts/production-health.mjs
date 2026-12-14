@@ -1,4 +1,4 @@
-// 正式站巡檢：資料新鮮度、每日重建不變量、官方來源停更、站外搜尋、轉發密鑰、警政新聞 feed、統一入口、統一網址、LLM 複核。
+// 正式站巡檢：資料新鮮度、每日重建不變量、官方來源停更、站外搜尋、轉發密鑰、警政新聞 feed、統一入口、統一網址、LLM 複核。 統一網址資源。
 // 有失敗就以非零結束碼結束，由 workflow 的 notify job 發通知；警告只寫進 job summary。
 import { setTimeout as sleep } from "node:timers/promises";
 import { appendFileSync, readFileSync } from "node:fs";
@@ -155,6 +155,68 @@ export async function collectUnifiedSiteStatus({ fetchImpl = fetch } = {}) {
     }
   }
   return result;
+}
+
+export function extractPageAssetUrls(html, pageUrl) {
+  if (typeof html !== "string" || !html.trim() || typeof pageUrl !== "string" || !pageUrl.trim()) return [];
+  let origin;
+  try { origin = new URL(pageUrl).origin; } catch { return []; }
+  const urls = new Set();
+  for (const tag of html.matchAll(/<(script|link)\b[^>]*>/gi)) {
+    const attributes = {};
+    for (const attribute of tag[0].matchAll(/\s([^\s=/>]+)\s*=\s*(["'])(.*?)\2/g)) {
+      attributes[attribute[1].toLowerCase()] = attribute[3].replace(/&amp;/g, "&");
+    }
+    const isScript = tag[1].toLowerCase() === "script";
+    if (!isScript && !attributes.rel?.toLowerCase().split(/\s+/).some((rel) => ["stylesheet", "modulepreload", "preload"].includes(rel))) continue;
+    const value = isScript ? attributes.src : attributes.href;
+    if (!value) continue;
+    try {
+      const url = new URL(value, pageUrl);
+      if (["http:", "https:"].includes(url.protocol) && url.origin === origin) urls.add(url.href);
+    } catch {
+      // Ignore invalid asset URLs.
+    }
+    if (urls.size === 10) break;
+  }
+  return [...urls];
+}
+
+export async function collectUnifiedAssetStatuses({ fetchImpl = fetch } = {}) {
+  const pageUrl = `${UNIFIED_SITE}/news`;
+  let html;
+  try {
+    const response = await fetchImpl(pageUrl, { signal: AbortSignal.timeout(30_000) });
+    if (response.ok !== true) return null;
+    html = await response.text();
+  } catch {
+    return null;
+  }
+  const results = [];
+  for (const url of extractPageAssetUrls(html, pageUrl)) {
+    try {
+      const response = await fetchImpl(url, { signal: AbortSignal.timeout(30_000) });
+      results.push({ url, status: response.status });
+      try { await response.body?.cancel?.(); } catch { /* Ignore cancellation errors. */ }
+    } catch {
+      results.push({ url, status: 0 });
+    }
+  }
+  return results;
+}
+
+export function evaluateUnifiedAssets(results) {
+  if (!Array.isArray(results)) return [];
+  if (!results.length) return ["統一網址 /news 找不到任何站內資源（script／stylesheet），頁面可能空白"];
+  const failures = [];
+  for (const entry of results) {
+    if (entry.status === 200) continue;
+    let pathname;
+    try { pathname = new URL(entry.url).pathname; } catch { pathname = entry.url; }
+    const label = typeof entry.status !== "number" || entry.status === 0 ? "連線失敗" : `HTTP ${entry.status}`;
+    failures.push(`統一網址 /news 資源 ${pathname} 回 ${label}（應為 200）`);
+  }
+  return failures;
 }
 
 export function evaluateUnifiedEntry(statuses) {
@@ -325,6 +387,11 @@ async function main() {
   const corsFailures = evaluateGovintelCors(await fetchGovintelCorsOrigin());
   if (corsFailures.length) {
     result.failures.push(...corsFailures);
+    result.ok = false;
+  }
+  const assetFailures = evaluateUnifiedAssets(await collectUnifiedAssetStatuses());
+  if (assetFailures.length) {
+    result.failures.push(...assetFailures);
     result.ok = false;
   }
   const lines = [
