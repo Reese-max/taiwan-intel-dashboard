@@ -12,6 +12,8 @@ import { isMainModule } from "./lib/is-main.mjs";
 export const SITE = "https://taiwan-intel-dashboard.pages.dev";
 export const RELAY = "https://video-mcp-a1.tail930e77.ts.net/gnews";
 export const GOVINTEL_FEED_PATH = "/data/govintel-discovery.json";
+// 對方網站（reese-max.github.io 的單一入口）要跨站讀 feed；CORS 標頭消失對方新聞頁籤會空白，要在這裡報警。
+export const GOVINTEL_CORS_ORIGIN = "https://reese-max.github.io";
 export const UNIFIED_SITE = "https://police-knowledge.pages.dev";
 export const UNIFIED_PROBE_PATHS = ["/news", "/data/govintel-discovery.json"];
 const MAX_AGE_MINUTES = 120; // 75 分鐘內由 refresh-watchdog 補觸發；這裡只抓真正停擺
@@ -94,6 +96,29 @@ export function evaluateGovintelFeed(feed, now = Date.now()) {
     }
   }
   return { failures, warnings };
+}
+
+// 萬用字元 "*" 也不算數：帶 Origin 的請求回 * 時瀏覽器雖放行，但 _worker.js 預期回指定 origin，
+// 且這裡要抓的是「標頭值跟約定不同」這件事本身。
+export function evaluateGovintelCors(allowOrigin) {
+  if (allowOrigin === GOVINTEL_CORS_ORIGIN) return [];
+  if (allowOrigin === null || allowOrigin === undefined || allowOrigin === "") {
+    return ["警政新聞 feed 未帶 Access-Control-Allow-Origin，reese-max.github.io 無法跨站讀取"];
+  }
+  return [`警政新聞 feed 的 Access-Control-Allow-Origin 是 ${allowOrigin}，應為 https://reese-max.github.io`];
+}
+
+export async function fetchGovintelCorsOrigin(fetchImpl = fetch) {
+  try {
+    const response = await fetchImpl(`${SITE}${GOVINTEL_FEED_PATH}`, {
+      headers: { Origin: GOVINTEL_CORS_ORIGIN },
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (response.ok !== true) return null;
+    return response.headers.get("access-control-allow-origin");
+  } catch {
+    return null;
+  }
 }
 
 export function evaluateUnifiedEntry(statuses) {
@@ -255,6 +280,11 @@ async function main() {
       .catch(() => 0);
   }
   const result = evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages, govintelFeed, unifiedStatuses });
+  const corsFailures = evaluateGovintelCors(await fetchGovintelCorsOrigin());
+  if (corsFailures.length) {
+    result.failures.push(...corsFailures);
+    result.ok = false;
+  }
   const lines = [
     `## 正式站巡檢：${result.ok ? "正常" : "異常"}`,
     ...result.failures.map((f) => `- ❌ ${f}`),

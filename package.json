@@ -48,6 +48,7 @@
     "test:map-cluster-official-link": "vitest run tests/map-cluster-official-link.test.ts",
     "test:cluster-official-link": "vitest run tests/top-clusters-official-link.test.ts",
     "test:external-official-link": "vitest run tests/external-news-official-link.test.ts",
+    "test:govintel-cors": "vitest run tests/production-health-govintel-cors.test.ts",
     "test:govintel-policy": "vitest run tests/govintel-policy-categories.test.ts",
     "test:govintel-doc": "vitest run tests/govintel-discovery-doc.test.ts",
     "test:govintel-schema": "vitest run tests/govintel-schema-no-summary.test.ts",
