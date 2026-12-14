@@ -53,6 +53,7 @@
     "test:govintel-doc": "vitest run tests/govintel-discovery-doc.test.ts",
     "test:govintel-doc-generator-failed": "vitest run tests/govintel-doc-generator-failed.test.ts",
     "test:govintel-schema": "vitest run tests/govintel-schema-no-summary.test.ts",
+    "test:unified-site-health": "vitest run tests/production-health-unified-site.test.ts",
     "test:govintel-health": "vitest run tests/production-health-govintel.test.ts",
     "test:govintel-freshness": "vitest run tests/production-health-govintel-freshness.test.ts",
     "test:govintel-news-fetch": "vitest run tests/govintel-news-fetch-stale.test.ts",

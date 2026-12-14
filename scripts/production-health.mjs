@@ -1,4 +1,4 @@
-// 正式站巡檢：資料新鮮度、每日重建不變量、官方來源停更、站外搜尋、轉發密鑰、警政新聞 feed、統一入口、LLM 複核。
+// 正式站巡檢：資料新鮮度、每日重建不變量、官方來源停更、站外搜尋、轉發密鑰、警政新聞 feed、統一入口、統一網址、LLM 複核。
 // 有失敗就以非零結束碼結束，由 workflow 的 notify job 發通知；警告只寫進 job summary。
 import { setTimeout as sleep } from "node:timers/promises";
 import { appendFileSync, readFileSync } from "node:fs";
@@ -121,6 +121,42 @@ export async function fetchGovintelCorsOrigin(fetchImpl = fetch) {
   }
 }
 
+export function evaluateUnifiedSite(status) {
+  const failures = [];
+  const warnings = [];
+  const { rootStatus, rootLocation, newsStatus, nationalStatus } = status ?? {};
+  const label = (value) => typeof value !== "number" || !Number.isFinite(value) || value === 0 ? "連線失敗" : value;
+  let validRedirect = false;
+  try {
+    const location = rootLocation ? new URL(rootLocation, `${UNIFIED_SITE}/`) : null;
+    validRedirect = [301, 302, 303, 307, 308].includes(rootStatus)
+      && location?.origin === UNIFIED_SITE && location.pathname === "/taichung-police-intel/";
+  } catch {
+    // Invalid Location is a failed redirect.
+  }
+  if (!validRedirect) failures.push(`統一網址 / 未導向 /taichung-police-intel/：${label(rootStatus)}，location：${rootLocation || "無"}`);
+  if (newsStatus !== 200) failures.push(`統一網址 /news：${label(newsStatus)}`);
+  if (nationalStatus !== 200) failures.push(`統一網址 /taichung-police-intel/national/：${label(nationalStatus)}`);
+  return { failures, warnings };
+}
+
+export async function collectUnifiedSiteStatus({ fetchImpl = fetch } = {}) {
+  const result = { rootStatus: 0, rootLocation: null, newsStatus: 0, nationalStatus: 0 };
+  for (const [path, key] of [["/", "rootStatus"], ["/news", "newsStatus"], ["/taichung-police-intel/national/", "nationalStatus"]]) {
+    try {
+      const response = await fetchImpl(`${UNIFIED_SITE}${path}`, {
+        signal: AbortSignal.timeout(30_000),
+        ...(path === "/" ? { redirect: "manual" } : {}),
+      });
+      if (path === "/") result.rootLocation = response.headers.get("location");
+      result[key] = response.status;
+    } catch {
+      // Keep the failed request's default and continue with the others.
+    }
+  }
+  return result;
+}
+
 export function evaluateUnifiedEntry(statuses) {
   const failures = [];
   const warnings = [];
@@ -213,7 +249,7 @@ export async function dispatchHealthCheck({
   return { action: "dispatch" };
 }
 
-export function evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages = [], govintelFeed, unifiedStatuses, now = Date.now() }) {
+export function evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages = [], govintelFeed, unifiedStatuses, unifiedSite, now = Date.now() }) {
   const failures = [];
   const warnings = [];
   // 比較用原始值（四捨五入只用於顯示），未來超過容忍度的時間戳視為異常（與 refresh-watchdog 相同 5 分鐘）。
@@ -239,6 +275,11 @@ export function evaluateProductionHealth({ provenance, searchUpstreams, relaySta
     const feedResult = evaluateGovintelFeed(govintelFeed, now);
     failures.push(...feedResult.failures);
     warnings.push(...feedResult.warnings);
+  }
+  if (unifiedSite !== undefined) {
+    const unifiedSiteResult = evaluateUnifiedSite(unifiedSite);
+    failures.push(...unifiedSiteResult.failures);
+    warnings.push(...unifiedSiteResult.warnings);
   }
   if (unifiedStatuses !== undefined) {
     const unifiedResult = evaluateUnifiedEntry(unifiedStatuses);
@@ -270,6 +311,7 @@ async function main() {
     .then((r) => r.status).catch(() => 0);
   const knownOutages = parseKnownOutages(JSON.parse(readFileSync(KNOWN_OUTAGES_FILE, "utf8")));
   const govintelFeed = await fetchJson(`${SITE}${GOVINTEL_FEED_PATH}`).catch(() => null);
+  const unifiedSite = await collectUnifiedSiteStatus();
   const unifiedStatuses = {};
   for (const path of UNIFIED_PROBE_PATHS) {
     unifiedStatuses[path] = await fetch(`${UNIFIED_SITE}${path}`, { signal: AbortSignal.timeout(30_000) })
@@ -279,7 +321,7 @@ async function main() {
       })
       .catch(() => 0);
   }
-  const result = evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages, govintelFeed, unifiedStatuses });
+  const result = evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages, govintelFeed, unifiedStatuses, unifiedSite });
   const corsFailures = evaluateGovintelCors(await fetchGovintelCorsOrigin());
   if (corsFailures.length) {
     result.failures.push(...corsFailures);
