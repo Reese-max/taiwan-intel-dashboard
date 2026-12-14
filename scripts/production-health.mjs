@@ -10,11 +10,11 @@ import { DEFAULT_MAX_DATA_AGE_HOURS } from "./govintel-discovery.mjs";
 import { isMainModule } from "./lib/is-main.mjs";
 
 export const SITE = "https://taiwan-intel-dashboard.pages.dev";
+export const UNIFIED_SITE = "https://police-knowledge.pages.dev";
 export const RELAY = "https://video-mcp-a1.tail930e77.ts.net/gnews";
 export const GOVINTEL_FEED_PATH = "/data/govintel-discovery.json";
 // 對方網站（reese-max.github.io 的單一入口）要跨站讀 feed；CORS 標頭消失對方新聞頁籤會空白，要在這裡報警。
 export const GOVINTEL_CORS_ORIGIN = "https://reese-max.github.io";
-export const UNIFIED_SITE = "https://police-knowledge.pages.dev";
 export const UNIFIED_PROBE_PATHS = ["/news", "/data/govintel-discovery.json"];
 const MAX_AGE_MINUTES = 120; // 75 分鐘內由 refresh-watchdog 補觸發；這裡只抓真正停擺
 const DAILY_MAX_HOURS = 34; // 補跑最晚 20:30Z 才派出、再約 30 分鐘跑完，真實間隔可達約 32 小時；超過 34 代表 cron 與補跑都沒發生

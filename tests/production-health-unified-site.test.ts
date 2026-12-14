@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 // @ts-expect-error — JS ESM module without types
-import { collectUnifiedSiteStatus, evaluateProductionHealth, evaluateUnifiedSite } from "../scripts/production-health.mjs";
+import { collectUnifiedSiteStatus, evaluateProductionHealth, evaluateUnifiedSite, SITE, UNIFIED_SITE } from "../scripts/production-health.mjs";
 
 const site = { rootStatus: 302, rootLocation: "/taichung-police-intel/", newsStatus: 200, nationalStatus: 200 };
 const provenance = {
@@ -12,6 +12,11 @@ const provenance = {
 const healthy = { provenance, searchUpstreams: ["ok", "ok"], relayStatus: 401, now: Date.parse("2026-11-26T03:00:00.000Z") };
 
 describe("unified site health", () => {
+  it("keeps the dashboard and unified site hosts distinct", () => {
+    expect(SITE).toBe("https://taiwan-intel-dashboard.pages.dev");
+    expect(UNIFIED_SITE).toBe("https://police-knowledge.pages.dev");
+  });
+
   it("accepts relative and absolute redirects", () => {
     expect(evaluateUnifiedSite(site).failures).toEqual([]);
     expect(evaluateUnifiedSite({ ...site, rootStatus: 308, rootLocation: "https://police-knowledge.pages.dev/taichung-police-intel/" }).failures).toEqual([]);
