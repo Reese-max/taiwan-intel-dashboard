@@ -6,9 +6,9 @@ const readme = readFileSync(resolve(process.cwd(), "README.md"), "utf8");
 const serverSource = readFileSync(resolve(process.cwd(), "server/index.mjs"), "utf8");
 
 describe("README 品牌名稱", () => {
-  it("第一行標題是「警察工作知識查詢｜新聞（Taiwan Intel Dashboard）」", () => {
+  it("第一行標題是「警察工作知識查詢｜新聞」", () => {
     const firstLine = readme.split("\n")[0].replace(/\r$/, "");
-    expect(firstLine).toBe("# 警察工作知識查詢｜新聞（Taiwan Intel Dashboard）");
+    expect(firstLine).toBe("# 警察工作知識查詢｜新聞");
   });
 
   it("不再出現舊名稱", () => {
@@ -23,13 +23,14 @@ describe("README 品牌名稱", () => {
 describe("README 與警察工作知識查詢的整合章節", () => {
   it("有「## 與警察工作知識查詢的整合」標題且位於「## 資料管線」之前", () => {
     expect(readme).toContain("## 與警察工作知識查詢的整合");
+    expect(readme).toContain("## 資料管線");
     expect(readme.indexOf("## 與警察工作知識查詢的整合")).toBeLessThan(readme.indexOf("## 資料管線"));
   });
 
   it("寫明統一入口、知識站網址、feed 位址、格式文件與 #q= 深連結", () => {
-    expect(readme).toContain("https://police-knowledge.pages.dev");
+    expect(readme).toContain("https://police-knowledge.pages.dev/news");
     expect(readme).toContain("https://reese-max.github.io/taichung-police-intel/");
-    expect(readme).toContain("/data/govintel-discovery.json");
+    expect(readme).toContain("https://taiwan-intel-dashboard.pages.dev/data/govintel-discovery.json");
     expect(readme).toContain("docs/govintel-discovery-feed.md");
     expect(readme).toContain("#q=");
   });

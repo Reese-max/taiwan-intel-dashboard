@@ -1,9 +1,13 @@
-# 警察工作知識查詢｜新聞（Taiwan Intel Dashboard）
+# 警察工作知識查詢｜新聞
+
+本 repo 是「警察工作知識查詢」的「新聞」與「地圖」區（原名「台灣情報」儀表板 Taiwan Intel Dashboard）。議會質詢、答復、立法院議案與採購等官方資料由 [警察工作知識查詢](https://reese-max.github.io/taichung-police-intel/)（repo Reese-max/taichung-police-intel）負責；兩站後端各自保留。
 
 聚合台灣國內外多源公開資料，以規則正規化、風險評級、關聯分析，呈現為互動式情報視覺化網站；搜尋可解析自然語句並即時補上站外 Google News。
 
 - 狀態：**運作中**（依 [ops/operating-state.json](ops/operating-state.json) 標記，復原收據見 [docs/operations/receipts/restore-2026-11-17.md](docs/operations/receipts/restore-2026-11-17.md)；新聞事件以規則正規化，AI 只用於摘要；資料新鮮度與來源健康須以線上 provenance 和最近排程紀錄確認）
-- 網址：<https://taiwan-intel-dashboard.pages.dev>
+- 統一入口：<https://police-knowledge.pages.dev/news>（新聞）｜<https://police-knowledge.pages.dev/taichung-police-intel/>（知識查詢首頁）
+- 本站網址：<https://taiwan-intel-dashboard.pages.dev>（舊網址照常可用；統一入口下站內連結用相對路徑）
+- 警政新聞 feed：<https://taiwan-intel-dashboard.pages.dev/data/govintel-discovery.json>（只有標題、媒體或機關、日期、原文網址與分類；格式、狀態欄位與 CORS 見 [docs/govintel-discovery-feed.md](docs/govintel-discovery-feed.md)）
 - 營運狀態契約：[`ops/operating-state.json`](ops/operating-state.json)｜[`docs/operations/operating-state.md`](docs/operations/operating-state.md)
 - 復原程序：[`docs/operations/pause-and-restore.md`](docs/operations/pause-and-restore.md)
 - 技術棧：Vite + Vanilla TypeScript + Leaflet｜資料層 Node.js ESM 腳本｜LLM 走 OpenAI 相容端點｜部署 Cloudflare Pages｜CI GitHub Actions
