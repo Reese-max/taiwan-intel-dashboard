@@ -56,7 +56,7 @@ describe("searchOfficialLinkHtml", () => {
   it("統一入口下產生相對 href 且顯示文字為原始查詢", () => {
     const html = searchOfficialLinkHtml("台中 酒駕", "police-knowledge.pages.dev");
     expect(html).toContain('href="/taichung-police-intel/national/?q=');
-    expect(html).toContain("查官方資料「台中 酒駕」");
+    expect(html).toContain("同時查官方資料「台中 酒駕」");
   });
 });
 
