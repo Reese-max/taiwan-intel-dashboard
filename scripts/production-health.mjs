@@ -213,7 +213,7 @@ export function evaluateUnifiedAssets(results) {
     if (entry.status === 200) continue;
     let pathname;
     try { pathname = new URL(entry.url).pathname; } catch { pathname = entry.url; }
-    const label = typeof entry.status !== "number" || entry.status === 0 ? "連線失敗" : `HTTP ${entry.status}`;
+    const label = typeof entry.status !== "number" || Number.isNaN(entry.status) || entry.status === 0 ? "連線失敗" : `HTTP ${entry.status}`;
     failures.push(`統一網址 /news 資源 ${pathname} 回 ${label}（應為 200）`);
   }
   return failures;

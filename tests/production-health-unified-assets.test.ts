@@ -33,6 +33,7 @@ describe("unified site assets", () => {
     expect(failures[0]).toContain("/assets/a.js");
     expect(failures[0]).toContain("HTTP 404");
     expect(evaluateUnifiedAssets([{ url, status: 0 }])).toEqual([expect.stringContaining("連線失敗")]);
+    expect(evaluateUnifiedAssets([{ url, status: NaN }])).toEqual([expect.stringContaining("連線失敗")]);
     expect(evaluateUnifiedAssets([])).toEqual([expect.stringContaining("找不到")]);
     expect(evaluateUnifiedAssets(null)).toEqual([]);
   });
