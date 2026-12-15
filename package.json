@@ -61,6 +61,7 @@
     "test:govintel-consumer-compat": "vitest run tests/govintel-consumer-compat.test.ts",
     "test:govintel-displayable": "vitest run tests/govintel-require-title-url.test.ts",
     "test:release-request": "vitest run tests/release-request-police-news-feed.test.ts",
+    "test:release-reminder": "vitest run tests/release-request-reminder-20261216.test.ts",
     "test:hash-query": "vitest run tests/hash-query-compat.test.ts",
     "test:unified-links": "vitest run tests/unified-host-links.test.ts",
     "test:shared-nav": "vitest run tests/shared-nav.test.ts",
