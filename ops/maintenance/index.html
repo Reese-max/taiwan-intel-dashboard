@@ -21,7 +21,13 @@
       <span class="status">SERVICE PAUSED</span>
       <h1>警察工作知識查詢｜新聞已暫停服務</h1>
       <p>目前網站與自動資料更新均已暫停，恢復時間另行公告。</p>
-      <p class="alt">議會質詢、答復、立法院議案與採購仍可在 <a href="https://reese-max.github.io/taichung-police-intel/">警察工作知識查詢</a> 查詢。</p>
+      <p class="alt">議會質詢、答復、立法院議案與採購仍可在 <a id="knowledge-link" href="https://reese-max.github.io/taichung-police-intel/">警察工作知識查詢</a> 查詢。</p>
     </main>
+    <script>(function () {
+  var host = String((location && location.hostname) || "").toLowerCase();
+  if (host !== "police-knowledge.pages.dev" && !/\.police-knowledge\.pages\.dev$/.test(host)) return;
+  var link = document.getElementById("knowledge-link");
+  if (link) link.setAttribute("href", "/taichung-police-intel/");
+})();</script>
   </body>
 </html>

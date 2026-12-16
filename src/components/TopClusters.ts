@@ -1,5 +1,6 @@
 import type { NetCluster, NetworkState } from "../data/network";
 import { esc } from "../utils/escape";
+import { officialDataSearchUrl } from "../utils/policeKnowledgeLinks";
 import { icon } from "./icons";
 
 function fmtDate(ts?: string): string {
@@ -34,6 +35,7 @@ function compactText(text: string, limit: number): string {
 export interface RenderTopClustersOptions {
   netState?: NetworkState;
   netError?: string;
+  officialLinks?: boolean;
 }
 
 export function renderTopClusters(
@@ -63,13 +65,20 @@ export function renderTopClusters(
               .map((c, index) => {
                 const ai = summaries[c.id];
                 const aiSummary = ai && index < 1 ? compactText(ai, 48) : "";
+                const officialUrl =
+                  options.officialLinks === true && typeof c.representativeTitle === "string"
+                    ? officialDataSearchUrl(c.representativeTitle)
+                    : null;
+                const officialLink = officialUrl
+                  ? `<a class="official-data-link cluster-official-link" href="${esc(officialUrl)}" target="_blank" rel="noopener noreferrer" title="到警察工作知識查詢查議會質詢、答復、立法院議案與採購">查官方資料 ↗</a>`
+                  : "";
                 return `<li>
                   <button type="button" class="cluster-link" data-cluster="${esc(c.id)}">
                     <span class="cluster-title">${esc(c.representativeTitle || c.id)}</span>
                     ${aiSummary ? `<span class="cluster-summary" title="${esc(ai)}"><span class="ai-tag">AI</span>${esc(aiSummary)}</span>` : ""}
                     <span class="cluster-meta">${esc(c.topCategory || "情報")}｜${esc((c.regions ?? []).join("、") || "未標地區")}｜${c.sourceCount ?? 0} 源 · ${c.size} 則</span>
                     <span class="cluster-time">${esc(fmtDate(c.latestTs))}</span>
-                  </button>
+                  </button>${officialLink}
                 </li>`;
               })
               .join("")}</ol>`

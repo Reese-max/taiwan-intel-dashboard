@@ -87,12 +87,12 @@ export function officialDataSearchUrl(query: unknown, hostname?: unknown): strin
   return `${base}${encodeURIComponent(q)}`;
 }
 
-/** 搜尋結果旁的「查官方資料」連結；非字串或空白查詢回空字串。顯示文字與送出的查詢一致。 */
+/** 搜尋結果旁的「同時查官方資料」連結；非字串或空白查詢回空字串。顯示文字與送出的查詢一致。 */
 export function searchOfficialLinkHtml(query: unknown, hostname?: unknown): string {
   const url = officialDataSearchUrl(query, hostname);
   if (url === null) return "";
   const display = decodeURIComponent(url.slice(url.indexOf("?q=") + 3));
-  return `<a class="official-data-link search-official-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="到警察工作知識查詢查議會質詢、答復、立法院議案與採購">查官方資料「${esc(display)}」 ↗</a>`;
+  return `<a class="official-data-link search-official-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="到警察工作知識查詢查議會質詢、答復、立法院議案與採購">同時查官方資料「${esc(display)}」 ↗</a>`;
 }
 
 /** 讀取網址 hash 的 q 參數（警察工作知識查詢以 #q=<encodeURIComponent 關鍵字> 連進本站，參數名不可改）。 */
@@ -109,4 +109,20 @@ export function readHashView(hash: unknown): "map" | undefined {
   if (typeof hash !== "string") return undefined;
   const rest = hash.startsWith("#") ? hash.slice(1) : hash;
   return new URLSearchParams(rest).get("view") === "map" ? "map" : undefined;
+}
+
+/** 「地圖」連結指向目前同一頁時回 true，用來只切地圖、不重設篩選。 */
+export function isSamePageMapNavHref(href: unknown, currentHref: unknown): boolean {
+  if (typeof href !== "string" || !href) return false;
+  if (typeof currentHref !== "string" || !currentHref) return false;
+  try {
+    const target = new URL(href, currentHref);
+    const current = new URL(currentHref);
+    if (target.origin !== current.origin) return false;
+    const normalize = (pathname: string) => (pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname);
+    if (normalize(target.pathname) !== normalize(current.pathname)) return false;
+    return readHashView(target.hash) === "map";
+  } catch {
+    return false;
+  }
 }

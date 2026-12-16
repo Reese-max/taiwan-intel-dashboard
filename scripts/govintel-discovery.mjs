@@ -11,6 +11,10 @@
 //   DISCOVERY_DATA_DIR      覆寫 public/data 路徑（測試用）
 //   DISCOVERY_STATE_PATH    覆寫 ops/operating-state.json 路徑（測試用）
 //   DISCOVERY_NOW           覆寫現在時間（ISO8601，測試用）
+//
+// stale_reasons 固定順序：operating_state、no_items、data_too_old、news_fetch_failed。
+// news_fetch_failed：provenance.json 記錄本輪 pipeline.twnews.ok === false 時觸發，
+// 因新聞事件沿用舊 fetchedAt 而官方資料仍在更新，單靠 newest_observed_at 判不出新聞抓取失敗。
 
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
@@ -144,11 +148,15 @@ export function projectItem(item) {
 }
 
 // ---------------------------------------------------------------------------
-// dedupe winner：同一 original_source_identity 多筆時，優先 official、其次非聚合，
-// 再平手取較小 discovery_id —— 與輸入順序無關，重跑可重播。
+// dedupe winner：同一 original_source_identity 多筆時，優先可顯示（有標題與連結）、
+// 其次 official、再非聚合，再平手取較小 discovery_id —— 與輸入順序無關，重跑可重播。
 // ---------------------------------------------------------------------------
+function isDisplayable(item) {
+  return typeof item.title === "string" && item.title.trim() !== "" && typeof item.source_url === "string" && item.source_url !== "";
+}
+
 function dedupeScore(item) {
-  return (item.authority === "official" ? 2 : 0) + (item.ingest_method?.includes("google-news") ? 0 : 1);
+  return (isDisplayable(item) ? 4 : 0) + (item.authority === "official" ? 2 : 0) + (item.ingest_method?.includes("google-news") ? 0 : 1);
 }
 
 function preferCandidate(a, b) {
@@ -171,6 +179,7 @@ export function buildDiscoveryFeed({
   categories = DEFAULT_CATEGORIES,
   now = new Date(),
   snapshotHash = null,
+  newsFetchOk = true,
 }) {
   if (!Array.isArray(domestic)) throw new Error("domestic must be an array");
   const nowMs = now instanceof Date ? now.getTime() : NaN;
@@ -228,7 +237,19 @@ export function buildDiscoveryFeed({
     }
     byIdentity.set(dedupeKey, item);
   }
-  const projected = [...byIdentity.values()];
+  // 只發布下游能顯示的項目：標題須為非空字串、source_url 須為 http(s) 連結。
+  // 無標題 → malformed；有標題但無連結 → no_source_identity。
+  const projected = [...byIdentity.values()].filter((it) => {
+    if (typeof it.title !== "string" || it.title.trim() === "") {
+      excluded.malformed += 1;
+      return false;
+    }
+    if (typeof it.source_url !== "string") {
+      excluded.no_source_identity += 1;
+      return false;
+    }
+    return true;
+  });
 
   // 資料新鮮度：取各 item 的 observed_at（缺時 fallback event_time）最大值；
   // 兩者皆無法解析的 item 略過，全部無效時 newestMs 保持 null。
@@ -245,6 +266,9 @@ export function buildDiscoveryFeed({
   if (projected.length > 0 && (newestMs === null || nowMs - newestMs > maxDataAgeHours * 3600e3)) {
     staleReasons.push("data_too_old");
   }
+  // 本輪新聞抓取失敗：新聞項目沿用舊 fetchedAt，newest_observed_at 會被官方資料蓋過，
+  // 因此以 fetch-live 寫入 provenance.json 的本輪結果另行標記（嚴格 === false 才算失敗）。
+  if (newsFetchOk === false) staleReasons.push("news_fetch_failed");
 
   // deterministic sort：event_time 新→舊（null 排最後），同時刻以 discovery_id 字典序。
   projected.sort((a, b) => {
@@ -300,6 +324,21 @@ export function hashSnapshot(buf) {
 }
 
 // ---------------------------------------------------------------------------
+// 本輪新聞抓取健康度：fetch-live 在 provenance.json 寫 pipeline.twnews。
+// 只有明確 ok === false 才算失敗；檔案缺失、壞 JSON、無 pipeline、
+// twnews skipped、ok:true 一律視為正常（舊版管線沒有這個欄位）。永不 throw。
+// ---------------------------------------------------------------------------
+export function readNewsFetchOk(provenancePath) {
+  try {
+    if (!existsSync(provenancePath)) return true;
+    const doc = JSON.parse(readFileSync(provenancePath, "utf8"));
+    return doc?.pipeline?.twnews?.ok === false ? false : true;
+  } catch {
+    return true;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // CLI
 // ---------------------------------------------------------------------------
 function parsePositiveInt(v, fallback) {
@@ -332,6 +371,7 @@ function main() {
   }
 
   const operatingState = loadOperatingState(statePath);
+  const newsFetchOk = readNewsFetchOk(join(dataDir, "provenance.json"));
   const categories = (process.env.DISCOVERY_CATEGORIES || "")
     .split(",").map((s) => s.trim()).filter(Boolean);
   const now = process.env.DISCOVERY_NOW ? new Date(process.env.DISCOVERY_NOW) : new Date();
@@ -350,6 +390,7 @@ function main() {
     categories: categories.length ? categories : DEFAULT_CATEGORIES,
     now,
     snapshotHash: hashSnapshot(buf),
+    newsFetchOk,
   });
 
   mkdirSync(dataDir, { recursive: true });
@@ -360,7 +401,7 @@ function main() {
   renameSync(tmpPath, outPath);
   console.log(
     `govintel-discovery: state=${feed.operating_state}(${feed.operating_state_source}) status=${feed.status} ` +
-    `items=${feed.item_count} truncated=${feed.truncated} ` +
+    `items=${feed.item_count} truncated=${feed.truncated} news_fetch_ok=${newsFetchOk} ` +
     `excluded=${JSON.stringify(feed.excluded_counts)} -> ${outPath}`,
   );
 }

@@ -3,7 +3,7 @@
 // 有正式資料時 prepare 直接回 public/data，本檔依序執行建置及 feed 腳本。
 // 乾淨 checkout 的輸入與產物都在 tmpdir，repo 的 public/data 與 dist 全程不被寫入。
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +13,26 @@ import { isMainModule } from "./lib/is-main.mjs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BUILD_STEPS = ["build-network.mjs", "govintel-discovery.mjs", "build-static.mjs"];
 const OPTIONAL_STEPS = new Set(["govintel-discovery.mjs"]);
+
+export function markGovintelFeedGeneratorFailed(dataDir) {
+  const path = join(dataDir, "govintel-discovery.json");
+  if (!existsSync(path)) return false;
+  let feed;
+  try {
+    feed = JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return false;
+  }
+  if (feed === null || typeof feed !== "object" || Array.isArray(feed)) return false;
+  const reasons = Array.isArray(feed.stale_reasons) ? feed.stale_reasons.filter((reason) => typeof reason === "string") : [];
+  if (!reasons.includes("generator_failed")) reasons.push("generator_failed");
+  feed.stale = true;
+  feed.status = "stale";
+  feed.stale_reasons = reasons;
+  writeFileSync(path + ".tmp", JSON.stringify(feed) + "\n", "utf8");
+  renameSync(path + ".tmp", path);
+  return true;
+}
 
 export function buildSite({ root = ROOT, prepareOptions, spawn = spawnSync, log = console.log, env = process.env, previewSnapshot = false } = {}) {
   const prepared = prepareCleanCheckoutBuild(prepareOptions);
@@ -45,7 +65,11 @@ export function buildSite({ root = ROOT, prepareOptions, spawn = spawnSync, log 
         ...(buildCwd ? { cwd: buildCwd } : {}),
       });
       if (OPTIONAL_STEPS.has(step) && (result.error || result.status !== 0)) {
-        log(`警告：govintel-discovery 產生失敗（${result.error?.message ?? `exit ${result.status}`}），網站照常建置，本輪不更新警政新聞 feed`);
+        const markedStale = markGovintelFeedGeneratorFailed(prepared.dataDir);
+        log(
+          `警告：govintel-discovery 產生失敗（${result.error?.message ?? `exit ${result.status}`}），網站照常建置，本輪不更新警政新聞 feed` +
+            (markedStale ? "，已將上一版 feed 標為 stale（generator_failed）" : ""),
+        );
         continue;
       }
       if (result.error) throw result.error;

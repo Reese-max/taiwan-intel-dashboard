@@ -2,6 +2,7 @@ import { parseSearchQuery } from "../search-query";
 import { relateExternal } from "../search";
 import type { IntelEvent } from "../types/event";
 import { esc } from "../utils/escape";
+import { officialDataSearchUrl } from "../utils/policeKnowledgeLinks";
 import { fmtDate } from "./EventCard";
 
 interface ExternalItem {
@@ -85,11 +86,14 @@ export function createExternalNews(container: HTMLElement, onFocus: (id: string)
       }
       const { related, duplicate } = relateExternal(item, events);
       if (duplicate) return [];
+      const officialUrl = officialDataSearchUrl(item.title);
+      const officialLink = officialUrl ? `<a class="official-data-link src-link" href="${esc(officialUrl)}" target="_blank" rel="noopener noreferrer" title="到警察工作知識查詢查議會質詢、答復、立法院議案與採購">查官方資料 ↗</a>` : "";
       return [`<article class="event-card">
         <h3>${esc(item.title)}</h3>
         <footer><span>${esc(item.source || "來源未提供")}</span>
           <time>${esc(item.pubDate ? fmtDate(item.pubDate) : "時間未提供")}</time>
           <a class="src-link" href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">開啟原文 ↗</a>
+          ${officialLink}
         </footer>
         ${related.length ? `<p class="summary">${related.map(event => `<button type="button" class="rel-link" data-rel="${esc(event.id)}">站內相關：${esc(event.title)}</button>`).join(" ")}</p>` : ""}
       </article>`];

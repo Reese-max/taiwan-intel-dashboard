@@ -1,4 +1,4 @@
-// 正式站巡檢：資料新鮮度、每日重建不變量、官方來源停更、站外搜尋、轉發密鑰、警政新聞 feed、LLM 複核。
+// 正式站巡檢：資料新鮮度、每日重建不變量、官方來源停更、站外搜尋、轉發密鑰、警政新聞 feed、統一入口、統一網址、LLM 複核。 統一網址資源。
 // 有失敗就以非零結束碼結束，由 workflow 的 notify job 發通知；警告只寫進 job summary。
 import { setTimeout as sleep } from "node:timers/promises";
 import { appendFileSync, readFileSync } from "node:fs";
@@ -6,11 +6,16 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { DEFAULT_THRESHOLDS } from "./audit-source-freshness.mjs";
 import { EXPECTED_REPO, githubRequest } from "./dispatch-next-refresh.mjs";
+import { DEFAULT_MAX_DATA_AGE_HOURS } from "./govintel-discovery.mjs";
 import { isMainModule } from "./lib/is-main.mjs";
 
 export const SITE = "https://taiwan-intel-dashboard.pages.dev";
+export const UNIFIED_SITE = "https://police-knowledge.pages.dev";
 export const RELAY = "https://video-mcp-a1.tail930e77.ts.net/gnews";
 export const GOVINTEL_FEED_PATH = "/data/govintel-discovery.json";
+// 對方網站（reese-max.github.io 的單一入口）要跨站讀 feed；CORS 標頭消失對方新聞頁籤會空白，要在這裡報警。
+export const GOVINTEL_CORS_ORIGIN = "https://reese-max.github.io";
+export const UNIFIED_PROBE_PATHS = ["/news", "/data/govintel-discovery.json"];
 const MAX_AGE_MINUTES = 120; // 75 分鐘內由 refresh-watchdog 補觸發；這裡只抓真正停擺
 const DAILY_MAX_HOURS = 34; // 補跑最晚 20:30Z 才派出、再約 30 分鐘跑完，真實間隔可達約 32 小時；超過 34 代表 cron 與補跑都沒發生
 const DAILY_MARKER_DATASET = "tfda-noncompliant-food";
@@ -22,6 +27,7 @@ const SOURCE_OUTAGE_MIN_HOURS = 6;
 export const KNOWN_OUTAGES_FILE = resolve(dirname(fileURLToPath(import.meta.url)), "../ops/known-source-outages.json");
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const GOVINTEL_FORBIDDEN_ITEM_KEYS = ["summary", "excerpt", "content", "full_text", "image", "image_url"];
+export const GOVINTEL_MAX_CONTENT_AGE_HOURS = 6;
 
 export function evaluateGovintelFeed(feed, now = Date.now()) {
   const failures = [];
@@ -57,6 +63,173 @@ export function evaluateGovintelFeed(feed, now = Date.now()) {
   }
   if (feed.stale === true) {
     warnings.push(`警政新聞 feed 標示 stale（operating_state=${feed.operating_state ?? "未知"}），對方會自動隱藏`);
+  }
+  // 狀態欄位一致性：對方網站依 status/stale 決定自動隱藏，標成「正常」但資料矛盾或過舊要報警。
+  if (feed.status !== "ok" && feed.status !== "stale") {
+    failures.push(`警政新聞 feed status 無效（${JSON.stringify(feed.status ?? null)}）`);
+  } else {
+    if ((feed.status === "stale") !== (feed.stale === true)) {
+      failures.push(`警政新聞 feed status=${feed.status} 與 stale=${String(feed.stale)} 不一致`);
+    }
+    if (feed.status === "ok" && Array.isArray(feed.items) && feed.items.length === 0) {
+      failures.push("警政新聞 feed 沒有任何新聞卻標成正常");
+    }
+    if (feed.status === "ok") {
+      const newestMs = Date.parse(feed.newest_observed_at);
+      if (!Number.isFinite(newestMs)) {
+        failures.push("警政新聞 feed 標成正常但 newest_observed_at 無效");
+      } else {
+        const generatedMs = Date.parse(feed.generated_at);
+        if (Number.isFinite(generatedMs) && generatedMs - newestMs > DEFAULT_MAX_DATA_AGE_HOURS * 3600e3) {
+          failures.push(`警政新聞 feed 標成正常但最新資料距產生時已 ${((generatedMs - newestMs) / 3600e3).toFixed(1)} 小時（上限 ${DEFAULT_MAX_DATA_AGE_HOURS} 小時）`);
+        }
+      }
+    }
+  }
+  if (Array.isArray(feed.items) && feed.items.length === 0) {
+    failures.push("警政新聞 feed 沒有任何新聞（對方會隱藏整個新聞區）");
+  }
+  if (typeof feed.newest_observed_at === "string") {
+    const contentAgeMs = now - Date.parse(feed.newest_observed_at);
+    if (Number.isFinite(contentAgeMs) && contentAgeMs > GOVINTEL_MAX_CONTENT_AGE_HOURS * 3600e3) {
+      failures.push(`警政新聞 feed 已 ${(contentAgeMs / 3600e3).toFixed(1)} 小時沒有新內容（上限 ${GOVINTEL_MAX_CONTENT_AGE_HOURS} 小時）`);
+    }
+  }
+  return { failures, warnings };
+}
+
+// 萬用字元 "*" 也不算數：帶 Origin 的請求回 * 時瀏覽器雖放行，但 _worker.js 預期回指定 origin，
+// 且這裡要抓的是「標頭值跟約定不同」這件事本身。
+export function evaluateGovintelCors(allowOrigin) {
+  if (allowOrigin === GOVINTEL_CORS_ORIGIN) return [];
+  if (allowOrigin === null || allowOrigin === undefined || allowOrigin === "") {
+    return ["警政新聞 feed 未帶 Access-Control-Allow-Origin，reese-max.github.io 無法跨站讀取"];
+  }
+  return [`警政新聞 feed 的 Access-Control-Allow-Origin 是 ${allowOrigin}，應為 https://reese-max.github.io`];
+}
+
+export async function fetchGovintelCorsOrigin(fetchImpl = fetch) {
+  try {
+    const response = await fetchImpl(`${SITE}${GOVINTEL_FEED_PATH}`, {
+      headers: { Origin: GOVINTEL_CORS_ORIGIN },
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (response.ok !== true) return null;
+    return response.headers.get("access-control-allow-origin");
+  } catch {
+    return null;
+  }
+}
+
+export function evaluateUnifiedSite(status) {
+  const failures = [];
+  const warnings = [];
+  const { rootStatus, rootLocation, newsStatus, nationalStatus } = status ?? {};
+  const label = (value) => typeof value !== "number" || !Number.isFinite(value) || value === 0 ? "連線失敗" : value;
+  let validRedirect = false;
+  try {
+    const location = rootLocation ? new URL(rootLocation, `${UNIFIED_SITE}/`) : null;
+    validRedirect = [301, 302, 303, 307, 308].includes(rootStatus)
+      && location?.origin === UNIFIED_SITE && location.pathname === "/taichung-police-intel/";
+  } catch {
+    // Invalid Location is a failed redirect.
+  }
+  if (!validRedirect) failures.push(`統一網址 / 未導向 /taichung-police-intel/：${label(rootStatus)}，location：${rootLocation || "無"}`);
+  if (newsStatus !== 200) failures.push(`統一網址 /news：${label(newsStatus)}`);
+  if (nationalStatus !== 200) failures.push(`統一網址 /taichung-police-intel/national/：${label(nationalStatus)}`);
+  return { failures, warnings };
+}
+
+export async function collectUnifiedSiteStatus({ fetchImpl = fetch } = {}) {
+  const result = { rootStatus: 0, rootLocation: null, newsStatus: 0, nationalStatus: 0 };
+  for (const [path, key] of [["/", "rootStatus"], ["/news", "newsStatus"], ["/taichung-police-intel/national/", "nationalStatus"]]) {
+    try {
+      const response = await fetchImpl(`${UNIFIED_SITE}${path}`, {
+        signal: AbortSignal.timeout(30_000),
+        ...(path === "/" ? { redirect: "manual" } : {}),
+      });
+      if (path === "/") result.rootLocation = response.headers.get("location");
+      result[key] = response.status;
+    } catch {
+      // Keep the failed request's default and continue with the others.
+    }
+  }
+  return result;
+}
+
+export function extractPageAssetUrls(html, pageUrl) {
+  if (typeof html !== "string" || !html.trim() || typeof pageUrl !== "string" || !pageUrl.trim()) return [];
+  let origin;
+  try { origin = new URL(pageUrl).origin; } catch { return []; }
+  const urls = new Set();
+  for (const tag of html.matchAll(/<(script|link)\b[^>]*>/gi)) {
+    const attributes = {};
+    for (const attribute of tag[0].matchAll(/\s([^\s=/>]+)\s*=\s*(["'])(.*?)\2/g)) {
+      attributes[attribute[1].toLowerCase()] = attribute[3].replace(/&amp;/g, "&");
+    }
+    const isScript = tag[1].toLowerCase() === "script";
+    if (!isScript && !attributes.rel?.toLowerCase().split(/\s+/).some((rel) => ["stylesheet", "modulepreload", "preload"].includes(rel))) continue;
+    const value = isScript ? attributes.src : attributes.href;
+    if (!value) continue;
+    try {
+      const url = new URL(value, pageUrl);
+      if (["http:", "https:"].includes(url.protocol) && url.origin === origin) urls.add(url.href);
+    } catch {
+      // Ignore invalid asset URLs.
+    }
+    if (urls.size === 10) break;
+  }
+  return [...urls];
+}
+
+export async function collectUnifiedAssetStatuses({ fetchImpl = fetch } = {}) {
+  const pageUrl = `${UNIFIED_SITE}/news`;
+  let html;
+  try {
+    const response = await fetchImpl(pageUrl, { signal: AbortSignal.timeout(30_000) });
+    if (response.ok !== true) return null;
+    html = await response.text();
+  } catch {
+    return null;
+  }
+  const results = [];
+  for (const url of extractPageAssetUrls(html, pageUrl)) {
+    try {
+      const response = await fetchImpl(url, { signal: AbortSignal.timeout(30_000) });
+      results.push({ url, status: response.status });
+      try { await response.body?.cancel?.(); } catch { /* Ignore cancellation errors. */ }
+    } catch {
+      results.push({ url, status: 0 });
+    }
+  }
+  return results;
+}
+
+export function evaluateUnifiedAssets(results) {
+  if (!Array.isArray(results)) return [];
+  if (!results.length) return ["統一網址 /news 找不到任何站內資源（script／stylesheet），頁面可能空白"];
+  const failures = [];
+  for (const entry of results) {
+    if (entry.status === 200) continue;
+    let pathname;
+    try { pathname = new URL(entry.url).pathname; } catch { pathname = entry.url; }
+    const label = typeof entry.status !== "number" || Number.isNaN(entry.status) || entry.status === 0 ? "連線失敗" : `HTTP ${entry.status}`;
+    failures.push(`統一網址 /news 資源 ${pathname} 回 ${label}（應為 200）`);
+  }
+  return failures;
+}
+
+export function evaluateUnifiedEntry(statuses) {
+  const failures = [];
+  const warnings = [];
+  if (statuses === null || statuses === undefined || typeof statuses !== "object" || Array.isArray(statuses)) {
+    return { failures: ["統一入口巡檢結果讀不到"], warnings };
+  }
+  for (const path of UNIFIED_PROBE_PATHS) {
+    const status = statuses[path];
+    if (status === 200) continue;
+    const label = typeof status !== "number" || status === 0 ? "連線失敗" : `HTTP ${status}`;
+    failures.push(`統一入口 ${UNIFIED_SITE}${path} 回 ${label}（應為 200）`);
   }
   return { failures, warnings };
 }
@@ -138,7 +311,7 @@ export async function dispatchHealthCheck({
   return { action: "dispatch" };
 }
 
-export function evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages = [], govintelFeed, now = Date.now() }) {
+export function evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages = [], govintelFeed, unifiedStatuses, unifiedSite, now = Date.now() }) {
   const failures = [];
   const warnings = [];
   // 比較用原始值（四捨五入只用於顯示），未來超過容忍度的時間戳視為異常（與 refresh-watchdog 相同 5 分鐘）。
@@ -165,6 +338,16 @@ export function evaluateProductionHealth({ provenance, searchUpstreams, relaySta
     failures.push(...feedResult.failures);
     warnings.push(...feedResult.warnings);
   }
+  if (unifiedSite !== undefined) {
+    const unifiedSiteResult = evaluateUnifiedSite(unifiedSite);
+    failures.push(...unifiedSiteResult.failures);
+    warnings.push(...unifiedSiteResult.warnings);
+  }
+  if (unifiedStatuses !== undefined) {
+    const unifiedResult = evaluateUnifiedEntry(unifiedStatuses);
+    failures.push(...unifiedResult.failures);
+    warnings.push(...unifiedResult.warnings);
+  }
   const gate = provenance?.pipeline?.twnews?.llmGate || {};
   if (gate.failedBatches > 0 || gate.skippedBatches > 0) {
     warnings.push(`LLM 複核 failedBatches=${gate.failedBatches} skippedBatches=${gate.skippedBatches}（該批照規則保留）`);
@@ -190,7 +373,27 @@ async function main() {
     .then((r) => r.status).catch(() => 0);
   const knownOutages = parseKnownOutages(JSON.parse(readFileSync(KNOWN_OUTAGES_FILE, "utf8")));
   const govintelFeed = await fetchJson(`${SITE}${GOVINTEL_FEED_PATH}`).catch(() => null);
-  const result = evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages, govintelFeed });
+  const unifiedSite = await collectUnifiedSiteStatus();
+  const unifiedStatuses = {};
+  for (const path of UNIFIED_PROBE_PATHS) {
+    unifiedStatuses[path] = await fetch(`${UNIFIED_SITE}${path}`, { signal: AbortSignal.timeout(30_000) })
+      .then((response) => {
+        response.body?.cancel();
+        return response.status;
+      })
+      .catch(() => 0);
+  }
+  const result = evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages, govintelFeed, unifiedStatuses, unifiedSite });
+  const corsFailures = evaluateGovintelCors(await fetchGovintelCorsOrigin());
+  if (corsFailures.length) {
+    result.failures.push(...corsFailures);
+    result.ok = false;
+  }
+  const assetFailures = evaluateUnifiedAssets(await collectUnifiedAssetStatuses());
+  if (assetFailures.length) {
+    result.failures.push(...assetFailures);
+    result.ok = false;
+  }
   const lines = [
     `## 正式站巡檢：${result.ok ? "正常" : "異常"}`,
     ...result.failures.map((f) => `- ❌ ${f}`),

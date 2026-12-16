@@ -30,4 +30,23 @@ describe("page title rebrand", () => {
       expect(text).not.toContain("台灣公開資料情報儀表板");
     }
   });
+
+  it("Open Graph tags use the merged-site name", () => {
+    const tags = [
+      '<meta property="og:type" content="website" />',
+      '<meta property="og:site_name" content="警察工作知識查詢" />',
+      '<meta property="og:title" content="警察工作知識查詢｜新聞" />',
+      '<meta property="og:description" content="警察工作知識查詢｜新聞：彙整警政、治安與公共安全新聞及官方公告，提供地圖、時間軸與資料源健康檢查。" />',
+      '<meta property="og:locale" content="zh_TW" />',
+    ];
+    for (const path of ["index.html", "scripts/build-static.mjs"]) {
+      const text = read(path);
+      for (const tag of tags) {
+        expect(text).toContain(tag);
+      }
+      expect(text.split('property="og:title"').length - 1).toBe(1);
+      expect(text).not.toContain("og:image");
+      expect(text).not.toContain("og:url");
+    }
+  });
 });
