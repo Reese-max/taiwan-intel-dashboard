@@ -38,7 +38,7 @@
     "watch:police-hourly": "scripts\\police-hourly-loop.cmd",
     "preview": "node scripts/police-control-server.mjs",
     "serve": "node --env-file=.env server/index.mjs",
-    "test": "vitest run",
+    "test": "node --test tests/build-site-feed-failure.test.mjs && vitest run",
     "test:search": "vitest run tests/search-golden.test.ts",
     "test:feed-brand": "vitest run tests/feed-brand.test.ts",
     "test:feed-cors": "vitest run tests/feed-cors.test.ts",
