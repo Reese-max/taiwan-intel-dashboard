@@ -46,4 +46,19 @@ describe("probeRelayStatus", () => {
     await probeRelayStatus({ fetchImpl: () => results[calls++](), sleepImpl: async (ms: number) => void waits.push(ms) });
     expect(waits).toEqual([10_000]);
   });
+
+  it("ignores a response body that errors while being discarded", async () => {
+    const unhandled: unknown[] = [];
+    const onUnhandled = (e: unknown) => void unhandled.push(e);
+    process.on("unhandledRejection", onUnhandled);
+    try {
+      const errored = new ReadableStream({ start: (c) => c.error(new Error("boom")) });
+      const status = await probeRelayStatus({ fetchImpl: async () => new Response(errored, { status: 401 }), sleepImpl: noSleep });
+      await new Promise((r) => setTimeout(r, 20));
+      expect(status).toBe(401);
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off("unhandledRejection", onUnhandled);
+    }
+  });
 });

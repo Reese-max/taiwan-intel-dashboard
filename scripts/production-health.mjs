@@ -359,7 +359,7 @@ export function evaluateProductionHealth({ provenance, searchUpstreams, relaySta
 export async function probeRelayStatus({ fetchImpl = fetch, sleepImpl = sleep, retryDelayMs = 10_000 } = {}) {
   const probe = () => fetchImpl(`${RELAY}?${new URLSearchParams({ q: "詐騙", days: "7" })}`, { signal: AbortSignal.timeout(30_000) })
     .then((r) => {
-      r.body?.cancel();
+      r.body?.cancel().catch(() => {});
       return r.status;
     })
     .catch(() => 0);
