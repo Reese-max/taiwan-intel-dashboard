@@ -355,6 +355,20 @@ export function evaluateProductionHealth({ provenance, searchUpstreams, relaySta
   return { ok: failures.length === 0, failures, warnings };
 }
 
+// 只有連線失敗（0）才重試一次：Tailscale Funnel 入口偶發 TLS handshake EOF；真的回了非 401（例如 200）不重試，以免蓋掉密鑰失效。
+export async function probeRelayStatus({ fetchImpl = fetch, sleepImpl = sleep, retryDelayMs = 10_000 } = {}) {
+  const probe = () => fetchImpl(`${RELAY}?${new URLSearchParams({ q: "詐騙", days: "7" })}`, { signal: AbortSignal.timeout(30_000) })
+    .then((r) => {
+      r.body?.cancel();
+      return r.status;
+    })
+    .catch(() => 0);
+  const first = await probe();
+  if (first !== 0) return first;
+  await sleepImpl(retryDelayMs);
+  return probe();
+}
+
 async function fetchJson(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error(`${url} HTTP ${response.status}`);
@@ -369,8 +383,7 @@ async function main() {
     const params = new URLSearchParams({ q, days: "7" });
     searchUpstreams.push(await fetchJson(`${SITE}/api/search?${params}`).then((j) => j.upstream).catch((e) => `error:${e.message}`));
   }
-  const relayStatus = await fetch(`${RELAY}?${new URLSearchParams({ q: "詐騙", days: "7" })}`, { signal: AbortSignal.timeout(30_000) })
-    .then((r) => r.status).catch(() => 0);
+  const relayStatus = await probeRelayStatus();
   const knownOutages = parseKnownOutages(JSON.parse(readFileSync(KNOWN_OUTAGES_FILE, "utf8")));
   const govintelFeed = await fetchJson(`${SITE}${GOVINTEL_FEED_PATH}`).catch(() => null);
   const unifiedSite = await collectUnifiedSiteStatus();
