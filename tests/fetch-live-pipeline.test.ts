@@ -492,6 +492,7 @@ function makeCarryOverTwnews() {
 
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.resetModules();
@@ -508,6 +509,9 @@ afterEach(() => {
 
 describe("fetch-live pipeline integration (CWA)", () => {
   it("只使用已發布的合約有效事件產生 rollup、network 與摘要（Issue #80）", async () => {
+    // 只固定 Date（計時器照常）：台北剛過午夜時，沿用事件的「現在減 60 秒」會落到昨天的 rollup。
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-17T12:00:00+08:00"));
     const dataDir = setupEnv();
     process.env.SOURCES = "cwa,mofa";
     process.env.LLM_API_KEY = "";

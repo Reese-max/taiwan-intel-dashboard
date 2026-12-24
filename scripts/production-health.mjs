@@ -311,7 +311,7 @@ export async function dispatchHealthCheck({
   return { action: "dispatch" };
 }
 
-export function evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages = [], govintelFeed, unifiedStatuses, unifiedSite, now = Date.now() }) {
+export function evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, relayError, knownOutages = [], govintelFeed, unifiedStatuses, unifiedSite, now = Date.now() }) {
   const failures = [];
   const warnings = [];
   // 比較用原始值（四捨五入只用於顯示），未來超過容忍度的時間戳視為異常（與 refresh-watchdog 相同 5 分鐘）。
@@ -332,7 +332,10 @@ export function evaluateProductionHealth({ provenance, searchUpstreams, relaySta
   const okSearches = (searchUpstreams || []).filter((u) => u === "ok").length;
   if (!okSearches) failures.push(`站外搜尋全部失敗：${JSON.stringify(searchUpstreams)}`);
   else if (okSearches < (searchUpstreams || []).length) warnings.push(`站外搜尋部分失敗：${JSON.stringify(searchUpstreams)}`);
-  if (relayStatus !== 401) failures.push(`轉發服務不帶密鑰應回 401，實際 ${relayStatus || "連線失敗"}`);
+  // 站外搜尋走同一條轉發：同輪有搜尋成功就代表轉發活著，單次連不上（狀態 0）只列警告；真的回了 401 以外的狀態一律算失敗。
+  const relayReason = relayError ? `（${relayError}）` : "";
+  if (relayStatus === 0 && okSearches) warnings.push(`轉發服務連線失敗${relayReason}，但同輪站外搜尋有成功；本輪無法確認密鑰檢查是否有效`);
+  else if (relayStatus !== 401) failures.push(`轉發服務不帶密鑰應回 401，實際 ${relayStatus || `連線失敗${relayReason}`}`);
   if (govintelFeed !== undefined) {
     const feedResult = evaluateGovintelFeed(govintelFeed, now);
     failures.push(...feedResult.failures);
@@ -355,6 +358,36 @@ export function evaluateProductionHealth({ provenance, searchUpstreams, relaySta
   return { ok: failures.length === 0, failures, warnings };
 }
 
+// fetch 把真正原因包在 cause（ETIMEDOUT、ENOTFOUND、ECONNREFUSED、憑證錯誤等）；只取代碼，不印可能含網址的訊息。
+export function fetchErrorCode(error) {
+  if (error?.name === "TimeoutError" || error?.name === "AbortError") return "timeout";
+  const cause = error?.cause;
+  return String(cause?.code || cause?.errors?.find((e) => e?.code)?.code || error?.code || cause?.name || error?.name || "unknown");
+}
+
+export async function probeRelay({ fetchImpl = fetch } = {}) {
+  try {
+    const response = await fetchImpl(`${RELAY}?${new URLSearchParams({ q: "詐騙", days: "7" })}`, { signal: AbortSignal.timeout(30_000) });
+    response.body?.cancel().catch(() => {});
+    return { status: response.status };
+  } catch (error) {
+    return { status: 0, error: fetchErrorCode(error) };
+  }
+}
+
+// 回傳 "ok" 或 "error:<原因>"：原因取 Worker 的 upstreamDetail（例如 timeout、HTTP 502），連不到 Worker 時取連線錯誤代碼。
+export async function probeSearch(query, { fetchImpl = fetch } = {}) {
+  try {
+    const response = await fetchImpl(`${SITE}/api/search?${new URLSearchParams({ q: query, days: "7" })}`, { signal: AbortSignal.timeout(30_000) });
+    if (!response.ok) return `error:site HTTP ${response.status}`;
+    const { upstream, upstreamDetail } = await response.json();
+    if (upstream === "ok") return "ok";
+    return `error:${String(upstreamDetail || "unknown").replace(/https?:\/\/\S+/gi, "[url]").slice(0, 80)}`;
+  } catch (error) {
+    return `error:site ${fetchErrorCode(error)}`;
+  }
+}
+
 async function fetchJson(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error(`${url} HTTP ${response.status}`);
@@ -366,11 +399,9 @@ async function main() {
   const searchUpstreams = [];
   for (const [i, q] of ["詐騙", "車禍"].entries()) {
     if (i) await sleep(31_000); // 間隔避免自造限流
-    const params = new URLSearchParams({ q, days: "7" });
-    searchUpstreams.push(await fetchJson(`${SITE}/api/search?${params}`).then((j) => j.upstream).catch((e) => `error:${e.message}`));
+    searchUpstreams.push(await probeSearch(q));
   }
-  const relayStatus = await fetch(`${RELAY}?${new URLSearchParams({ q: "詐騙", days: "7" })}`, { signal: AbortSignal.timeout(30_000) })
-    .then((r) => r.status).catch(() => 0);
+  const relay = await probeRelay();
   const knownOutages = parseKnownOutages(JSON.parse(readFileSync(KNOWN_OUTAGES_FILE, "utf8")));
   const govintelFeed = await fetchJson(`${SITE}${GOVINTEL_FEED_PATH}`).catch(() => null);
   const unifiedSite = await collectUnifiedSiteStatus();
@@ -383,7 +414,7 @@ async function main() {
       })
       .catch(() => 0);
   }
-  const result = evaluateProductionHealth({ provenance, searchUpstreams, relayStatus, knownOutages, govintelFeed, unifiedStatuses, unifiedSite });
+  const result = evaluateProductionHealth({ provenance, searchUpstreams, relayStatus: relay.status, relayError: relay.error, knownOutages, govintelFeed, unifiedStatuses, unifiedSite });
   const corsFailures = evaluateGovintelCors(await fetchGovintelCorsOrigin());
   if (corsFailures.length) {
     result.failures.push(...corsFailures);
