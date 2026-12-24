@@ -70,7 +70,27 @@ describe("production health", () => {
 
   it("轉發服務不帶密鑰卻沒回 401 算失敗", () => {
     expect(evaluateProductionHealth({ ...healthy, relayStatus: 200 }).failures.join()).toMatch(/401/);
-    expect(evaluateProductionHealth({ ...healthy, relayStatus: 0 }).ok).toBe(false);
+    expect(evaluateProductionHealth({ ...healthy, relayStatus: undefined }).ok).toBe(false);
+  });
+
+  it("轉發連線失敗但同輪有搜尋成功只列警告，並寫明無法確認密鑰檢查", () => {
+    const r = evaluateProductionHealth({ ...healthy, searchUpstreams: ["error:timeout", "ok"], relayStatus: 0, relayError: "UND_ERR_CONNECT_TIMEOUT" });
+    expect(r).toMatchObject({ ok: true, failures: [] });
+    expect(r.warnings.join()).toMatch(/UND_ERR_CONNECT_TIMEOUT.*本輪無法確認密鑰檢查是否有效/);
+    expect(r.warnings.join()).toMatch(/站外搜尋部分失敗.*timeout/);
+  });
+
+  it("搜尋成功也不放寬真的回了 401 以外的狀態", () => {
+    for (const relayStatus of [200, 403, 502]) {
+      const r = evaluateProductionHealth({ ...healthy, relayStatus });
+      expect(r.failures).toEqual([`轉發服務不帶密鑰應回 401，實際 ${relayStatus}`]);
+    }
+  });
+
+  it("搜尋全部失敗時轉發連線失敗仍算失敗，兩者都帶出原因", () => {
+    const r = evaluateProductionHealth({ ...healthy, searchUpstreams: ["error:timeout", "error:HTTP 502"], relayStatus: 0, relayError: "ENOTFOUND" });
+    expect(r.failures).toHaveLength(2);
+    expect(r.failures.join()).toMatch(/站外搜尋全部失敗.*timeout.*HTTP 502.*連線失敗（ENOTFOUND）/);
   });
 
   it("LLM 複核失敗或跳過批次只列警告", () => {
