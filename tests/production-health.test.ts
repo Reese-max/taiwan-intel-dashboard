@@ -228,9 +228,7 @@ describe("production health 觸發", () => {
     const { check, notify } = workflow.jobs;
     expect(JSON.stringify(check)).not.toContain("secrets.");
     expect(check.steps.at(-1)).toEqual({ name: "巡檢正式站", run: "node scripts/production-health.mjs" });
-    expect(notify.permissions).toEqual({});
     expect(notify.needs).toBe("check");
-    expect(notify.if).toContain("needs.check.result == 'failure'");
   });
 
   it("資料更新每輪結束時呼叫 --dispatch，條件與接力相同，且不擋接力與通知", () => {

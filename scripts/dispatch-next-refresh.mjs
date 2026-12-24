@@ -51,8 +51,8 @@ export function hasOtherActiveRun(runs, currentRunId) {
   return runs.some((run) => Number(run?.id) !== currentRunId && ACTIVE_STATUSES.has(run?.status));
 }
 
-export async function githubRequest(url, { token, fetchImpl, sleepImpl, method = "GET", body } = {}) {
-  for (let attempt = 0; attempt < 3; attempt++) {
+export async function githubRequest(url, { token, fetchImpl, sleepImpl, method = "GET", body, attempts = 3 } = {}) {
+  for (let attempt = 0; attempt < attempts; attempt++) {
     try {
       const response = await fetchImpl(url, {
         method,
@@ -65,14 +65,14 @@ export async function githubRequest(url, { token, fetchImpl, sleepImpl, method =
         ...(body ? { body: JSON.stringify(body) } : {}),
         signal: AbortSignal.timeout(15_000),
       });
-      if ((response.status === 429 || response.status >= 500) && attempt < 2) {
+      if ((response.status === 429 || response.status >= 500) && attempt < attempts - 1) {
         await sleepImpl(1000 * 2 ** attempt);
         continue;
       }
       if (!response.ok) throw new Error(`GitHub API HTTP ${response.status}`);
       return response;
     } catch (error) {
-      if (attempt === 2 || /^GitHub API HTTP 4\d\d$/.test(String(error?.message))) throw error;
+      if (attempt === attempts - 1 || /^GitHub API HTTP 4\d\d$/.test(String(error?.message))) throw error;
       await sleepImpl(1000 * 2 ** attempt);
     }
   }

@@ -80,9 +80,9 @@ describe('Issue42: formal data publication uses the complete main branch ref', (
     expect(dryRun.jobs.audit.needs).toBe('fetch')
   })
 
-  it('keeps failure and cancellation notifications behind the same main ref boundary', () => {
+  it('keeps alert notifications behind the same main ref boundary and ignores cancelled runs', () => {
     expect(expression(workflow.jobs.notify.if)).toBe(
-      "always() && github.ref == 'refs/heads/main' && (failure() || cancelled())",
+      "always() && !cancelled() && github.ref == 'refs/heads/main'",
     )
   })
 

@@ -11,6 +11,13 @@
 9. 正式站的程式碼版本變更必須由使用者核准；例行資料更新可在稽核通過後自動部署已核准的程式碼版本。
 10. Commit message 使用 Conventional Commits 格式。
 
+## 上線規則
+
+1. 本專案狀態：使用中。GitHub Actions、巡檢與資料管線腳本併入 `main` 即生效；網站程式碼（`src/`、`static/`、建置腳本）要等 `ops/approved-code.json` 改到新 commit 並經使用者核准才上線（見 `docs/operations/release-gate.md`）。PR 要寫明屬於哪一種。
+2. Issue 在正式站實際驗收通過後才關閉；合併或 CI 綠燈不算。
+3. 新排程先手動執行成功一次，才加上 `schedule`。
+4. 只檢查「新功能」的巡檢項目，和核准該功能的 `ops/approved-code.json` 更新放在同一個 PR，避免檢查比功能先上線而連續誤報。
+
 ## Branch Strategy
 
 - `feature/*` — 功能開發分支

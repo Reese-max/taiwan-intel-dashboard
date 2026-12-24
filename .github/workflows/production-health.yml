@@ -4,7 +4,7 @@ name: 正式站巡檢
 # 已確認暫時無法修復的來源停更登記在 ops/known-source-outages.json，複查日前只列警告。
 # GitHub 的排程事件在這個 repo 大多被延遲或丟棄，所以主要由「更新資料並部署」的 health-dispatch job
 # 每 2 小時以 workflow_dispatch 觸發一次（scripts/production-health.mjs --dispatch）；cron 只是備援。
-# 失敗時 job 以非零結束並發 Telegram 通知；不寫入任何資料、不觸發部署。
+# 失敗時 job 以非零結束，並由 scripts/notify-alert.mjs 開告警 issue、發 Telegram；不寫入任何資料、不觸發部署。
 on:
   schedule:
     - cron: "41 */2 * * *"
@@ -32,19 +32,23 @@ jobs:
 
   notify:
     needs: check
-    if: ${{ always() && github.ref == 'refs/heads/main' && needs.check.result == 'failure' }}
+    # 成功時也要跑才能關閉告警；整個 run 被取消（新版本取代或手動取消）時不算失敗也不算恢復。
+    # workflow 層的 concurrency 讓同一 workflow 的兩個 run 不會同時跑到這裡，所以不會重複開 issue。
+    if: ${{ always() && !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    permissions: {}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
     steps:
-      - name: 巡檢異常通知（Telegram；未設 secrets 靜默跳過）
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: 更新告警 issue 並發 Telegram
         env:
+          NEEDS: ${{ toJSON(needs) }}
+          GITHUB_TOKEN: ${{ github.token }}
           TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          if [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ]; then
-            curl -s -m 15 -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
-              -d chat_id="$TG_CHAT" \
-              --data-urlencode text="⚠️ taiwan-intel-dashboard 正式站巡檢異常 — https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true
-          else
-            echo "TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID 未設定，跳過通知"
-          fi
+        run: node scripts/notify-alert.mjs production-health
