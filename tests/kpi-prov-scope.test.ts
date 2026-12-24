@@ -250,7 +250,8 @@ describe("computeKpiKey 與時間桶分組（Round 2 KPI 快取防過期）", ()
 
 describe("KPI 與每日計數排除 reference 資料集", () => {
   it("computeKpiMetrics 不計入 reference datasetId 事件（近 24h、風險數、每日桶）", () => {
-    const now = Date.now();
+    // 固定在當地中午：每日桶依執行環境時區分日，剛過午夜時「現在減 60 秒」會落到昨天。
+    const now = new Date(2026, 10, 17, 12).getTime();
     const recent = new Date(now - 60 * 1000).toISOString();
     const events: IntelEvent[] = [
       makeEvent({ id: "normal", timestamp: recent, riskLevel: "high" }),
