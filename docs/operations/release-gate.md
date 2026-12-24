@@ -43,7 +43,7 @@
 
 `operating-state`、`save-state` 與 `deploy` job 均帶 `if: github.ref == 'refs/heads/main'`。其他 branch 或 tag 的 `workflow_dispatch` 會跳過這些入口，既有 `needs` 鏈也阻止 fetch、audit、approved build 與接力 refresh；跳過不是驗證／部署成功。合法 main 排程、push 或手動更新仍可無人值守。此來源防護不取代平台對 workflow、環境與 Secrets 的控制，不能宣稱它可阻止有權修改 workflow 的操作者移除條件。
 
-同一個完整 main ref 條件也涵蓋 `pipeline-dry-run.yml` 的 fetch（繼承來源 secrets）與 `refresh-watchdog.yml` 的 check-and-dispatch（可觸發正式資料更新）。非 main 的手動執行會在 job 執行前跳過；dry-run 的 audit 仍依賴 fetch，main 的全來源 dry-run 與無人值守 watchdog 維持既有流程。`update-and-deploy.yml` 的 notify 也要求 main，保留正式流程失敗／取消時的通知，非 main 取消不會取得通知 secrets 或對外發送。[GitHub job 條件規則](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions)
+同一個完整 main ref 條件也涵蓋 `pipeline-dry-run.yml` 的 fetch（繼承來源 secrets）與 `refresh-watchdog.yml` 的 check-and-dispatch（可觸發正式資料更新）。非 main 的手動執行會在 job 執行前跳過；dry-run 的 audit 仍依賴 fetch，main 的全來源 dry-run 與無人值守 watchdog 維持既有流程。`update-and-deploy.yml` 的 notify 也要求 main，非 main 執行不會取得通知 secrets 或對外發送；整個 run 被取消（例如新版本取代）時不通知，也不算恢復。[GitHub job 條件規則](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions)
 
 ## 正常發布步驟
 

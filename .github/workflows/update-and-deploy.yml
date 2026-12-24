@@ -207,19 +207,23 @@ jobs:
 
   notify:
     needs: [operating-state, fetch, save-state, audit, build-approved, deploy]
-    if: ${{ always() && github.ref == 'refs/heads/main' && (failure() || cancelled()) }}
+    # 成功時也要跑才能關閉告警；整個 run 被取消（新版本取代或手動取消）時不算失敗也不算恢復。
+    # workflow 層的 concurrency 讓同一 workflow 的兩個 run 不會同時跑到這裡，所以不會重複開 issue。
+    if: ${{ always() && !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    permissions: {}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
     steps:
-      - name: 失敗／取消通知（Telegram；未設 secrets 靜默跳過）
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: 更新告警 issue 並發 Telegram
         env:
+          NEEDS: ${{ toJSON(needs) }}
+          GITHUB_TOKEN: ${{ github.token }}
           TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          if [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ]; then
-            curl -s -m 15 -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
-              -d chat_id="$TG_CHAT" \
-              --data-urlencode text="⚠️ taiwan-intel-dashboard run ${{ github.run_id }}（guard=${{ needs['operating-state'].result }}、fetch=${{ needs.fetch.result }}、audit=${{ needs.audit.result }}、build=${{ needs['build-approved'].result }}、state=${{ needs['save-state'].result }}、deploy=${{ needs.deploy.result }}）— https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true
-          else
-            echo "TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID 未設定，跳過通知"
-          fi
+        run: node scripts/notify-alert.mjs update-and-deploy

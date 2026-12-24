@@ -1,0 +1,29 @@
+name: 告警測試
+
+# 手動確認 Telegram 收得到：勾選 send 才會發一則測試訊息，沒送達就紅燈並印出原因；不碰任何 issue。
+on:
+  workflow_dispatch:
+    inputs:
+      send:
+        description: "發送一則 Telegram 測試訊息"
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: ${{ inputs.send && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: 發送測試訊息
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node scripts/notify-alert.mjs --test
