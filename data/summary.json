@@ -1,0 +1,84 @@
+{
+  "domestic": "今日情勢顯示多線風險並發：國內方面，連假交通壓力與山區結冰管制並存，死亡彎道與重機事故凸顯假期出行安全漏洞；永和氣爆重傷消防員引發保險缺口政治爭議，暴露災害救援保障制度弱點。國際方面，厄瓜多土石流與印度礦災反映全球災防警報需求升溫；美中AI法制競爭白熱化，臺灣產業鏈面臨出口管制與自主研發雙重壓力，經濟韌性與產業佈局成關鍵風險點。",
+  "international": "中東戰事急劇升溫，伊朗同時攻擊科威特與美軍防禦系統，並在荷莫茲海峽佈雷阻撓油輪，能源供應鏈與區域安全面臨斷裂風險。歐亞戰場上，俄軍在停火前對基輔發動重擊，凸顯和平協議脆弱性。非洲伊波拉疫情擴散，疊加多國軍政府內部動盪及恐怖組織攻勢，形成多點爆發的複合危機，全球安全架構正承受極端壓力。",
+  "recent24h": "佛州發生重大滅門刺殺案，男子殺害1女3童後自殘；厄瓜多受聖嬰現象影響，土石流致至少17人罹難。國內臺7甲、臺14甲線因天候及預警實施封路。另關注臺大醫事爭議及14歲幼童性侵案無罪判決所引之輿論反彈。",
+  "byCategory": {
+    "治安": "治安現聚焦臺南雙警案爭議與高雄槍案追緝，同步嚴控美國DNS封鎖波及網路服務，並處理海外滅門案審判及死囚執行壓力。",
+    "資安": "AI自主攻擊框架成資安頭號風險，晶豪科等企業陸續證實遭滲透，北韓與中國背書集團並列高威脅。",
+    "反詐": "資安攻擊與AI深偽詐騙並發，日本個資外洩恐助長犯罪；本土警方連破搶劫運毒案，政治人物成詐團新目標。",
+    "交通": "省道臺七甲、臺十四甲因天氣預警封閉；三重警車闖紅燈撞死男大生案持續發酵，引發對警察勤務制度與司法責任的廣泛討論。"
+  },
+  "trend": "數據先升至高點後急劇回落，末兩日跌幅顯著，整體呈高位回落的下降趨勢。",
+  "dailyCounts": [
+    1716,
+    1844,
+    2166,
+    1276,
+    975
+  ],
+  "clusterSummaries": {
+    "c111": "三重警員鳴笛闖紅燈致男大生身亡，引發外界對救急優先權界線與執法程序是否適當的激烈爭議。",
+    "c37": "前宜蘭縣長林姿妙捲入信大水泥弊案，於卸任首日遭法院裁準羈押禁見。",
+    "c90": "高雄角頭「細漢達達」遭開五槍擊斃，白牌車司機等共犯落網並遭羈押，槍手仍在逃，死者遺體檢出兩顆彈頭。",
+    "c128": "臺南柳營科技園區環保廠爆發大火，現場傳爆炸聲，84名消防員出動搶救，造成3人燒燙傷。",
+    "c65": "臺南雙警案改判無期引發社會譁然，政研議修法禁止假釋，藍白與家屬抗議追問死刑裁量。",
+    "c80": "前縣長林姿妙涉信大水泥弊案疑串證，於卸任首日遭羈押禁見，其涉助子獲利逾兩千萬元，議員兒就職日成階下囚。",
+    "c91": "臺中檢警破獲涉賭場洗錢逾13億之集團，拘押9名嫌；另尋回失聯馬來西亞少女，證實其涉詐欺亦遭羈押禁見。",
+    "c207": "嘉義縣議員何秀英、陳慶桐父子就職前夕涉賄選收押，何獲交保，陳無法宣誓"
+  },
+  "clusterVersions": {
+    "c111": "[\"twnews-10oriex\",\"twnews-10p3g1u\",\"twnews-10uem9\",\"twnews-10uem9\",\"twnews-10v9vl8\",\"twnews-10wevmf\",\"twnews-10wk3pa\",\"twnews-1104bw\",\"twnews-1104bw\",\"twnews-1104ct\",\"twnews-1104ct\",\"twnews-1104eo\",\"twnews-11054b\",\"twnews-11056b\",\"twnews-112n277\",\"twnews-11k1a8t\",\"twnews-11qk4m6\",\"twnews-11xcdkr\",\"twnews-12zvdsk\",\"twnews-12zvdsk\",\"twnews-13801dq\",\"twnews-13801dq\",\"twnews-13801dq\",\"twnews-13801dq\",\"twnews-13c1u6e\",\"twnews-13junq8\",\"twnews-13qkfeu\",\"twnews-13selej\",\"twnews-13su3i5\",\"twnews-13vl0ln\",\"twnews-1485i16\",\"twnews-14pq94i\",\"twnews-14sighb\",\"twnews-15f71hp\",\"twnews-15f71hp\",\"twnews-15t0qae\",\"twnews-168nm07\",\"twnews-16rll02\",\"twnews-171yibq\",\"twnews-178or17\",\"twnews-178or17\",\"twnews-178or17\",\"twnews-17h6lte\",\"twnews-17seh02\",\"twnews-17y95w\",\"twnews-17zq6vt\",\"twnews-181e3rc\",\"twnews-18kgabx\",\"twnews-18knozo\",\"twnews-18ttmo4\",\"twnews-18vw0jb\",\"twnews-19az3t1\",\"twnews-19azny1\",\"twnews-19azny1\",\"twnews-19azrxu\",\"twnews-19azrxu\",\"twnews-19azrxy\",\"twnews-19azsu4\",\"twnews-19b0fhv\",\"twnews-19b0ha2\",\"twnews-19b0j2b\",\"twnews-19b0jpw\",\"twnews-19b0jpw\",\"twnews-19b0kov\",\"twnews-19b0kpo\",\"twnews-19b0lem\",\"twnews-1ac3n5a\",\"twnews-1ajzc8x\",\"twnews-1b2wxsy\",\"twnews-1bb914z\",\"twnews-1bmbl7h\",\"twnews-1c4wwao\",\"twnews-1caan5m\",\"twnews-1caan5m\",\"twnews-1co60o1\",\"twnews-1cpogfr\",\"twnews-1ctqg35\",\"twnews-1dhikuu\",\"twnews-1dhikuu\",\"twnews-1dwds81\",\"twnews-1e81pc9\",\"twnews-1f2b3mt\",\"twnews-1f9wd6u\",\"twnews-1goabcr\",\"twnews-1gvqdbq\",\"twnews-1gvsnlv\",\"twnews-1h25bza\",\"twnews-1hlpvh4\",\"twnews-1hpahe3\",\"twnews-1hs0vvm\",\"twnews-1i8w6h4\",\"twnews-1i9yw8g\",\"twnews-1iv76ny\",\"twnews-1iwo7mm\",\"twnews-1jhroox\",\"twnews-1jhroox\",\"twnews-1jt0sj5\",\"twnews-1jvfvd7\",\"twnews-1k3gjbi\",\"twnews-1k3t4au\",\"twnews-1kbhxni\",\"twnews-1kbhxr3\",\"twnews-1kdjnf\",\"twnews-1kmrqat\",\"twnews-1l5lwz6\",\"twnews-1l6xwtp\",\"twnews-1lcjk6p\",\"twnews-1li4pny\",\"twnews-1lqoid7\",\"twnews-1mcfljf\",\"twnews-1mehlsi\",\"twnews-1mxhqm0\",\"twnews-1nv0epa\",\"twnews-1ofi2ke\",\"twnews-1om08xc\",\"twnews-1oz1l3i\",\"twnews-1p5ykw7\",\"twnews-1pm00rp\",\"twnews-1puk2lb\",\"twnews-1px2hf4\",\"twnews-1py61kj\",\"twnews-1qacuj7\",\"twnews-1qacuj7\",\"twnews-1qdb51m\",\"twnews-1qpjgz\",\"twnews-1qpm49c\",\"twnews-1ru6s02\",\"twnews-1sxarrb\",\"twnews-1tfr6nx\",\"twnews-1vb6gwx\",\"twnews-1vop0lg\",\"twnews-1vtkr3g\",\"twnews-1vvjtbl\",\"twnews-1wido1p\",\"twnews-1xuc4vh\",\"twnews-1xuc5j7\",\"twnews-1xye310\",\"twnews-1y0mjwx\",\"twnews-1y78upw\",\"twnews-256e5c\",\"twnews-2ut7pf\",\"twnews-2ylxmx\",\"twnews-3dylha\",\"twnews-3wqho2\",\"twnews-4nkzub\",\"twnews-4xc5j6\",\"twnews-576jg1\",\"twnews-5e2hn5\",\"twnews-5jgvj0\",\"twnews-62eop4\",\"twnews-69lybl\",\"twnews-6kkgru\",\"twnews-6t9qdy\",\"twnews-7iwszj\",\"twnews-7k5f89\",\"twnews-7ziojx\",\"twnews-846586\",\"twnews-88dzkv\",\"twnews-8gnidt\",\"twnews-8ofzmq\",\"twnews-8y72c6\",\"twnews-90t9g6\",\"twnews-91fxz6\",\"twnews-9oih2q\",\"twnews-a2btt0\",\"twnews-acki0u\",\"twnews-ahk1md\",\"twnews-alcx90\",\"twnews-b7ddo6\",\"twnews-b7l0pe\",\"twnews-bojcgg\",\"twnews-bq7mf8\",\"twnews-btcn8t\",\"twnews-bzfknz\",\"twnews-cerwz\",\"twnews-cuvf1z\",\"twnews-cyfn3i\",\"twnews-dbdmyn\",\"twnews-dg1gb9\",\"twnews-dv7ix3\",\"twnews-dwtvyw\",\"twnews-edjasw\",\"twnews-er2s0e\",\"twnews-f0yqab\",\"twnews-fb182a\",\"twnews-fnlk8e\",\"twnews-fqn6sf\",\"twnews-hco1xe\",\"twnews-ia0n0c\",\"twnews-imdvk2\",\"twnews-j31qtz\",\"twnews-jfl1o5\",\"twnews-mnnfqd\",\"twnews-mnnfqd\",\"twnews-n44r2t\",\"twnews-n6z3d8\",\"twnews-o1b8pu\",\"twnews-o1c0le\",\"twnews-okjo2n\",\"twnews-ouqvkj\",\"twnews-ozzzv7\",\"twnews-p0ial5\",\"twnews-p0ial5\",\"twnews-p8ryey\",\"twnews-pl2rq3\",\"twnews-ppz7of\",\"twnews-prk46a\",\"twnews-psubla\",\"twnews-pxfzhx\",\"twnews-pzyme7\",\"twnews-q9tdy0\",\"twnews-qga65t\",\"twnews-raztuh\",\"twnews-rvix5p\",\"twnews-sj327h\",\"twnews-tpilu7\",\"twnews-ui972y\",\"twnews-un6mk7\",\"twnews-uqc6n3\",\"twnews-vlmx25\",\"twnews-vphrwv\",\"twnews-w8onat\",\"twnews-wcu66r\",\"twnews-winh29\",\"twnews-x5zy6t\",\"twnews-xcjv2k\",\"twnews-xcjv4d\",\"twnews-xcjv6b\",\"twnews-xes5e2\",\"twnews-xq6feg\",\"twnews-yl50rk\",\"twnews-yylamy\",\"twnews-yylaov\",\"twnews-yylaqn\",\"twnews-z78cyq\",\"twnews-zltkw5\",\"twnews-zq0rdu\",\"twnews-zrowlp\",\"twnews-zt6jje\"]",
+    "c37": "[\"twnews-102q72c\",\"twnews-10ciebf\",\"twnews-1104a8\",\"twnews-1105ws\",\"twnews-11asb6\",\"twnews-13qkfki\",\"twnews-13qkh3g\",\"twnews-13z0cy5\",\"twnews-144lr8v\",\"twnews-16538r7\",\"twnews-16k339p\",\"twnews-16u2hjk\",\"twnews-16ydf3j\",\"twnews-16ydf3j\",\"twnews-16ydf3j\",\"twnews-180d2vw\",\"twnews-188ojyl\",\"twnews-188ojyl\",\"twnews-188ojyl\",\"twnews-18qmuae\",\"twnews-18xcmpb\",\"twnews-19u16ri\",\"twnews-1ad97gp\",\"twnews-1c0tar0\",\"twnews-1celm26\",\"twnews-1ck3um7\",\"twnews-1dc0m0i\",\"twnews-1dekoy2\",\"twnews-1dschg5\",\"twnews-1e2fe2w\",\"twnews-1e87yhe\",\"twnews-1felr3n\",\"twnews-1hk6jro\",\"twnews-1jygqyh\",\"twnews-1l3y46l\",\"twnews-1l715yb\",\"twnews-1myzy1h\",\"twnews-1mzwoeq\",\"twnews-1ne5kv3\",\"twnews-1o64v4u\",\"twnews-1o64v4u\",\"twnews-1of756u\",\"twnews-1os0ym\",\"twnews-1qq7624\",\"twnews-1qy3tdf\",\"twnews-1rinhuz\",\"twnews-1s4k4vo\",\"twnews-1xuc5m2\",\"twnews-1xuc82y\",\"twnews-252x24\",\"twnews-2muh6h\",\"twnews-2qpuv7\",\"twnews-2ywoj4\",\"twnews-2ywoj4\",\"twnews-2ywoj4\",\"twnews-41fre7\",\"twnews-4wwym1\",\"twnews-5d68nr\",\"twnews-5f495c\",\"twnews-6q9vxn\",\"twnews-7tsdsg\",\"twnews-95j095\",\"twnews-9fgg54\",\"twnews-9jkslp\",\"twnews-a78ygx\",\"twnews-ematva\",\"twnews-evhqx2\",\"twnews-evhqx2\",\"twnews-evhqx2\",\"twnews-grnff2\",\"twnews-h117uw\",\"twnews-hv65q\",\"twnews-ia0n16\",\"twnews-ia0n6j\",\"twnews-ia0o02\",\"twnews-ia0pjr\",\"twnews-ia0pqb\",\"twnews-iop1bx\",\"twnews-j665yn\",\"twnews-m8e6r\",\"twnews-mwzobv\",\"twnews-nd8la2\",\"twnews-nh03rp\",\"twnews-ozgeo8\",\"twnews-q33xgc\",\"twnews-qkthjv\",\"twnews-qolhnf\",\"twnews-r72qx6\",\"twnews-rdh0j9\",\"twnews-u1inkf\",\"twnews-weqow3\",\"twnews-wh62d7\",\"twnews-xcjv4e\",\"twnews-yvp80w\"]",
+    "c90": "[\"twnews-10a7gtv\",\"twnews-11054c\",\"twnews-128oiit\",\"twnews-1292em6\",\"twnews-1298j6f\",\"twnews-1298j6f\",\"twnews-14t826l\",\"twnews-1537ev6\",\"twnews-15hudig\",\"twnews-16ux1rb\",\"twnews-19b0ivo\",\"twnews-19b0m7q\",\"twnews-19j695z\",\"twnews-19pfpsi\",\"twnews-1bkswzc\",\"twnews-1c6302u\",\"twnews-1cee62d\",\"twnews-1d23uyb\",\"twnews-1ejhhm3\",\"twnews-1em9lgx\",\"twnews-1em9lgx\",\"twnews-1euehxf\",\"twnews-1euehxf\",\"twnews-1guo32r\",\"twnews-1guo32r\",\"twnews-1h9jlef\",\"twnews-1hufyta\",\"twnews-1k5vamg\",\"twnews-1ks7tgf\",\"twnews-1kx44aj\",\"twnews-1lp09bz\",\"twnews-1nyik70\",\"twnews-1opxst7\",\"twnews-1p0sgc8\",\"twnews-1p9hw2p\",\"twnews-1prhgsg\",\"twnews-1pxkvg1\",\"twnews-1q01z3e\",\"twnews-1qdr1h3\",\"twnews-1s3cmib\",\"twnews-1toda9b\",\"twnews-1u03zx8\",\"twnews-1wgq7at\",\"twnews-1wonbwl\",\"twnews-1x6lzl\",\"twnews-1xnm3fl\",\"twnews-1yfy5ok\",\"twnews-1yp7zm7\",\"twnews-3z98tm\",\"twnews-4j4zla\",\"twnews-6akh6v\",\"twnews-6iyh2o\",\"twnews-70609c\",\"twnews-9r6c3o\",\"twnews-a3mnse\",\"twnews-aok095\",\"twnews-brkknc\",\"twnews-crqef4\",\"twnews-dyfii7\",\"twnews-f6fyyl\",\"twnews-fnisja\",\"twnews-fwt1x4\",\"twnews-fwt1x4\",\"twnews-fydkf5\",\"twnews-hizmwb\",\"twnews-kuae05\",\"twnews-l2t1gw\",\"twnews-lqjivl\",\"twnews-nq1bw4\",\"twnews-qa6xk2\",\"twnews-r1qqfy\",\"twnews-rprmmv\",\"twnews-rpwbd\",\"twnews-sks3tu\",\"twnews-ta1321\",\"twnews-ta1321\",\"twnews-v6xoc2\",\"twnews-wd5swz\",\"twnews-wpsyx4\",\"twnews-xeol2u\",\"twnews-zfdbnc\",\"twnews-zker59\"]",
+    "c128": "[\"twnews-10ah6rc\",\"twnews-11058w\",\"twnews-11p6pix\",\"twnews-12xmw15\",\"twnews-135hdl3\",\"twnews-138w62d\",\"twnews-14y4gwk\",\"twnews-16ka55s\",\"twnews-16tkjzn\",\"twnews-19aznuh\",\"twnews-19azpnf\",\"twnews-19azr8a\",\"twnews-19b1erk\",\"twnews-19b1erk\",\"twnews-19ybilg\",\"twnews-19ybilg\",\"twnews-1aubxq4\",\"twnews-1dnz74b\",\"twnews-1fr395i\",\"twnews-1gbjqbb\",\"twnews-1hbd98c\",\"twnews-1jdsg7v\",\"twnews-1k8isih\",\"twnews-1kbhxp7\",\"twnews-1ki1oni\",\"twnews-1l5lwz7\",\"twnews-1l5lx2v\",\"twnews-1m0f2t1\",\"twnews-1mmyfgq\",\"twnews-1qr03mc\",\"twnews-1qzv808\",\"twnews-1sjk61p\",\"twnews-1tg7bmp\",\"twnews-1tg7bmp\",\"twnews-1trn94k\",\"twnews-1u49mrd\",\"twnews-1x3hmdu\",\"twnews-1xr74yp\",\"twnews-1y1pw26\",\"twnews-59k6iw\",\"twnews-9ji46a\",\"twnews-9ji46a\",\"twnews-9v2uu2\",\"twnews-a7gyzi\",\"twnews-adax63\",\"twnews-agk27c\",\"twnews-ak3apa\",\"twnews-dosqrs\",\"twnews-e6589l\",\"twnews-ia0n20\",\"twnews-ia0nx5\",\"twnews-ia0pjv\",\"twnews-ia0r6l\",\"twnews-j28qwc\",\"twnews-jklugh\",\"twnews-jw2qmu\",\"twnews-jw3gk5\",\"twnews-mbhfcm\",\"twnews-onwgml\",\"twnews-or84ys\",\"twnews-qe2l5k\",\"twnews-s7o7ms\",\"twnews-s9w1l7\",\"twnews-wc2y36\",\"twnews-xu6kha\",\"twnews-z25ix9\"]",
+    "c65": "[\"twnews-1050j9o\",\"twnews-110uoul\",\"twnews-11wk572\",\"twnews-1390s09\",\"twnews-14gdcg3\",\"twnews-14omvfw\",\"twnews-15alwwz\",\"twnews-15pdq78\",\"twnews-16d582q\",\"twnews-16hrkrv\",\"twnews-16i9uj4\",\"twnews-16ypfjt\",\"twnews-1bm9ry7\",\"twnews-1do826p\",\"twnews-1gj57td\",\"twnews-1gjrift\",\"twnews-1iqkst6\",\"twnews-1j3pka\",\"twnews-1jrlxf5\",\"twnews-1k4km43\",\"twnews-1l5lxre\",\"twnews-1mpovdz\",\"twnews-1p5mc4u\",\"twnews-1pyhbuf\",\"twnews-1sqmd70\",\"twnews-1tl4wty\",\"twnews-1uhubu2\",\"twnews-1v1b24\",\"twnews-1vqiq2p\",\"twnews-1w9yf8w\",\"twnews-1xm3l36\",\"twnews-1yvo7jw\",\"twnews-2zicah\",\"twnews-321vag\",\"twnews-5wd0pg\",\"twnews-79trfw\",\"twnews-9lghhh\",\"twnews-bmgoe6\",\"twnews-ctow64\",\"twnews-f21kji\",\"twnews-fcsa1m\",\"twnews-kdx70d\",\"twnews-kezjy7\",\"twnews-maqetp\",\"twnews-odirg7\",\"twnews-q18ekn\",\"twnews-q634tj\",\"twnews-te20uv\",\"twnews-tgbqlw\",\"twnews-vfo76k\",\"twnews-w87nzy\",\"twnews-wc3dp\",\"twnews-wq9e0b\",\"twnews-xhh4v2\",\"twnews-xu5qtv\"]",
+    "c80": "[\"twnews-10tv5ds\",\"twnews-15iin3m\",\"twnews-15y3pa7\",\"twnews-16nfc4k\",\"twnews-172tkpc\",\"twnews-172tkpc\",\"twnews-1c0nrw5\",\"twnews-1ctqkxi\",\"twnews-1daharj\",\"twnews-1dfftq0\",\"twnews-1greeew\",\"twnews-1i883dk\",\"twnews-1k93wo7\",\"twnews-1k93wo7\",\"twnews-1l285ny\",\"twnews-1megcut\",\"twnews-1qkzozt\",\"twnews-1qmrxwg\",\"twnews-1symlc7\",\"twnews-1tacaqv\",\"twnews-1tb40bh\",\"twnews-1tq815m\",\"twnews-1ubow2a\",\"twnews-1wg4p5p\",\"twnews-1x8e784\",\"twnews-4ka9i5\",\"twnews-5ej5s7\",\"twnews-6q18k2\",\"twnews-82renw\",\"twnews-au6fb1\",\"twnews-av2pl4\",\"twnews-b96v31\",\"twnews-dd7n5h\",\"twnews-e8w8bh\",\"twnews-eumq4f\",\"twnews-gzsc1q\",\"twnews-gzsc1q\",\"twnews-h2x8ml\",\"twnews-h7rgk5\",\"twnews-iry2p4\",\"twnews-ivc170\",\"twnews-kbz5zy\",\"twnews-oc8yym\",\"twnews-ut8qgi\",\"twnews-v7xs9l\",\"twnews-wawbdq\",\"twnews-wf2wf7\",\"twnews-xjmhva\"]",
+    "c91": "[\"twnews-123jojv\",\"twnews-12im3z\",\"twnews-13qkffx\",\"twnews-170f5fu\",\"twnews-185q985\",\"twnews-19n5vpz\",\"twnews-1czjbj\",\"twnews-1dd3gdz\",\"twnews-1deiq2q\",\"twnews-1dnmu0i\",\"twnews-1e1ltf9\",\"twnews-1fzvopy\",\"twnews-1g2a2kl\",\"twnews-1ictaio\",\"twnews-1o64cwd\",\"twnews-1okvw5s\",\"twnews-1spnbne\",\"twnews-1sycexl\",\"twnews-1ubdp7v\",\"twnews-1uwbz09\",\"twnews-1wnky5h\",\"twnews-1wz7uja\",\"twnews-32jcc9\",\"twnews-3c2ung\",\"twnews-3nionb\",\"twnews-514e0v\",\"twnews-8zij6s\",\"twnews-abvys0\",\"twnews-b8x3pv\",\"twnews-c2twdc\",\"twnews-cvcifm\",\"twnews-dzh5o4\",\"twnews-f2w3la\",\"twnews-fshvdg\",\"twnews-gw4wum\",\"twnews-js0s5f\",\"twnews-ldhlve\",\"twnews-m4svxk\",\"twnews-nt2tvy\",\"twnews-t08tuc\",\"twnews-v4mp76\",\"twnews-vcbc5m\",\"twnews-w05j3u\",\"twnews-xewki\",\"twnews-ydeaq7\",\"twnews-yepncs\",\"twnews-yepncs\",\"twnews-yystkn\"]",
+    "c207": "[\"twnews-102r4fr\",\"twnews-11bbdpj\",\"twnews-12vw9zj\",\"twnews-13qkh3a\",\"twnews-13uwmub\",\"twnews-13xa44d\",\"twnews-144w1gz\",\"twnews-17ztk0s\",\"twnews-1b3q271\",\"twnews-1bsep3l\",\"twnews-1e7yi7o\",\"twnews-1fuvhfk\",\"twnews-1fw0a7y\",\"twnews-1hvajb0\",\"twnews-1oexkdw\",\"twnews-1oy8mk0\",\"twnews-1u6ovke\",\"twnews-1u9trtd\",\"twnews-1ugooa1\",\"twnews-1wxr60c\",\"twnews-1y9xklx\",\"twnews-33mz8l\",\"twnews-6rhz52\",\"twnews-az89zp\",\"twnews-fiqx4g\",\"twnews-g18bza\",\"twnews-hdmzy0\",\"twnews-hdmzy0\",\"twnews-jiytrv\",\"twnews-lg6i7e\",\"twnews-ltfiqx\",\"twnews-n64v5o\",\"twnews-t9pl2r\",\"twnews-w7uanb\",\"twnews-yu5wk5\",\"twnews-z9r10o\",\"twnews-zk1fe\"]"
+  },
+  "degraded": {
+    "domestic": false,
+    "international": false
+  },
+  "lastSuccessAt": "2026-12-26T23:27:41.933Z",
+  "lastSuccessAtByScope": {
+    "domestic": "2026-12-26T23:27:41.933Z",
+    "international": "2026-12-26T23:27:41.933Z"
+  },
+  "lastSuccessful": {
+    "domestic": "今日情勢顯示多線風險並發：國內方面，連假交通壓力與山區結冰管制並存，死亡彎道與重機事故凸顯假期出行安全漏洞；永和氣爆重傷消防員引發保險缺口政治爭議，暴露災害救援保障制度弱點。國際方面，厄瓜多土石流與印度礦災反映全球災防警報需求升溫；美中AI法制競爭白熱化，臺灣產業鏈面臨出口管制與自主研發雙重壓力，經濟韌性與產業佈局成關鍵風險點。",
+    "international": "中東戰事急劇升溫，伊朗同時攻擊科威特與美軍防禦系統，並在荷莫茲海峽佈雷阻撓油輪，能源供應鏈與區域安全面臨斷裂風險。歐亞戰場上，俄軍在停火前對基輔發動重擊，凸顯和平協議脆弱性。非洲伊波拉疫情擴散，疊加多國軍政府內部動盪及恐怖組織攻勢，形成多點爆發的複合危機，全球安全架構正承受極端壓力。",
+    "recent24h": "佛州發生重大滅門刺殺案，男子殺害1女3童後自殘；厄瓜多受聖嬰現象影響，土石流致至少17人罹難。國內臺7甲、臺14甲線因天候及預警實施封路。另關注臺大醫事爭議及14歲幼童性侵案無罪判決所引之輿論反彈。",
+    "byCategory": {
+      "治安": "治安現聚焦臺南雙警案爭議與高雄槍案追緝，同步嚴控美國DNS封鎖波及網路服務，並處理海外滅門案審判及死囚執行壓力。",
+      "資安": "AI自主攻擊框架成資安頭號風險，晶豪科等企業陸續證實遭滲透，北韓與中國背書集團並列高威脅。",
+      "反詐": "資安攻擊與AI深偽詐騙並發，日本個資外洩恐助長犯罪；本土警方連破搶劫運毒案，政治人物成詐團新目標。",
+      "交通": "省道臺七甲、臺十四甲因天氣預警封閉；三重警車闖紅燈撞死男大生案持續發酵，引發對警察勤務制度與司法責任的廣泛討論。"
+    },
+    "trend": "數據先升至高點後急劇回落，末兩日跌幅顯著，整體呈高位回落的下降趨勢。",
+    "clusterSummaries": {
+      "c111": "三重警員鳴笛闖紅燈致男大生身亡，引發外界對救急優先權界線與執法程序是否適當的激烈爭議。",
+      "c37": "前宜蘭縣長林姿妙捲入信大水泥弊案，於卸任首日遭法院裁準羈押禁見。",
+      "c90": "高雄角頭「細漢達達」遭開五槍擊斃，白牌車司機等共犯落網並遭羈押，槍手仍在逃，死者遺體檢出兩顆彈頭。",
+      "c128": "臺南柳營科技園區環保廠爆發大火，現場傳爆炸聲，84名消防員出動搶救，造成3人燒燙傷。",
+      "c65": "臺南雙警案改判無期引發社會譁然，政研議修法禁止假釋，藍白與家屬抗議追問死刑裁量。",
+      "c80": "前縣長林姿妙涉信大水泥弊案疑串證，於卸任首日遭羈押禁見，其涉助子獲利逾兩千萬元，議員兒就職日成階下囚。",
+      "c91": "臺中檢警破獲涉賭場洗錢逾13億之集團，拘押9名嫌；另尋回失聯馬來西亞少女，證實其涉詐欺亦遭羈押禁見。",
+      "c207": "嘉義縣議員何秀英、陳慶桐父子就職前夕涉賄選收押，何獲交保，陳無法宣誓"
+    },
+    "model": "agnes-3.0-flash",
+    "generatedAt": "2026-12-26T23:27:41.933Z",
+    "scopeMetadata": {
+      "domestic": {
+        "generatedAt": "2026-12-26T23:27:41.933Z",
+        "model": "agnes-3.0-flash"
+      },
+      "international": {
+        "generatedAt": "2026-12-26T23:27:41.933Z",
+        "model": "agnes-3.0-flash"
+      }
+    }
+  },
+  "model": "agnes-3.0-flash",
+  "generatedAt": "2026-12-26T23:27:41.933Z"
+}
