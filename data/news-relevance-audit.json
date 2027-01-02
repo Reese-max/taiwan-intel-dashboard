@@ -1,0 +1,377 @@
+{
+  "generatedAt": "2026-12-03T11:54:09.850Z",
+  "windowHours": 24,
+  "windowStart": "2026-12-02T11:54:09.850Z",
+  "note": "以下為待人工判讀候選，不代表已確認錯誤；誤殺候選是被閘門排除的項目，漏網候選是通過閘門的項目。",
+  "population": {
+    "rawUnique": 2599,
+    "accepted": 1059,
+    "rejected": 1540
+  },
+  "samples": {
+    "potentialFalseNegatives": [
+      {
+        "title": "AAA倒數2天突發公告！TWS韓振不來高雄了 缺席的中國籍偶像還有他 - 鏡報",
+        "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE0tVmlfaHc1Y2h2N3RSdFoySjdobWlWVDhhMkxTbmx1dVYtcDJPbHpCNUlReVU1a0J1X3VDSFBraTlXcGF5TFdNWmV1MWdZMXVGWkg4?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:50:00 GMT",
+        "source": "GN 家暴兒虐 6h",
+        "hint": "治安",
+        "authority": "media",
+        "description": "AAA倒數2天突發公告！TWS韓振不來高雄了 缺席的中國籍偶像還有他 鏡報"
+      },
+      {
+        "title": "致敬 AirDrop！安卓手機「碰一下」秒傳照片、最新支援名單出爐 - ETtoday新聞雲",
+        "link": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE8xMzB3eHg5M25RQ0dLNjZGbUlzdXhVVkdwWnRQQTdNRmt6RjVaUDBKQklDenRLWmVLZk5TLUZJQU54U1JlZUFCZTIxZEd2UXoydS1vQ0RaX0FYVGZReVHSAUtBVV95cUxNUDlObllRM09KRXpjcDRPeDVPaUgtcmxSX0EydXZ3Qi15dEZpNmp5SmFIbFFuamFMdENvU2VRZ2ktcVdXVkRDbk52OVE?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:49:00 GMT",
+        "source": "GN ETtoday 綜合治安 3h",
+        "hint": "治安",
+        "authority": "media",
+        "description": "致敬 AirDrop！安卓手機「碰一下」秒傳照片、最新支援名單出爐 ETtoday新聞雲"
+      },
+      {
+        "title": "選後百萬遮陽傘趁夜「冒出來」 綠議員批噱頭：不如拿去種樹",
+        "link": "https://news.ltn.com.tw/news/Taipei/breakingnews/5662234",
+        "pubDate": "Thu, 03 Dec 2026 19:47:59 +0800",
+        "source": "自由時報 地方",
+        "hint": "治安",
+        "authority": "media",
+        "description": "台北市長蔣萬連任後第5天，信義區造價逾740萬元的天價「秀珍菇」遮陽傘進場施工，引發熱議。民進黨市議員林延鳳認為遮陽傘效益有限，呼籲市府重新檢視政策，經費投入更具長遠效益的城市...…"
+      },
+      {
+        "title": "五股交流道北入通車卻仍塞車李宇翔、林淑芬協調中央提6項改善方案| 大台北| 地方 - udn",
+        "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9xbFFpc0R2XzZsX244NjZLWlVlS3pKV21HaWlhTUp4MkpvQ0tvRW9ySXh1NHRlcUJXeUlYRlJnc05vQ0hlcmdBeC1vX0tOYVlK?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:46:17 GMT",
+        "source": "GN UDN 綜合治安",
+        "hint": "治安",
+        "authority": "media",
+        "description": "五股交流道北入通車卻仍塞車李宇翔、林淑芬協調中央提6項改善方案| 大台北| 地方 udn"
+      },
+      {
+        "title": "藍綠議員都關注 「桃小巴」預算明年暴增至4.84億遭擱置",
+        "link": "https://news.ltn.com.tw/news/Taoyuan/breakingnews/5662229",
+        "pubDate": "Thu, 03 Dec 2026 19:46:13 +0800",
+        "source": "自由時報 地方",
+        "hint": "治安",
+        "authority": "media",
+        "description": "桃園市2024年7月推9人座「桃小巴」彌補市區公車路線縮減的大眾運輸量能，目前有108條路線，預計今年底達120條路線、明年目標200條。因桃小巴刷市民卡免費搭乘，市府交通局編...…"
+      },
+      {
+        "title": "夏登法式鐵板燒今年營收估4,600萬元 攜手承億酒店跨區展店插旗高雄 - udn",
+        "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTFB0Wlh0ZDBUUUlRRk84cUNoRm5WcEZsT0xiVC1hWFFVSEtHZlpjaFY4dVBFTlBPUWtyYXpjcm0ydjdaMWtmR0htZ3BfdzlBd1B5blNncVB2NXllSGw4US1CU2tHSjIxRUdqVVk0eEI3VGhaUnAweWZYZmhn0gFWQVVfeXFMT0RvVWVZV05NUE5SclhQcjlzTy1lVWlaUTNYOFUxMm9JSnlnZXkzUkRnVm5Dc0RMLVVjazJ2aHFILTFUUmR5dGcwRE54U1NZWl9wcUxmeFE?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:45:12 GMT",
+        "source": "GN UDN 綜合治安 2h",
+        "hint": "治安",
+        "authority": "media",
+        "description": "夏登法式鐵板燒今年營收估4,600萬元 攜手承億酒店跨區展店插旗高雄 udn"
+      },
+      {
+        "title": "2026最新與熱門精選文章 - 今周刊",
+        "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9GNFdkN2VTdHRMSERYRGxZa3hRcElON2UxUlJNUlI1X09PZXZiZzM3YXdMblpkT0taZmgyV1hHTkVpcnU2VGRlN3ZhM0dma2pZeDYzUENHZGt4UQ?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:44:46 GMT",
+        "source": "GN 今周刊詐騙資安",
+        "hint": "反詐",
+        "authority": "media",
+        "description": "2026最新與熱門精選文章 今周刊"
+      },
+      {
+        "title": "輝達最新與熱門精選文章 - 今周刊",
+        "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1aSElQc29IMFZ2WjIwQURpQzlBVXlUeEtwZFlwRHprbFB4YWZDM2tGLUlOZHNrbkxWZGcxRnNjaTBlTFRmdWROZlhXMUtoR3B1MWFoZlE5eWdUTHZBY2J2Y0c3OGN3V0hER3pMZA?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:44:46 GMT",
+        "source": "GN 今周刊詐騙資安",
+        "hint": "反詐",
+        "authority": "media",
+        "description": "輝達最新與熱門精選文章 今周刊"
+      },
+      {
+        "title": "台中版「海角7號」續集！日本師辭世7年兒女跨海圓夢與百歲學生重逢| 中彰投| 地方 - udn",
+        "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBSYXhaLWJRdEtBM3I1dXhTXy10OGlBeXVkM3JHZFZlWHFiYUhEVkZkbmtKMGlINW1sUWFFWG5xdzZfaWtraFdlTnItd19nMi1W?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:42:47 GMT",
+        "source": "GN UDN 綜合治安 2h",
+        "hint": "治安",
+        "authority": "media",
+        "description": "台中版「海角7號」續集！日本師辭世7年兒女跨海圓夢與百歲學生重逢| 中彰投| 地方 udn"
+      },
+      {
+        "title": "敗選人氣更旺！柯志恩第2場感恩會大排長龍 年輕人佔一半",
+        "link": "https://news.ltn.com.tw/news/Kaohsiung/breakingnews/5662268",
+        "pubDate": "Thu, 03 Dec 2026 19:42:03 +0800",
+        "source": "自由時報 地方",
+        "hint": "治安",
+        "authority": "media",
+        "description": "高雄市長選戰落敗後，國民黨立委柯志恩人氣更旺！今（3）日晚間在市黨部的第二場感恩見面會，湧入數百人，其中年輕面孔佔了快一半。柯志恩表示，除了預計在市區舉辦的4場感恩見面會，正評...…"
+      },
+      {
+        "title": "惹錯人！醉漢看隔桌不爽亮鐵鉤叫囂揮舞 柔道高手反制「死死壓在柏油路」 - udn",
+        "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5QSlZsckF5Nm4taWd2cXJnaWtjbVc2QUJjQnpWWGcza2k4QTF3dkVieHIyZ1YtXzF3eGtIVHp1dzNkRXNqUFhOOTI0MnZDeXZo0gFWQVVfeXFMTVhvZ2s4aGJRUTd0dWZjZ0ZqalV1SFc3Uk1nYzhGTTdTOVpsWmpiN05HS0xuQ3pFZGFUR0hQZ09ENUlETVYzdTd4T3hPSWgyQ0R2ODlCakE?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:41:51 GMT",
+        "source": "GN UDN 綜合治安",
+        "hint": "治安",
+        "authority": "media",
+        "description": "惹錯人！醉漢看隔桌不爽亮鐵鉤叫囂揮舞 柔道高手反制「死死壓在柏油路」 udn"
+      },
+      {
+        "title": "黎宇文 - Rti 中央廣播電臺",
+        "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9VVDZOaTA4MVMwdWx0dElNS0xqSkZkbThCU2NES0NXZWJzVFZ0ckIyN0NVSDhWMHdpdTgwNVBvcVhfOTVQVzNaSTJqR25JVjdjRXRZ?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:41:16 GMT",
+        "source": "央廣 RTI 治安 6h",
+        "hint": "治安",
+        "authority": "media",
+        "description": "黎宇文 Rti 中央廣播電臺"
+      },
+      {
+        "title": "法國今年創有紀錄來最熱一年野火燒毀面積約14萬座足球場| 世界萬象| 全球 - udn",
+        "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBXcjVLQlAtd2kwRTBBN1J1b0t2bHdUTWM4blFIRTlTWGtLa0lGckEzUHFybGV6SW8tWFhHRXNnTWdpUGN2NmhNdC0xN19xd0p2?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:41:12 GMT",
+        "source": "GN UDN 綜合治安 2h",
+        "hint": "治安",
+        "authority": "media",
+        "description": "法國今年創有紀錄來最熱一年野火燒毀面積約14萬座足球場| 世界萬象| 全球 udn"
+      },
+      {
+        "title": "惹錯人！醉男看隔桌不爽亮鐵鉤揮舞惹到柔道高手反被壓制| 時事 - 聯合影音",
+        "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTFByX2JrOTVqNGhEYkxBcHpHNnJnMHRmSjl1QmZiQU9ORGdaVlU2RVpOOFlTNk5FcVZsVm12SDZHYlBMMGJKMVZvVEpn?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:41:00 GMT",
+        "source": "GN UDN 綜合治安",
+        "hint": "治安",
+        "authority": "media",
+        "description": "惹錯人！醉男看隔桌不爽亮鐵鉤揮舞惹到柔道高手反被壓制| 時事 聯合影音"
+      },
+      {
+        "title": "台南跨年首場 佳里耶誕派對12/5登場 超人力霸王傑特助陣",
+        "link": "https://news.ltn.com.tw/news/Tainan/breakingnews/5662228",
+        "pubDate": "Thu, 03 Dec 2026 19:40:29 +0800",
+        "source": "自由時報 地方",
+        "hint": "治安",
+        "authority": "media",
+        "description": "「2027台南耶誕好young」耶誕跨年系列首場親子活動「佳里奇趣童樂會」，將於12月5日在佳里體育公園登場，邀請人氣「超人力霸王傑特」與大小朋友見面，還有銀河谷音劇團、小丑呀...…"
+      },
+      {
+        "title": "日韓計畫明年1月辦峰會 傳擬溫泉度假地舉行 - Rti 中央廣播電臺",
+        "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1aeXEwamlGWUt5dEZUNW00TW9vQXVRajg0OFpweXJvYlR2VC1ndlhFYWRQdlJJNmxSMWJjWUhyQ2xwak91STVyeVBfcVhDbXU4eklhMVo2WUk?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:39:13 GMT",
+        "source": "央廣 RTI 治安 6h",
+        "hint": "治安",
+        "authority": "media",
+        "description": "日韓計畫明年1月辦峰會 傳擬溫泉度假地舉行 Rti 中央廣播電臺"
+      },
+      {
+        "title": "嘉義市青創成果發表 6年創7.8億元營業額",
+        "link": "https://news.ltn.com.tw/news/ChiayiCity/breakingnews/5662202",
+        "pubDate": "Thu, 03 Dec 2026 19:37:50 +0800",
+        "source": "自由時報 地方",
+        "hint": "治安",
+        "authority": "media",
+        "description": "嘉義市政府推動青年創業，2021年起累計挹注1720萬元創業資源，催生33組新創事業，團隊整體營業額達7.8億元。市府今天在青創基地「西門交誼創新所」舉辦「嘉義市青年創業獎勵補...…"
+      },
+      {
+        "title": "圖輯》大安森林公園點亮耶誕夜！女團擺拍溫馨氛圍洋溢",
+        "link": "https://news.ltn.com.tw/news/Taipei/breakingnews/5662269",
+        "pubDate": "Thu, 03 Dec 2026 19:36:01 +0800",
+        "source": "自由時報 地方",
+        "hint": "治安",
+        "authority": "media",
+        "description": "迎接耶誕月到來，臺北市政府觀光傳播局今（3日）舉辦「2026臺北耶誕愛無限」活動，邀請台北市長蔣萬安點燈，為活動拉開序幕。今年活動以大安森林公園為主要場域，燈飾融入耶誕故事及羊...…"
+      },
+      {
+        "title": "28GHz移頻有共識？遠傳井琪：未曾討論何來同意！Amazon Leo在台服務仍看2027年 | 魏鑫陽 | 財經 - 風傳媒",
+        "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1hSFY3QUQzWnJKZ1JTWlduaklWbzFPR3lqRVBibWxZbHhuYjFJeml6MHl1VUZoa3dJT3liR3Rnem15cGJDMWNoUmJjNzlPdw?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:36:00 GMT",
+        "source": "GN 風傳媒綜合治安 6h",
+        "hint": "治安",
+        "authority": "media",
+        "description": "28GHz移頻有共識？遠傳井琪：未曾討論何來同意！Amazon Leo在台服務仍看2027年 | 魏鑫陽 | 財經 風傳媒"
+      },
+      {
+        "title": "網傳沈伯洋監控社群、小水滴要罷免蔣萬安！民進黨駁斥：計畫性抹黑",
+        "link": "https://news.ltn.com.tw/news/Lianjiang/breakingnews/5662213",
+        "pubDate": "Thu, 03 Dec 2026 19:35:31 +0800",
+        "source": "自由時報 地方",
+        "hint": "治安",
+        "authority": "media",
+        "description": "2026九合一大選落幕，不過網上卻流傳許多抹黑訊息，不少民眾甚至誤信轉傳。對此，民主進步黨指出，選舉已經結束，選後卻有計畫性抹黑，有謠言說小水滴要罷免台北市長蔣萬安，甚至還傳出民...…"
+      }
+    ],
+    "potentialFalsePositives": [
+      {
+        "title": "兆基屋管前董座掏空、吸金26億起訴 法院裁定繼續羈押3月 - 三立新聞",
+        "link": "https://news.google.com/rss/articles/CBMiSEFVX3lxTFBUM0pFYVVIekdFcnhKcnQyUExmTU82Um5WZ2tCVHlFQTRnT2NkbXNpOEtJWjRZSGNOSzZfZ3RBaGRmaXJXYXNJRdIBTEFVX3lxTE5ESm5JMTItTjdfZTdsR2M5RURzbk5iMUtOUDBVWHVMMVRHelNmekZtSzBOVVZCUW5xX3B6TjM2N3lvY0FUYjdILUVraEE?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:51:00 GMT",
+        "source": "GN 掏空內線",
+        "hint": "治安",
+        "authority": "media",
+        "description": "兆基屋管前董座掏空、吸金26億起訴 法院裁定繼續羈押3月 三立新聞"
+      },
+      {
+        "title": "寵物展「自動洗狗機」惹議！ 王妃轟虐待動物：毛孩不是衣服 | 生活 | CTWANT - CTWANT",
+        "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE1rT1U0YWN1eU0zM3F0NWtLWkJCR0JpWURhZTlQckk4TTYwbERJTWt3TGV3ZWlWaUJpZEJzRUxsRml5eW9uSW1NdVQtSnItVTjSAVRBVV95cUxNR2U0a2wySW9ILU51N3lsZmh3cUxxeXRubGUtd1dKb1ZBVDR1aVVPbjNIWGRIdUc5WF8xN0NaNEkwQmxuaVN1NmJ1ZjBmd3FvTThQbWg?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:50:14 GMT",
+        "source": "GN 虐待動物",
+        "hint": "治安",
+        "authority": "media",
+        "description": "寵物展「自動洗狗機」惹議！ 王妃轟虐待動物：毛孩不是衣服 | 生活 | CTWANT CTWANT"
+      },
+      {
+        "title": "印度殺人犯越獄太扯！一句要拿食物就出門 獄警竟放行 - 三立新聞",
+        "link": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE02TmZZdnp2YTQyckRLVFAxb1lua2I0aDJHTVlsNTc4Q2dDaGZpM0JJTFRiNXYxX3J2SDZmd3pESDBMMTQ2aFhzNtIBTEFVX3lxTE9HbFl3aFo2MHhmQXk5bWF0VFlGcXJGNGhIMHQ5TVJOOVZneXluaHB0LWpkdXpJRVFtOUcxZFROcW5RQjNybk11MVowaWw?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:50:00 GMT",
+        "source": "GN 殺人分屍",
+        "hint": "治安",
+        "authority": "media",
+        "description": "印度殺人犯越獄太扯！一句要拿食物就出門 獄警竟放行 三立新聞"
+      },
+      {
+        "title": "台中詐欺機房藏巷弄 警攻堅破門驚見滅證用鹽酸桶 - 中華新聞雲／中華日報",
+        "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5CMTB1SGI5czZqWmUyak1RRzR3ZUZld0VQRlVhYjlWd2EtWDN2Q3JiS0VxZmsxb245M09YeFJMczNpMzJkMGNSeEFwcld0ejZGZHc?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:49:29 GMT",
+        "source": "GN 詐騙逮捕",
+        "hint": "反詐",
+        "authority": "media",
+        "description": "台中詐欺機房藏巷弄 警攻堅破門驚見滅證用鹽酸桶 中華新聞雲／中華日報"
+      },
+      {
+        "title": "討債網紅吸引數千數萬追蹤 警破幫派暴力集團逮17 人 - 匯流新聞網",
+        "link": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE5MSEQ1bE10ZVljYU9WYWRtc1JFc1BfTW1CYlRZQnc0T3VBUWVMY0FFRmJERlFsa2YxNDR5a2VDOGt5WTdobjB3ajBn?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:46:53 GMT",
+        "source": "GN 刑事局偵破",
+        "hint": "治安",
+        "authority": "media",
+        "description": "討債網紅吸引數千數萬追蹤 警破幫派暴力集團逮17 人 匯流新聞網"
+      },
+      {
+        "title": "台中詐欺機房藏巷弄 警攻堅破門驚見滅證用鹽酸桶 - Yahoo新聞",
+        "link": "https://news.google.com/rss/articles/CBMi3AJBVV95cUxQSExiZmt1Mkg5U0dzcG9jOUxhSm5rNVBWcE11Rm1rZGdPVGZsWTBXbEhnUGMtN2lhcm9YT0JNNThrbGNTYktGWnFneUo5dzJJSjAtQUY0QUxJVWFyd2xPc2prNnoyUl85NmlXNkFYMHVRU2JQNkpSUk5mQWtVd3k3emNfYkFQNkdQTWhjdUFPNGliQlA5My1DbkVEVXI4NVlUSFhxekRrZEY4aVhOekJBRHJvM3k0amZfYkhSWGNZZENyOURhbDJuQ0J2c0Y4WnMtRU9kM05oOEhxLVMxRnZnLTM0dmxkUm9aeHE2ZzFsUmdGd1NMejcxamFoT2R4aUdrSFQycUlFWnRnYmI2WG1BdzlDdTRsRjdpTGp6NTAxejliSmowRzdXR2VDTENmdE45Tjc1eGpaSS04akR1akdLUXpvczEzZUsyd0pxeWx0VzdUdFhJS3BEbDVlOW0?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:45:33 GMT",
+        "source": "GN 詐騙水房機房",
+        "hint": "反詐",
+        "authority": "media",
+        "description": "台中詐欺機房藏巷弄 警攻堅破門驚見滅證用鹽酸桶 Yahoo新聞"
+      },
+      {
+        "title": "中共駭客滲透藍綠白與國軍 習鄭會前5天竊講稿 - 大紀元",
+        "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFA1c0paZDNQVHBtenktbTJmLVlDNWNjejNtMV9pbHZCZ2tYU3YwcU9PNUlhU1pYY1gyZUdNRktiRmFmRzFxcDdIeEh2Y2NXNkFRVXRoeVJiWklxLW9HRzJVZNIBZkFVX3lxTE1OdnVKdkx5blYwY3g0bDJaaUpmdFVDV2tJQUoyMlJaTXVqQ3JvQVFyakk1Rm1QYk5zbVFseHdPZWJjTWxTSlJBOEQ0dDZCVmNJZ0VQQThxcFluNUMxVjFMRzRZdDIxQQ?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:45:00 GMT",
+        "source": "GN 個資駭客",
+        "hint": "資安",
+        "authority": "media",
+        "description": "中共駭客滲透藍綠白與國軍 習鄭會前5天竊講稿 大紀元"
+      },
+      {
+        "title": "陽明山「九天玄女」涉虐死信徒 主嫌周雪羈押禁見 - 中天新聞網",
+        "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5uTVg2OS1HT3N0YUtqZS1Hd2c1VzJBUFVRYlZNSHk5bTdtdXFIZ0VRbTJabHFMbUJCelFlTXpIUmJOMlY2cFZybUlGMjNKOUtsZzNj?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:44:14 GMT",
+        "source": "GN 收押通緝",
+        "hint": "治安",
+        "authority": "media",
+        "description": "陽明山「九天玄女」涉虐死信徒 主嫌周雪羈押禁見 中天新聞網"
+      },
+      {
+        "title": "彰化1村長當選人涉賄選每票2千元 彰檢對4人提起公訴 - udn",
+        "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5hRmlwem1xZTVCQmw3bk5tR1dDSWRIdmRRSE0zOHM5TVdDZEE3ZHpFRWg3TS1QcUh4NFJZUloxWXV4Q0V4MTJBTTNCcU8yZkp30gFWQVVfeXFMUG5HaElMQjNZZXF0NERRaFEzLVNpd2FmUEtoZDBiNmRSOFdJVDE1UmdFTXpyZll5eHZRWWNiX2NLSU9iTE51YU4zQ1pkdUs1T3FvTGh4bHc?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:43:27 GMT",
+        "source": "GN UDN 綜合治安 2h",
+        "hint": "治安",
+        "authority": "media",
+        "description": "彰化1村長當選人涉賄選每票2千元 彰檢對4人提起公訴 udn"
+      },
+      {
+        "title": "澎湖縣通訊指揮車報到 強化離島救災通訊韌性",
+        "link": "https://news.ltn.com.tw/news/society/breakingnews/5662236",
+        "pubDate": "Thu, 03 Dec 2026 19:43:07 +0800",
+        "source": "自由時報 社會",
+        "hint": "治安",
+        "authority": "media",
+        "description": "內政部消防署為提升澎湖縣重大災害現場指揮調度及通訊備援能力，今（3）日通訊指揮車1輛運抵澎湖，交付澎湖縣政府消防局，並由廠商皇輝公司辦理教育訓練，完成車輛、資通訊網路、機電及輔...…"
+      },
+      {
+        "title": "假交友騙投資太惡劣！詐團設鹽酸桶滅證 82名大陸民眾受害 - 蕃新聞",
+        "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9qSnJZNVJUOWZuTnQ0QjNreThUS1JBODJKckhBX0xWSTlfRmRFNVYxd05FVlNWY2FsS2VHQjlQdk5KWEl5Z3V0MjVOSk16cXRuM2c?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:42:10 GMT",
+        "source": "GN 假投資假交友",
+        "hint": "反詐",
+        "authority": "media",
+        "description": "假交友騙投資太惡劣！詐團設鹽酸桶滅證 82名大陸民眾受害 蕃新聞"
+      },
+      {
+        "title": "獨／國道車禍沒放警示牌 遭油罐車悚撞 - 鏡週刊Mirror Media",
+        "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5hRXdqQTJBLVUtQUlCal96cE9SNlNEbTE0dm1tX3puWmUzS2lSQ0k1MTJoZWNnT0oybm1JdjlmMElrMk5TYVZhTV9ya2xtWGZ2eWVGcGNmZXRJN21a?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:40:00 GMT",
+        "source": "GN 車禍肇逃",
+        "hint": "交通",
+        "authority": "media",
+        "description": "獨／國道車禍沒放警示牌 遭油罐車悚撞 鏡週刊Mirror Media"
+      },
+      {
+        "title": "政院通過打詐3.0綱領 法務部：也會協助境外追贓 - udn",
+        "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBwa3Vudm8wS1QwblVKbGtrNnN3U2ktN0lRRW5GaWE5NVJpU2xIcFVIUUpBekM1LWx4VktTU2d2RnBqem4yUWFGdUVVZ0VqOUg1YXFJ0gFYQVVfeXFMTnM2T0xpdzQwUE1TdWVqMWtZV1RNYVpONFBrbTBwU1NZaTd2c0tSQnR5UFUyU0hVODhkNjdqQU5Ccjl1NFNPUDFYdVRCTkpGQVp4aVZ6T1VwSQ?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:38:21 GMT",
+        "source": "GN UDN 綜合治安",
+        "hint": "治安",
+        "authority": "media",
+        "description": "政院通過打詐3.0綱領 法務部：也會協助境外追贓 udn"
+      },
+      {
+        "title": "謝典霖涉賄羈押禁見能否宣誓？內政部：尊重各機關實務考量 - Rti 中央廣播電臺",
+        "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE04eVlaN09KSXZzRXN3WTlnNV9Ld1l6WnBpNENmQmQxN05GU3NoSVpON0lIQk5Dc0FNdnAzRG9WWDVNQ3VjdWNrQk4xWUFHQ3dUcG94T1U4azA?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:35:24 GMT",
+        "source": "GN 收押通緝",
+        "hint": "治安",
+        "authority": "media",
+        "description": "謝典霖涉賄羈押禁見能否宣誓？內政部：尊重各機關實務考量 Rti 中央廣播電臺"
+      },
+      {
+        "title": "東京女大生遭推落月台身亡！中國留學生供稱：想犯下「嚴重到足以被判處死刑的罪行」見母親， 日本民眾包圍中國使館 - 風傳媒",
+        "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE8ydGJGUjBtelUzdktJV2dGMjFGVFgybHVwLU9jTUwya0tWZE80SGdndzdCTU9BSE10ekhVc2hlQWR3MVgwUThybXFUM0d4dw?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:35:00 GMT",
+        "source": "GN 風傳媒綜合治安",
+        "hint": "治安",
+        "authority": "media",
+        "description": "東京女大生遭推落月台身亡！中國留學生供稱：想犯下「嚴重到足以被判處死刑的罪行」見母親， 日本民眾包圍中國使館 風傳媒"
+      },
+      {
+        "title": "假檢警來電製造恐慌 鼎山警耐心揭穿騙局 - 臺灣導報",
+        "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5feElGNlo1QlVlVmFObGxCYTdkTlZCWE5vRmVCdV9STF9UUlIwa1hBZVY1QjFRZExhZzZBNVZWTDhxdC1UcFp5VUJRQ0xlNmE1QkVZXw?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:34:51 GMT",
+        "source": "GN 假檢警監管帳戶",
+        "hint": "反詐",
+        "authority": "media",
+        "description": "假檢警來電製造恐慌 鼎山警耐心揭穿騙局 臺灣導報"
+      },
+      {
+        "title": "台南男網售「這禁賣法器」！海巡查獲送辦| 社會 - 三立新聞",
+        "link": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE9LNTNoM0pEYUpzbllZNzlWWV9BUnFuZU5kMGdVRTlsNEpzMkhidUEwZ1VjbWF5ZU1wNWVrV1pjSGU1a3hZYl9tRA?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:34:00 GMT",
+        "source": "GN 三立綜合治安 3h",
+        "hint": "治安",
+        "authority": "media",
+        "description": "台南男網售「這禁賣法器」！海巡查獲送辦| 社會 三立新聞"
+      },
+      {
+        "title": "新壽電子保單疑雲》金管會：整個授權遭境外IP攻破，500多位要保人個資外洩 | 陳怡慈 | 新聞 - 風傳媒",
+        "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1zbmZKY3VJNWw1XzgwS0dlSjNhY01id3lIcVJXWVZrYzBxV2g5TlZkZ1BaRHBsb0pRNHprUzhiUUxvbUVyUkw1dEdCTGNLUQ?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:33:00 GMT",
+        "source": "GN 個資駭客",
+        "hint": "資安",
+        "authority": "media",
+        "description": "新壽電子保單疑雲》金管會：整個授權遭境外IP攻破，500多位要保人個資外洩 | 陳怡慈 | 新聞 風傳媒"
+      },
+      {
+        "title": "最新／兆基屋管前董座涉侵占！3公司當私人金庫吸金逾26億 李建成遭羈押禁見 - Yahoo新聞",
+        "link": "https://news.google.com/rss/articles/CBMitwNBVV95cUxOdGx4MUd2SUg2bGpjWmxlSEQ4X3JZWnc2LWZPNGJ5NUd3dDdtVHE0TmVwZEpoVjg0LVhEcGdkQ0NpcTY5QkhkNUNrbEE2Rk9WNE9qekwyRndiaktWVUlqVU11MkR5cHE4czBzeXBXUGFHc2tIbEkwLVI2b25QbXd5OXhjX2VZbmozeU5mY3Q0TGdVNDhQVHZTVy1hRnVGRl9yd2NXSllyUTRueXZRR2NQcUFfREtQQmRmb3J2Sk5nRHJsRDVQNEh6Nng5ZEd1Vmw0SG5WMERGZy00TDdYZVNENEx1RjBQcldOY0gtY2FjRDA1OXVnUDVxajNNNUtvNFNIUm14cU42TU03ZTdnb2VEZ3M1Z3BPcnFjRm1ibHlpNXFxNVNWZm5JZ0JJR0I3cVBYdDdNTmZ5d21uVjgydDMteE1Zb0tYcW1jRm13dVktU3U0bDhvNjhDSGdlb2c4VlpuVVJkTndWVm9iXzJSM2E1TDFtenVXV25MazREa3dUcUtoRFduQ1l5bVJVSmNMWWxUT2xTUFNHZ1drRVhsZS1PZDJ4ZnF5MVJxZy1WTC1CdmtvMkhpMDNN?oc=5",
+        "pubDate": "Thu, 03 Dec 2026 11:28:15 GMT",
+        "source": "GN 收押通緝",
+        "hint": "治安",
+        "authority": "media",
+        "description": "最新／兆基屋管前董座涉侵占！3公司當私人金庫吸金逾26億 李建成遭羈押禁見 Yahoo新聞"
+      },
+      {
+        "title": "這支還在發亮！詐團20支手機丟鹽酸桶滅證 警驚呼：哪牌神機",
+        "link": "https://news.ltn.com.tw/news/society/breakingnews/5662260",
+        "pubDate": "Thu, 03 Dec 2026 19:27:43 +0800",
+        "source": "自由時報 社會",
+        "hint": "治安",
+        "authority": "media",
+        "description": "台中市警方破獲一個殺豬盤詐騙集團，赫見6桶原以為是風水缸的鹽酸桶，竟是詐團預備的滅證工具，20支手機遭丟入酸桶企圖銷毀，未料其中一支竟在桶內持續發亮，令人嘖嘖稱奇，究竟是哪個牌...…"
+      }
+    ]
+  }
+}
